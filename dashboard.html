@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – Khel Bro</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="top-bar">Commission: 5% ◉ Referral: 2% For All Games</div>
+
+  <div class="header">
+    <div class="logo">
+      <div class="avatar">👻</div>
+      <span>Khel Bro</span>
+    </div>
+    <button class="btn-instructions" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="notice">
+    न्यू रजिस्ट्रेशन चालू हो गया है कृपया इसी पर प्ले करें
+  </div>
+
+  <div class="dashboard">
+    <div class="user-panel">
+      <div class="info">
+        <h3 id="userName">Player</h3>
+        <p id="userPhone">+91 XXXXXXXXXX</p>
+      </div>
+      <div class="balance">
+        <div class="label">Social Mode</div>
+        <div class="amount">✅ Ready</div>
+      </div>
+    </div>
+
+    <div class="section-title">Games</div>
+    <div class="games-list">
+      <div class="game-card" onclick="openRoomModal('Ludo Classic')">
+        <div class="left">
+          <div class="icon">🎲</div>
+          <div>
+            <div class="name">Live Ludo Classic</div>
+            <div class="status">Room code se play karein</div>
+          </div>
+        </div>
+        <div class="badge">Live</div>
+      </div>
+
+      <div class="game-card" onclick="openRoomModal('Ludo Classic 2')">
+        <div class="left">
+          <div class="icon">🎲</div>
+          <div>
+            <div class="name">Live Ludo Classic</div>
+            <div class="status">Room code se play karein</div>
+          </div>
+        </div>
+        <div class="badge">Live</div>
+      </div>
+
+      <div class="game-card">
+        <div class="left">
+          <div class="icon">🕒</div>
+          <div>
+            <div class="name">Live Coming soon</div>
+            <div class="status">Jaldi aa raha hai</div>
+          </div>
+        </div>
+        <div class="badge soon">Soon</div>
+      </div>
+
+      <div class="game-card" onclick="openSupport()">
+        <div class="left">
+          <div class="icon">💬</div>
+          <div>
+            <div class="name">Live Support</div>
+            <div class="status">Help chahiye?</div>
+          </div>
+        </div>
+        <div class="badge">Help</div>
+      </div>
+    </div>
+
+    <div class="section-title">Quick Actions</div>
+    <div class="games-list">
+      <div class="game-card" onclick="openUploadModal()">
+        <div class="left">
+          <div class="icon">📸</div>
+          <div>
+            <div class="name">Upload Win Screenshot</div>
+            <div class="status">Jeet ke baad photo upload karein</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Khel Bro Ludo is India's premier multiplayer board game platform.<br>
+      Join competitive tournaments, challenge real online players.<br><br>
+      <strong>Social Mode only</strong> — No wallet, No real money, No payouts.
+    </div>
+  </div>
+
+  <!-- Room Modal -->
+  <div class="modal" id="roomModal">
+    <div class="modal-content">
+      <h3 id="roomTitle">Ludo Classic</h3>
+      <p style="text-align:center;font-size:13px;color:#666;margin-bottom:12px;">Room code banao ya join karo</p>
+
+      <button class="btn btn-green" style="width:100%;margin-bottom:10px;" onclick="createRoom()">Create Room Code</button>
+
+      <div id="createdCode" style="display:none;">
+        <div class="room-code-display" id="roomCodeText">XXXXXX</div>
+        <button class="btn btn-gray" style="width:100%;margin-bottom:10px;" onclick="copyCode()">Copy Code</button>
+      </div>
+
+      <hr style="margin:16px 0;border:none;border-top:1px solid #eee;">
+
+      <input type="text" id="joinCode" placeholder="Enter Room Code" maxlength="8" style="text-transform:uppercase;">
+      <div class="btn-row">
+        <button class="btn btn-gray" onclick="closeModal('roomModal')">Cancel</button>
+        <button class="btn btn-green" onclick="joinRoom()">Join</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal" id="uploadModal">
+    <div class="modal-content">
+      <h3>Upload Win Screenshot</h3>
+      <p style="text-align:center;font-size:13px;color:#666;margin-bottom:12px;">Jeet ke baad result ki photo upload karein</p>
+
+      <input type="text" id="uploadRoomCode" placeholder="Room Code (optional)">
+      <textarea id="uploadNote" rows="2" placeholder="Note (optional)"></textarea>
+
+      <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+        <p>📁 Click to select screenshot</p>
+        <p style="font-size:12px;color:#888;" id="fileName">No file chosen</p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="onFileSelect(this)">
+
+      <div class="btn-row">
+        <button class="btn btn-gray" onclick="closeModal('uploadModal')">Cancel</button>
+        <button class="btn btn-green" onclick="uploadScreenshot()">Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Protect dashboard
+    if (!localStorage.getItem('khelbro_user')) {
+      window.location.href = 'index.html';
+    } else {
+      const user = JSON.parse(localStorage.getItem('khelbro_user'));
+      document.getElementById('userName').textContent = user.name || 'Player';
+      document.getElementById('userPhone').textContent = '+91 ' + (user.phone || 'XXXXXXXXXX');
+    }
+  </script>
+</body>
+</html>
