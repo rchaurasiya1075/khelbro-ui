@@ -3,6 +3,10 @@ let isSignup = false;
 
 function toggleMode() {
   isSignup = !isSignup;
+  updateFormUI();
+}
+
+function updateFormUI() {
   const nameBox = document.getElementById('nameBox');
   const formTitle = document.getElementById('formTitle');
   const btnLogin = document.getElementById('btnLogin');
@@ -27,7 +31,8 @@ function toggleMode() {
 function handleLogin() {
   const phone = document.getElementById('phone').value.trim();
   const password = document.getElementById('password').value.trim();
-  const name = document.getElementById('name') ? document.getElementById('name').value.trim() : '';
+  const nameInput = document.getElementById('name');
+  const name = nameInput ? nameInput.value.trim() : '';
 
   if (phone.length !== 10 || !/^\d+$/.test(phone)) {
     alert('Sahi 10 digit mobile number daalein');
@@ -48,7 +53,9 @@ function handleLogin() {
       return;
     }
     if (users[phone]) {
-      alert('Ye number pehle se registered hai. Login karein.');
+      alert('Ye number pehle se registered hai.\nNeeche Login pe click karke login karein.');
+      isSignup = false;
+      updateFormUI();
       return;
     }
 
@@ -69,11 +76,14 @@ function handleLogin() {
   } else {
     // ===== LOGIN =====
     if (!users[phone]) {
-      alert('Ye number registered nahi hai. Pehle Sign up karein.');
+      // Number registered nahi hai → automatically Sign up mode me le jao
+      alert('Ye number registered nahi hai.\nAb Name daal ke Sign up kar lo.');
+      isSignup = true;
+      updateFormUI();
       return;
     }
     if (users[phone].password !== password) {
-      alert('Galat password!');
+      alert('Galat password!\nSahi password daalein.');
       return;
     }
 
@@ -172,7 +182,6 @@ function uploadScreenshot() {
   const roomCode = document.getElementById('uploadRoomCode').value.trim();
   const note = document.getElementById('uploadNote').value.trim();
 
-  // Try Firebase Storage if available
   if (typeof firebase !== 'undefined' && window.FIREBASE_CONFIG) {
     try {
       if (!firebase.apps.length) {
