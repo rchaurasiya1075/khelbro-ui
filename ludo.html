@@ -43,31 +43,35 @@
     .pc .cl{width:14px;height:14px;border-radius:50%;margin:3px auto;border:2px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.4)}
     .pc .sc{font-size:10px;color:#94a3b8}
 
-    .bwrap{background:#1a1a2e;border-radius:14px;padding:5px;border:2px solid #2d2d44;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-    .board{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);aspect-ratio:1;gap:1.5px;background:#0f0f1a;border-radius:8px;overflow:hidden}
-    .cell{position:relative;background:#1e1e30;border-radius:2px}
-    .cell.rh{background:#dc2626}.cell.gh{background:#16a34a}.cell.yh{background:#ca8a04}.cell.bh{background:#2563eb}
-    .cell.sf{background:#334155}
-    .cell.ct{background:linear-gradient(135deg,#dc2626 25%,#16a34a 25% 50%,#ca8a04 50% 75%,#2563eb 75%)}
-    .cell.pr{background:#7f1d1d}.cell.pg{background:#14532d}.cell.py{background:#713f12}.cell.pb{background:#1e3a8a}
-    .cell.star::after{content:'★';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(255,255,255,.55);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+    .bwrap{background:#f3efe4;border-radius:16px;padding:6px;border:3px solid #1f2937;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+    .board{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);aspect-ratio:1;gap:0;background:#efe7d2;border-radius:10px;overflow:hidden}
+    .cell{position:relative;background:#f7f3e8;border:1px solid #e4dcc6}
+    .cell.rh{background:#ef4444;border-color:#dc2626}.cell.gh{background:#22c55e;border-color:#16a34a}.cell.yh{background:#facc15;border-color:#eab308}.cell.bh{background:#3b82f6;border-color:#2563eb}
+    .cell.yard{background:#fffdf8;border-radius:8px;border:2px solid rgba(0,0,0,.15);margin:1px}
+    .cell.sf{background:#fff}
+    .cell.ct{background:conic-gradient(#ef4444 0 90deg,#22c55e 0 180deg,#facc15 0 270deg,#3b82f6 0 360deg);border:none}
+    .cell.pr{background:#fecaca}.cell.pg{background:#bbf7d0}.cell.py{background:#fef08a}.cell.pb{background:#bfdbfe}
+    .cell.star::after{content:'★';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b}
 
-    .tok{position:absolute;width:78%;height:78%;top:11%;left:11%;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
-      border:2.5px solid rgba(255,255,255,.9);box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 -3px 6px rgba(0,0,0,.25);
-      z-index:5;cursor:pointer;transition:transform .15s,box-shadow .15s}
-    .tok::after{content:'';position:absolute;top:18%;left:50%;transform:translateX(-50%);width:28%;height:28%;
-      background:rgba(255,255,255,.55);border-radius:50%;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-    .tok.red{background:radial-gradient(circle at 35% 30%,#f87171,#dc2626 60%,#991b1b)}
-    .tok.green{background:radial-gradient(circle at 35% 30%,#4ade80,#16a34a 60%,#14532d)}
-    .tok.yellow{background:radial-gradient(circle at 35% 30%,#fde047,#ca8a04 60%,#854d0e)}
-    .tok.blue{background:radial-gradient(circle at 35% 30%,#60a5fa,#2563eb 60%,#1e3a8a)}
+    .tok{position:absolute;width:70%;height:70%;top:15%;left:15%;border-radius:50%;
+      border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.45);
+      z-index:5;cursor:pointer;transition:transform .12s}
+    .tok::after{content:'';position:absolute;top:22%;left:50%;transform:translateX(-50%);width:28%;height:28%;background:rgba(255,255,255,.85);border-radius:50%}
+    .tok.red{background:#dc2626}
+    .tok.green{background:#16a34a}
+    .tok.yellow{background:#eab308}
+    .tok.blue{background:#2563eb}
     .tok.sel{box-shadow:0 0 0 3px #fbbf24,0 0 16px #fbbf24;animation:pul .65s infinite;transform:scale(1.12);z-index:10}
     @keyframes pul{0%,100%{transform:scale(1.12)}50%{transform:scale(1.22)}}
 
     .ctrl{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:16px}
-    .dice{width:60px;height:60px;background:linear-gradient(145deg,#fff,#e2e8f0);border-radius:14px;
-      display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#0f172a;
+    .dice{width:64px;height:64px;background:linear-gradient(145deg,#fff,#e2e8f0);border-radius:14px;
+      display:grid;grid-template-columns:repeat(3,1fr);padding:8px;gap:3px;cursor:pointer;
       box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 2px 4px rgba(255,255,255,.8);border:2px solid #cbd5e1}
+    .dice .d{width:10px;height:10px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
+    .dice .d.on{background:#111827}
+    .dice.spin{animation:dspin .12s linear infinite}
+    @keyframes dspin{50%{transform:rotate(18deg) scale(1.05)}}
     .brl{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:13px 26px;border-radius:14px;
       font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(34,197,94,.35);transition:transform .15s,opacity .2s}
     .brl:active{transform:scale(.96)}
@@ -84,7 +88,7 @@
   </style>
 </head>
 <body>
-  <div class="top">Commission 5% • Fair Play • v3</div>
+  <div class="top">Commission 5% • Fair Play • v4</div>
   <div class="hdr">
     <div class="logo" onclick="location.href='dashboard.html'">
       <div class="lico">🎲</div>
@@ -139,7 +143,7 @@
     <div class="pbar" id="pbar"></div>
     <div class="bwrap"><div class="board" id="board"></div></div>
     <div class="ctrl">
-      <div class="dice" id="dice">?</div>
+      <div class="dice" id="dice" onclick="roll()"></div>
       <button class="brl" id="btnRoll" onclick="roll()">Roll Dice</button>
     </div>
     <div class="st" id="status">Your turn</div>
@@ -165,6 +169,17 @@
   var YARD = {red:[[1,1],[1,2],[2,1],[2,2]],green:[[1,12],[1,13],[2,12],[2,13]],yellow:[[12,12],[12,13],[13,12],[13,13]],blue:[[12,1],[12,2],[13,1],[13,2]]};
   var SAFE = [0,8,13,21,26,34,39,47];
 
+
+  var DICE_DOTS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  function showDice(n){
+    var box = document.getElementById('dice');
+    if (!box) return;
+    var on = DICE_DOTS[n] || [];
+    var html = '';
+    for (var i=0;i<9;i++) html += '<i class="d'+(on.indexOf(i)>=0?' on':'')+'"></i>';
+    box.innerHTML = html;
+  }
+  showDice(0);
   window.setPC = function(n){
     pc = n;
     document.getElementById('b2').classList.toggle('on', n===2);
@@ -279,6 +294,10 @@
       if (r<=5 && c>=9) d.classList.add('gh');
       if (r>=9 && c>=9) d.classList.add('yh');
       if (r>=9 && c<=5) d.classList.add('bh');
+      if (r>=1 && r<=4 && c>=1 && c<=4) d.classList.add('yard');
+      if (r>=1 && r<=4 && c>=10 && c<=13) d.classList.add('yard');
+      if (r>=10 && r<=13 && c>=10 && c<=13) d.classList.add('yard');
+      if (r>=10 && r<=13 && c>=1 && c<=4) d.classList.add('yard');
       if ((r===6||r===8) && c>=0 && c<=14) d.classList.add('sf');
       if ((c===6||c===8) && r>=0 && r<=14) d.classList.add('sf');
       if (c===7 && r>=1 && r<=5) d.classList.add('pr');
@@ -371,17 +390,20 @@
     var b = document.getElementById('btnRoll');
     b.disabled = true;
     b.textContent = 'Rolling...';
+    var box = document.getElementById('dice');
+    box.classList.add('spin');
     var n = 0;
     var t = setInterval(function(){
-      document.getElementById('dice').textContent = Math.floor(Math.random()*6)+1;
+      showDice(Math.floor(Math.random()*6)+1);
       n++;
       if (n > 9) {
         clearInterval(t);
+        box.classList.remove('spin');
         dice = Math.floor(Math.random()*6)+1;
-        document.getElementById('dice').textContent = dice;
+        showDice(dice);
         afterRoll();
       }
-    }, 50);
+    }, 70);
   };
 
   function afterRoll(){
@@ -410,14 +432,17 @@
         var choice = smartBotChoice(p, mov, dice);
         doMove(cur, choice, dice);
       }, thinkTime);
+    } else if (mov.length === 1) {
+      status('Goti chal rahi hai...', true);
+      setTimeout(function(){ doMove(cur, mov[0], dice); }, 250);
     } else {
       mov.forEach(function(ti){
         document.querySelectorAll('.tok[data-pi="'+cur+'"][data-ti="'+ti+'"]').forEach(function(t){
           t.classList.add('sel');
         });
       });
-      status('Token select karo', true);
-      document.getElementById('btnRoll').textContent = 'Select Token';
+      status('Goti chuno', true);
+      document.getElementById('btnRoll').textContent = 'Goti chuno';
     }
   }
 
@@ -483,9 +508,22 @@
   function doMove(pi, ti, d){
     var p = players[pi];
     var pg = p.tokens[ti];
-    if (pg < 0) p.tokens[ti] = 0;
-    else p.tokens[ti] = pg + d;
-    if (p.tokens[ti] === 56) { p.done++; p.tokens[ti] = 56; }
+    var steps = [];
+    if (pg < 0) steps = [0];
+    else for (var s = pg + 1; s <= pg + d; s++) steps.push(s);
+    var k = 0;
+    function hop(){
+      p.tokens[ti] = steps[k];
+      renderToks();
+      k++;
+      if (k < steps.length) setTimeout(hop, 170);
+      else land(pi, ti, d);
+    }
+    hop();
+  }
+  function land(pi, ti, d){
+    var p = players[pi];
+    if (p.tokens[ti] === 56) { p.done++; }
 
     var captured = false;
     if (p.tokens[ti] >= 0 && p.tokens[ti] <= 50) {
@@ -531,7 +569,7 @@
     canRoll = true;
     dice = 0;
     sixCount = 0;
-    document.getElementById('dice').textContent = '?';
+    showDice(0);
     renderBar();
     var p = players[cur];
     status((p.bot ? p.name : 'You') + "'s turn");
@@ -545,12 +583,12 @@
 
     var n = 0;
     var t = setInterval(function(){
-      document.getElementById('dice').textContent = Math.floor(Math.random()*6)+1;
+      showDice(Math.floor(Math.random()*6)+1);
       n++;
       if (n > 7 + Math.floor(Math.random()*4)) {
         clearInterval(t);
         dice = Math.floor(Math.random()*6)+1;
-        document.getElementById('dice').textContent = dice;
+        showDice(dice);
         canRoll = false;
         setTimeout(function(){ afterRoll(); }, 350 + Math.random()*250);
       }
