@@ -140,7 +140,7 @@
     <div class="game-list" id="depList" style="margin-bottom:12px"></div>
 
     <div class="footer">
-      Virtual chips only • No real money<br>Play for fun • 18+<br><a href="admin.html" style="color:#64748b">Admin</a>
+      Virtual chips only • No real money<br>Play for fun • 18+
     </div>
   </div>
 
@@ -172,18 +172,22 @@
 
   <div class="modal" id="modalDeposit">
     <div class="modal-box">
-      <h3>💰 Deposit Request</h3>
-      <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:16px">Chips tab add honge jab admin approve karega</p>
-      <label>Amount</label>
+      <h3>💰 Deposit</h3>
+      <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:12px">Neeche di gayi UPI pe payment karo, phir screenshot bhejo. Admin approve ke baad chips add honge.</p>
+      <div id="payBox" style="text-align:center;margin-bottom:12px"></div>
+      <label>Amount (chips)</label>
       <select id="depAmount">
-        <option value="500">500 Chips</option>
-        <option value="1000" selected>1000 Chips</option>
-        <option value="2000">2000 Chips</option>
-        <option value="5000">5000 Chips</option>
+        <option value="100">100</option>
+        <option value="500" selected>500</option>
+        <option value="1000">1000</option>
+        <option value="2000">2000</option>
+        <option value="5000">5000</option>
       </select>
+      <label>Payment screenshot</label>
+      <input type="file" id="depShot" accept="image/*">
       <div class="modal-btns">
         <button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button>
-        <button class="btn-primary" onclick="doDeposit()">Send Request</button>
+        <button class="btn-primary" onclick="doDeposit()">Submit</button>
       </div>
     </div>
   </div>
@@ -191,9 +195,13 @@
   <div class="modal" id="modalWithdraw">
     <div class="modal-box">
       <h3>🏦 Withdraw</h3>
-      <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:16px">Demo only — real money nahi hai</p>
-      <label>Amount</label>
+      <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:16px">Apna UPI daalo. Admin approve karega tab chips katege.</p>
+      <label>Amount (chips)</label>
       <input type="number" id="wdAmount" placeholder="Chips amount" min="100">
+      <label>Aapka UPI ID</label>
+      <input type="text" id="wdUpi" placeholder="name@upi">
+      <label>Account name</label>
+      <input type="text" id="wdName" placeholder="Jaise bank me naam">
       <div class="modal-btns">
         <button class="btn-secondary" onclick="closeModal('modalWithdraw')">Cancel</button>
         <button class="btn-primary" onclick="doWithdraw()">Withdraw</button>
@@ -302,26 +310,61 @@
       document.getElementById('modalHistory').classList.add('on');
     }
 
+    function payInfo() {
+      try { return JSON.parse(localStorage.getItem('joker_pay') || '{}'); } catch(e) { return {}; }
+    }
+
     function openDeposit() {
+      var pay = payInfo();
+      var box = document.getElementById('payBox');
+      if (!pay.upi && !pay.qr) {
+        box.innerHTML = '<p style="color:#fbbf24;font-size:13px">Admin ne abhi UPI / QR set nahi kiya.</p>';
+      } else {
+        box.innerHTML = (pay.qr ? '<img src="'+pay.qr+'" alt="QR" style="width:180px;height:180px;object-fit:contain;background:#fff;border-radius:12px;margin-bottom:8px">' : '')
+          + '<div style="font-size:14px"><b>'+(pay.name||'')+'</b><br>'+(pay.upi||'')+'</div>';
+      }
+      document.getElementById('depShot').value = '';
       document.getElementById('modalDeposit').classList.add('on');
+    }
+
+    function shrinkImage(file, cb) {
+      var reader = new FileReader();
+      reader.onload = function() {
+        var img = new Image();
+        img.onload = function() {
+          var c = document.createElement('canvas');
+          var scale = Math.min(1, 420 / img.width);
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          cb(c.toDataURL('image/jpeg', 0.62));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function doDeposit() {
       var amt = parseInt(document.getElementById('depAmount').value, 10) || 0;
+      var file = document.getElementById('depShot').files[0];
       if (amt < 50) { alert('Minimum 50 chips'); return; }
-      var list = allDeposits();
-      list.unshift({
-        id: 'd' + Date.now(),
-        phone: user.phone,
-        name: user.name || 'Player',
-        amount: amt,
-        status: 'pending',
-        time: new Date().toISOString()
+      if (!file) { alert('Payment screenshot daalo'); return; }
+      shrinkImage(file, function(shot) {
+        var list = allDeposits();
+        list.unshift({
+          id: 'd' + Date.now(),
+          phone: user.phone,
+          name: user.name || 'Player',
+          amount: amt,
+          status: 'pending',
+          shot: shot,
+          time: new Date().toISOString()
+        });
+        saveDeposits(list);
+        closeModal('modalDeposit');
+        paintDeposits();
+        alert('Screenshot admin ke paas chala gaya. Approve ke baad chips add honge.');
       });
-      saveDeposits(list);
-      closeModal('modalDeposit');
-      paintDeposits();
-      alert('Request bhej di. Chips tab add honge jab admin approve karega.\nAbhi balance: ' + (Number(user.chips)||0));
     }
 
     function openWithdraw() {
@@ -332,14 +375,17 @@
     function doWithdraw() {
       syncFromStore();
       var amt = parseInt(document.getElementById('wdAmount').value, 10) || 0;
+      var upi = document.getElementById('wdUpi').value.trim();
+      var acc = document.getElementById('wdName').value.trim();
       if (amt < 100) { alert('Minimum 100 chips'); return; }
       if (amt > (Number(user.chips) || 0)) { alert('Itne chips nahi hain'); return; }
+      if (!upi || !acc) { alert('UPI ID aur account name daalo'); return; }
       var list = [];
       try { list = JSON.parse(localStorage.getItem('joker_withdraws') || '[]'); } catch(e) {}
-      list.unshift({ id:'w'+Date.now(), phone:user.phone, name:user.name||'Player', amount:amt, status:'pending', time:new Date().toISOString() });
+      list.unshift({ id:'w'+Date.now(), phone:user.phone, name:user.name||'Player', amount:amt, upi:upi, accountName:acc, status:'pending', time:new Date().toISOString() });
       localStorage.setItem('joker_withdraws', JSON.stringify(list));
       closeModal('modalWithdraw');
-      alert('Withdraw request pending hai. Admin approve ke baad hi chips katega.');
+      alert('Withdraw request admin ke paas hai. Approve ke baad hi chips katega.');
     }
   </script>
 </body>

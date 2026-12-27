@@ -8,25 +8,25 @@
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1120;color:#f1f5f9;min-height:100vh}
     .top{background:linear-gradient(90deg,#6d28d9,#4c1d95);text-align:center;padding:9px;font-size:12px}
-    .hdr{background:#111827;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1f2937}
     .wrap{max-width:520px;margin:0 auto;padding:16px}
     .card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;margin-bottom:14px}
     h2{font-size:18px;margin-bottom:10px}
     input{width:100%;padding:12px;border-radius:12px;border:1px solid #1f2937;background:#0b1120;color:#fff;margin-bottom:10px}
+    label{display:block;font-size:12px;color:#94a3b8;margin-bottom:4px}
     button{border:none;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;color:#fff}
     .go{background:linear-gradient(135deg,#8b5cf6,#6d28d9);width:100%}
     .ok{background:#16a34a}
     .no{background:#b91c1c}
-    .row{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#0b1120;border:1px solid #1f2937;border-radius:12px;padding:10px;margin-bottom:8px}
-    .meta{font-size:13px;line-height:1.4}
-    .acts{display:flex;gap:6px}
+    .row{background:#0b1120;border:1px solid #1f2937;border-radius:12px;padding:10px;margin-bottom:8px}
+    .meta{font-size:13px;line-height:1.45}
+    .acts{display:flex;gap:6px;margin-top:8px}
+    .shot{width:100%;max-height:220px;object-fit:contain;background:#fff;border-radius:8px;margin-top:8px}
     .empty{color:#64748b;font-size:13px;text-align:center;padding:8px}
     .hide{display:none}
   </style>
 </head>
 <body>
-  <div class="top">Admin • Deposits approve hone ke baad hi chips add hote hain</div>
-  <div class="hdr"><b>Joker Ludo Admin</b><a href="dashboard.html" style="color:#c4b5fd;font-size:13px">Dashboard</a></div>
+  <div class="top">Sirf admin • PIN ke bina koi request nahi dikhegi</div>
   <div class="wrap">
     <div class="card" id="gate">
       <h2>Admin PIN</h2>
@@ -36,11 +36,23 @@
     </div>
     <div id="panel" class="hide">
       <div class="card">
-        <h2>Pending Deposits</h2>
+        <h2>Payment details</h2>
+        <p class="empty" style="text-align:left;padding:0 0 8px">Yahi UPI / QR user ko deposit pe dikhega.</p>
+        <label>UPI ID</label>
+        <input id="upi" placeholder="name@upi">
+        <label>Name</label>
+        <input id="payName" placeholder="Account name">
+        <label>QR image</label>
+        <input id="qrFile" type="file" accept="image/*">
+        <img id="qrPrev" class="shot hide" alt="">
+        <button class="go" onclick="savePay()">Save payment details</button>
+      </div>
+      <div class="card">
+        <h2>Deposit requests</h2>
         <div id="deps"></div>
       </div>
       <div class="card">
-        <h2>Pending Withdraws</h2>
+        <h2>Withdraw requests</h2>
         <div id="wds"></div>
       </div>
       <div class="card">
@@ -51,7 +63,7 @@
   </div>
   <script>
     var PIN = '2468';
-    function read(key){ try { return JSON.parse(localStorage.getItem(key) || (key==='joker_users'?'{}':'[]')); } catch(e){ return key==='joker_users'?{}:[]; } }
+    function read(key){ try { return JSON.parse(localStorage.getItem(key) || (key==='joker_users' || key==='joker_pay' ? '{}' : '[]')); } catch(e){ return (key==='joker_users' || key==='joker_pay') ? {} : []; } }
     function write(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
     function unlock(){
       if (document.getElementById('pin').value.trim() !== PIN) {
@@ -61,11 +73,43 @@
       sessionStorage.setItem('joker_admin','1');
       document.getElementById('gate').classList.add('hide');
       document.getElementById('panel').classList.remove('hide');
+      loadPay();
       render();
     }
-    if (sessionStorage.getItem('joker_admin')==='1') {
-      document.getElementById('gate').classList.add('hide');
-      document.getElementById('panel').classList.remove('hide');
+    function shrink(file, cb){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var img = new Image();
+        img.onload = function(){
+          var c = document.createElement('canvas');
+          var scale = Math.min(1, 480 / img.width);
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          cb(c.toDataURL('image/jpeg', 0.7));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function loadPay(){
+      var pay = read('joker_pay');
+      document.getElementById('upi').value = pay.upi || '';
+      document.getElementById('payName').value = pay.name || '';
+      var img = document.getElementById('qrPrev');
+      if (pay.qr) { img.src = pay.qr; img.classList.remove('hide'); }
+    }
+    function savePay(){
+      var pay = read('joker_pay');
+      pay.upi = document.getElementById('upi').value.trim();
+      pay.name = document.getElementById('payName').value.trim();
+      var file = document.getElementById('qrFile').files[0];
+      function done(){
+        write('joker_pay', pay);
+        alert('Payment details save ho gayi. User deposit pe yahi dekhega.');
+      }
+      if (file) shrink(file, function(url){ pay.qr = url; var img=document.getElementById('qrPrev'); img.src=url; img.classList.remove('hide'); done(); });
+      else done();
     }
     function setChips(phone, next){
       var users = read('joker_users');
@@ -107,26 +151,34 @@
       write('joker_withdraws', list);
       render();
     }
-    function row(d, kind){
-      return '<div class="row"><div class="meta"><b>'+d.name+'</b> • '+d.phone+'<br>'+d.amount+' chips • '+d.status+'</div><div class="acts">'
-        + (d.status==='pending'
-          ? '<button class="ok" onclick="'+(kind==='d'?'actDep':'actWd')+'(\''+d.id+'\',true)">Approve</button><button class="no" onclick="'+(kind==='d'?'actDep':'actWd')+'(\''+d.id+'\',false)">Reject</button>'
-          : '')
-        + '</div></div>';
-    }
     function render(){
       var deps = read('joker_deposits');
       var wds = read('joker_withdraws');
       var users = read('joker_users');
-      document.getElementById('deps').innerHTML = deps.length ? deps.slice(0,30).map(function(d){return row(d,'d');}).join('') : '<div class="empty">Koi deposit nahi</div>';
-      document.getElementById('wds').innerHTML = wds.length ? wds.slice(0,30).map(function(d){return row(d,'w');}).join('') : '<div class="empty">Koi withdraw nahi</div>';
+      document.getElementById('deps').innerHTML = deps.length ? deps.slice(0,20).map(function(d){
+        return '<div class="row"><div class="meta"><b>'+d.name+'</b> • '+d.phone+'<br>'+d.amount+' chips • '+d.status+'</div>'
+          + (d.shot ? '<img class="shot" src="'+d.shot+'" alt="screenshot">' : '')
+          + (d.status==='pending' ? '<div class="acts"><button class="ok" onclick="actDep(\''+d.id+'\',true)">Approve</button><button class="no" onclick="actDep(\''+d.id+'\',false)">Reject</button></div>' : '')
+          + '</div>';
+      }).join('') : '<div class="empty">Koi deposit nahi</div>';
+      document.getElementById('wds').innerHTML = wds.length ? wds.slice(0,20).map(function(d){
+        return '<div class="row"><div class="meta"><b>'+d.name+'</b> • '+d.phone+'<br>'+d.amount+' chips • '+d.status
+          + '<br>UPI: '+(d.upi||'-')+'<br>Name: '+(d.accountName||'-')+'</div>'
+          + (d.status==='pending' ? '<div class="acts"><button class="ok" onclick="actWd(\''+d.id+'\',true)">Approve</button><button class="no" onclick="actWd(\''+d.id+'\',false)">Reject</button></div>' : '')
+          + '</div>';
+      }).join('') : '<div class="empty">Koi withdraw nahi</div>';
       var phones = Object.keys(users);
       document.getElementById('users').innerHTML = phones.length ? phones.map(function(ph){
         var u = users[ph];
         return '<div class="row"><div class="meta"><b>'+(u.name||'')+'</b><br>'+ph+' • '+(Number(u.chips)||0)+' chips</div></div>';
       }).join('') : '<div class="empty">Koi user nahi</div>';
     }
-    if (sessionStorage.getItem('joker_admin')==='1') render();
+    if (sessionStorage.getItem('joker_admin')==='1') {
+      document.getElementById('gate').classList.add('hide');
+      document.getElementById('panel').classList.remove('hide');
+      loadPay();
+      render();
+    }
   </script>
 </body>
 </html>
