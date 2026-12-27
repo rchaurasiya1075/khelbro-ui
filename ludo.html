@@ -105,7 +105,9 @@
         <option value="500">500 Chips</option>
         <option value="1000">1000 Chips</option>
       </select>
-      <button class="bgo" id="btnNext" onclick="goStep2()">Next →</button>
+      <p id="chipLine" style="text-align:center;font-size:13px;color:#c4b5fd;margin:-6px 0 14px">Your chips: —</p>
+      <p id="betErr" style="display:none;text-align:center;font-size:13px;color:#f87171;margin:-4px 0 12px;line-height:1.4"></p>
+      <button type="button" class="bgo" id="btnNext" onclick="goStep2()">Next →</button>
     </div>
   </div>
 
@@ -169,19 +171,49 @@
     document.getElementById('b4').classList.toggle('on', n===4);
   };
 
+  function refreshUser(){
+    try { user = JSON.parse(localStorage.getItem('joker_user')); } catch(e) { user = null; }
+    if (!user || !user.phone) return user;
+    var users = {};
+    try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e) {}
+    if (users[user.phone] && users[user.phone].chips != null) {
+      user.chips = Number(users[user.phone].chips) || 0;
+      user.name = users[user.phone].name || user.name;
+      localStorage.setItem('joker_user', JSON.stringify(user));
+    } else {
+      user.chips = Number(user.chips) || 0;
+    }
+    return user;
+  }
+
+  function paintChips(){
+    refreshUser();
+    var el = document.getElementById('chipLine');
+    if (el) el.textContent = 'Your chips: ' + ((user && user.chips) || 0);
+  }
+  paintChips();
+
   window.goStep2 = function(){
     try {
-      bet = parseInt(document.getElementById('betSel').value) || 100;
-      var chips = (user && user.chips) ? user.chips : 0;
+      refreshUser();
+      if (!user || !user.phone) { location.href = 'login.html'; return; }
+      bet = parseInt(document.getElementById('betSel').value, 10) || 100;
+      var chips = Number(user.chips);
+      if (!isFinite(chips)) chips = 0;
+      var err = document.getElementById('betErr');
+      paintChips();
       if (chips < bet) {
-        alert('Itne chips nahi hain!\nAapke paas ' + chips + ' chips hain.\nDashboard se Deposit karke chips add karo.');
+        err.style.display = 'block';
+        err.textContent = 'Chips kam hain. Balance: ' + chips + '. Deposit tabhi add hoga jab admin approve kare.';
         return;
       }
+      err.style.display = 'none';
       document.getElementById('s1').classList.remove('on');
       document.getElementById('s2').classList.add('on');
     } catch(e) {
       console.error(e);
-      alert('Error: ' + e.message);
+      var err = document.getElementById('betErr');
+      if (err) { err.style.display = 'block'; err.textContent = 'Error: ' + e.message; }
     }
   };
 

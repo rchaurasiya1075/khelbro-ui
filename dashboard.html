@@ -55,7 +55,7 @@
   </style>
 </head>
 <body>
-  <div class="top-bar">Commission 5% • Fair Play • Instant Chips</div>
+  <div class="top-bar">Commission 5% • Fair Play • Admin Approval</div>
 
   <div class="header">
     <div class="logo" onclick="location.href='index.html'">
@@ -121,9 +121,9 @@
         <div class="game-icon" style="background:linear-gradient(135deg,#10b981,#34d399)">💰</div>
         <div class="game-info">
           <h3>Deposit / Add Chips</h3>
-          <p>Chips add karo (demo)</p>
+          <p>Request bhejo • admin approve ke baad add</p>
         </div>
-        <div class="badge">Add</div>
+        <div class="badge">Request</div>
       </div>
 
       <div class="game-card" onclick="openWithdraw()">
@@ -136,8 +136,11 @@
       </div>
     </div>
 
+    <div class="section">Deposit Requests</div>
+    <div class="game-list" id="depList" style="margin-bottom:12px"></div>
+
     <div class="footer">
-      Virtual chips only • No real money<br>Play for fun • 18+
+      Virtual chips only • No real money<br>Play for fun • 18+<br><a href="admin.html" style="color:#64748b">Admin</a>
     </div>
   </div>
 
@@ -169,8 +172,8 @@
 
   <div class="modal" id="modalDeposit">
     <div class="modal-box">
-      <h3>💰 Add Chips</h3>
-      <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:16px">Demo mode — free chips add karo</p>
+      <h3>💰 Deposit Request</h3>
+      <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:16px">Chips tab add honge jab admin approve karega</p>
       <label>Amount</label>
       <select id="depAmount">
         <option value="500">500 Chips</option>
@@ -180,7 +183,7 @@
       </select>
       <div class="modal-btns">
         <button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button>
-        <button class="btn-primary" onclick="doDeposit()">Add Chips</button>
+        <button class="btn-primary" onclick="doDeposit()">Send Request</button>
       </div>
     </div>
   </div>
@@ -203,9 +206,48 @@
     try { user = JSON.parse(localStorage.getItem('joker_user')); } catch(e) {}
     if (!user) { location.href = 'login.html'; }
     else {
+      syncFromStore();
+      paintUser();
+      paintDeposits();
+    }
+
+    function syncFromStore() {
+      var users = {};
+      try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e) {}
+      if (user && user.phone && users[user.phone]) {
+        user.chips = Number(users[user.phone].chips) || 0;
+        user.name = users[user.phone].name || user.name;
+        localStorage.setItem('joker_user', JSON.stringify(user));
+      } else if (user) {
+        user.chips = Number(user.chips) || 0;
+      }
+    }
+
+    function paintUser() {
       document.getElementById('userName').textContent = user.name || 'Player';
       document.getElementById('userPhone').textContent = '+91 ' + (user.phone || '');
-      document.getElementById('userChips').textContent = user.chips || 1000;
+      document.getElementById('userChips').textContent = Number(user.chips) || 0;
+    }
+
+    function allDeposits() {
+      try { return JSON.parse(localStorage.getItem('joker_deposits') || '[]'); } catch(e) { return []; }
+    }
+    function saveDeposits(list) {
+      localStorage.setItem('joker_deposits', JSON.stringify(list));
+    }
+
+    function paintDeposits() {
+      var box = document.getElementById('depList');
+      if (!box || !user) return;
+      var mine = allDeposits().filter(function(d){ return d.phone === user.phone; });
+      if (!mine.length) {
+        box.innerHTML = '<div class="empty" style="background:#111827;border:1px solid #1f2937;border-radius:16px">Koi deposit request nahi</div>';
+        return;
+      }
+      box.innerHTML = mine.slice(0, 8).map(function(d){
+        var col = d.status === 'approved' ? '#4ade80' : (d.status === 'rejected' ? '#f87171' : '#fbbf24');
+        return '<div class="hist-item"><div class="left">'+ d.amount +' chips<br><small>'+ new Date(d.time).toLocaleString('hi-IN') +'</small></div><div class="right" style="color:'+col+'">'+ d.status +'</div></div>';
+      }).join('');
     }
 
     function logout() {
@@ -220,7 +262,7 @@
     function openProfile() {
       document.getElementById('editName').value = user.name || '';
       document.getElementById('editPhone').value = '+91 ' + (user.phone || '');
-      document.getElementById('editChips').value = user.chips || 0;
+      document.getElementById('editChips').value = Number(user.chips) || 0;
       document.getElementById('modalProfile').classList.add('on');
     }
 
@@ -265,20 +307,21 @@
     }
 
     function doDeposit() {
-      var amt = parseInt(document.getElementById('depAmount').value) || 1000;
-      user.chips = (user.chips || 0) + amt;
-      localStorage.setItem('joker_user', JSON.stringify(user));
-
-      var users = {};
-      try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e) {}
-      if (users[user.phone]) {
-        users[user.phone].chips = user.chips;
-        localStorage.setItem('joker_users', JSON.stringify(users));
-      }
-
-      document.getElementById('userChips').textContent = user.chips;
+      var amt = parseInt(document.getElementById('depAmount').value, 10) || 0;
+      if (amt < 50) { alert('Minimum 50 chips'); return; }
+      var list = allDeposits();
+      list.unshift({
+        id: 'd' + Date.now(),
+        phone: user.phone,
+        name: user.name || 'Player',
+        amount: amt,
+        status: 'pending',
+        time: new Date().toISOString()
+      });
+      saveDeposits(list);
       closeModal('modalDeposit');
-      alert('+' + amt + ' chips add ho gaye!\nAb aapke paas ' + user.chips + ' chips hain.');
+      paintDeposits();
+      alert('Request bhej di. Chips tab add honge jab admin approve karega.\nAbhi balance: ' + (Number(user.chips)||0));
     }
 
     function openWithdraw() {
@@ -287,22 +330,16 @@
     }
 
     function doWithdraw() {
-      var amt = parseInt(document.getElementById('wdAmount').value) || 0;
+      syncFromStore();
+      var amt = parseInt(document.getElementById('wdAmount').value, 10) || 0;
       if (amt < 100) { alert('Minimum 100 chips'); return; }
-      if (amt > (user.chips || 0)) { alert('Itne chips nahi hain'); return; }
-      user.chips -= amt;
-      localStorage.setItem('joker_user', JSON.stringify(user));
-
-      var users = {};
-      try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e) {}
-      if (users[user.phone]) {
-        users[user.phone].chips = user.chips;
-        localStorage.setItem('joker_users', JSON.stringify(users));
-      }
-
-      document.getElementById('userChips').textContent = user.chips;
+      if (amt > (Number(user.chips) || 0)) { alert('Itne chips nahi hain'); return; }
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem('joker_withdraws') || '[]'); } catch(e) {}
+      list.unshift({ id:'w'+Date.now(), phone:user.phone, name:user.name||'Player', amount:amt, status:'pending', time:new Date().toISOString() });
+      localStorage.setItem('joker_withdraws', JSON.stringify(list));
       closeModal('modalWithdraw');
-      alert(amt + ' chips withdraw ho gaye (demo).\nRemaining: ' + user.chips);
+      alert('Withdraw request pending hai. Admin approve ke baad hi chips katega.');
     }
   </script>
 </body>
