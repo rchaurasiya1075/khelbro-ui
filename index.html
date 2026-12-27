@@ -2,59 +2,61 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login – Khel Bro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Joker Ludo – Play & Win</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="top-bar">Commission: 5% ◉ Referral: 2% For All Games</div>
+  <div class="top-bar">Commission 5% • Fair Play • Instant Chips</div>
 
   <div class="header">
-    <div class="logo">
-      <div class="avatar">👻</div>
-      <span>Khel Bro</span>
+    <div class="logo" onclick="location.href='index.html'">
+      <div class="avatar">🎲</div>
+      <span>Joker Ludo</span>
     </div>
-    <button class="btn-instructions" onclick="alert('Instructions: Room code share karke play karein. Win ke baad screenshot upload karein.')">ⓘ Instructions</button>
+    <button class="btn" onclick="location.href='login.html'">Login</button>
   </div>
 
-  <div class="login-wrapper">
-    <div class="login-card">
-      <h2 id="formTitle">Sign in or Sign up</h2>
+  <div class="home-hero">
+    <h1>Joker Ludo</h1>
+    <p>India's fun multiplayer Ludo. Play with friends, win chips, enjoy the game.</p>
+    <button class="btn-primary" onclick="location.href='login.html'">
+      🎮 Play Now
+    </button>
+  </div>
 
-      <!-- Name (only for signup) -->
-      <div id="nameBox" style="display:none; margin-bottom:12px;">
-        <input type="text" id="name" placeholder="Apna Name" style="width:100%; padding:14px 12px; border:1px solid #ddd; border-radius:10px; font-size:16px; outline:none;">
-      </div>
-
-      <div class="phone-input">
-        <div class="prefix">+91</div>
-        <input type="tel" id="phone" placeholder="Mobile number" maxlength="10" inputmode="numeric">
-      </div>
-
-      <div style="margin-bottom:16px;">
-        <input type="password" id="password" placeholder="Password" style="width:100%; padding:14px 12px; border:1px solid #ddd; border-radius:10px; font-size:16px; outline:none;">
-      </div>
-
-      <button class="btn-otp" id="btnLogin" onclick="handleLogin()">LOGIN</button>
-
-      <p style="text-align:center; margin-top:14px; font-size:14px; color:#555;">
-        <span id="toggleText">Naya account?</span>
-        <a href="#" id="toggleLink" onclick="toggleMode(); return false;" style="color:#16a34a; font-weight:600;">Sign up</a>
-      </p>
-
-      <p class="terms">
-        By proceeding, you agree to our <a href="#">Terms of Use</a> & <a href="#">Privacy Policy</a>.
-        and you are 18 years or older.
-      </p>
+  <div class="features">
+    <div class="feature-card">
+      <div class="icon">🎲</div>
+      <h3>Classic Ludo</h3>
+      <p>Real gameplay</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">💰</div>
+      <h3>Chips System</h3>
+      <p>Win & Earn</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">👥</div>
+      <h3>Multiplayer</h3>
+      <p>Play with friends</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">⚡</div>
+      <h3>Fast</h3>
+      <p>Instant results</p>
     </div>
   </div>
 
-  <script src="js/firebase-config.js"></script>
-  <script src="js/app.js"></script>
+  <div class="footer-note">
+    Joker Ludo is for entertainment only.<br>
+    Virtual chips • No real money withdrawal.<br>
+    Play responsibly. 18+
+  </div>
+
   <script>
-    // Auto redirect if already logged in
-    if (localStorage.getItem('khelbro_user')) {
-      window.location.href = 'dashboard.html';
+    if (localStorage.getItem('joker_user')) {
+      location.href = 'dashboard.html';
     }
   </script>
 </body>

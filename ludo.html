@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Ludo Game – Joker Ludo</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .simple-board {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      border: 2px solid #334155;
+    }
+    .board-visual {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto 16px;
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #14532d 0%, #1e3a8a 25%, #7f1d1d 50%, #713f12 75%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .board-visual::before {
+      content: '🎲';
+      font-size: 80px;
+      opacity: 0.3;
+    }
+    .score-box {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 16px;
+    }
+    .score-item {
+      text-align: center;
+    }
+    .score-item .label { font-size: 12px; color: #94a3b8; }
+    .score-item .val { font-size: 22px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">Commission 5% • Fair Play</div>
+
+  <div class="header">
+    <div class="logo" onclick="location.href='dashboard.html'">
+      <div class="avatar">🎲</div>
+      <span>Joker Ludo</span>
+    </div>
+    <button class="btn" onclick="location.href='dashboard.html'">Back</button>
+  </div>
+
+  <div class="ludo-container">
+    <div class="ludo-header">
+      <div>
+        <strong id="gameTitle">Ludo Classic</strong>
+        <div style="font-size:13px;color:#94a3b8;">Bet: <span id="betDisplay">100</span> chips</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px;color:#94a3b8;">Your Chips</div>
+        <div style="font-weight:700;" id="liveChips">1000</div>
+      </div>
+    </div>
+
+    <div class="simple-board">
+      <div class="score-box">
+        <div class="score-item">
+          <div class="label">You</div>
+          <div class="val" id="youScore">0</div>
+        </div>
+        <div class="score-item">
+          <div class="label">Computer</div>
+          <div class="val" id="compScore">0</div>
+        </div>
+      </div>
+
+      <div class="board-visual" id="boardVisual"></div>
+
+      <div class="dice-area">
+        <div class="dice" id="dice">?</div>
+        <button class="btn-roll" id="btnRoll" onclick="rollDice()">Roll Dice</button>
+      </div>
+
+      <div id="resultBanner" class="result-banner"></div>
+
+      <p style="margin-top:12px;font-size:13px;color:#94a3b8;">
+        Pehle 3 points jeeto. Har turn me dice roll karo.
+      </p>
+    </div>
+
+    <div style="margin-top:16px;text-align:center;">
+      <button class="btn-full" style="background:#334155;" onclick="location.href='dashboard.html'">Dashboard pe wapas</button>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    const user = JSON.parse(localStorage.getItem('joker_user') || 'null');
+    if (!user) location.href = 'login.html';
+
+    const bet = parseInt(localStorage.getItem('joker_bet') || '100');
+    let youScore = 0;
+    let compScore = 0;
+    let gameOver = false;
+
+    document.getElementById('betDisplay').textContent = bet;
+    document.getElementById('liveChips').textContent = user.chips || 1000;
+
+    function rollDice() {
+      if (gameOver) return;
+
+      const btn = document.getElementById('btnRoll');
+      btn.disabled = true;
+      btn.textContent = 'Rolling...';
+
+      // Animate dice
+      let count = 0;
+      const interval = setInterval(() => {
+        document.getElementById('dice').textContent = Math.floor(Math.random()*6)+1;
+        count++;
+        if (count > 8) {
+          clearInterval(interval);
+          finishRoll();
+        }
+      }, 80);
+    }
+
+    function finishRoll() {
+      const youRoll = Math.floor(Math.random()*6)+1;
+      const compRoll = Math.floor(Math.random()*6)+1;
+
+      document.getElementById('dice').textContent = youRoll;
+
+      // Simple rule: higher roll gets 1 point
+      if (youRoll > compRoll) {
+        youScore++;
+        document.getElementById('youScore').textContent = youScore;
+      } else if (compRoll > youRoll) {
+        compScore++;
+        document.getElementById('compScore').textContent = compScore;
+      }
+
+      // Check win (first to 3)
+      if (youScore >= 3 || compScore >= 3) {
+        gameOver = true;
+        endGame(youScore >= 3);
+      } else {
+        document.getElementById('btnRoll').disabled = false;
+        document.getElementById('btnRoll').textContent = 'Roll Dice';
+      }
+    }
+
+    function endGame(youWon) {
+      const banner = document.getElementById('resultBanner');
+      const btn = document.getElementById('btnRoll');
+      btn.style.display = 'none';
+
+      let userData = JSON.parse(localStorage.getItem('joker_user'));
+      let chips = userData.chips || 1000;
+
+      if (youWon) {
+        // Win: get bet * 2, then minus 5% commission
+        const grossWin = bet * 2;
+        const commission = Math.floor(grossWin * 0.05);
+        const netWin = grossWin - commission;
+        chips = chips - bet + netWin;  // deduct bet first, then add net
+
+        banner.className = 'result-banner win';
+        banner.innerHTML = `🏆 You Won!<br>+${netWin - bet} chips (after 5% commission)`;
+      } else {
+        chips = chips - bet;
+        banner.className = 'result-banner lose';
+        banner.innerHTML = `💀 You Lost<br>-${bet} chips`;
+      }
+
+      userData.chips = Math.max(0, chips);
+      localStorage.setItem('joker_user', JSON.stringify(userData));
+      document.getElementById('liveChips').textContent = userData.chips;
+
+      // Also update users list
+      let users = JSON.parse(localStorage.getItem('joker_users') || '{}');
+      if (users[userData.phone]) {
+        users[userData.phone].chips = userData.chips;
+        localStorage.setItem('joker_users', JSON.stringify(users));
+      }
+    }
+  </script>
+</body>
+</html>
