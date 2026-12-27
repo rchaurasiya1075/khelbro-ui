@@ -19,19 +19,28 @@
 
   <div class="login-wrapper">
     <div class="login-card">
-      <h2>Sign in or Sign up</h2>
+      <h2 id="formTitle">Sign in or Sign up</h2>
+
+      <!-- Name (only for signup) -->
+      <div id="nameBox" style="display:none; margin-bottom:12px;">
+        <input type="text" id="name" placeholder="Apna Name" style="width:100%; padding:14px 12px; border:1px solid #ddd; border-radius:10px; font-size:16px; outline:none;">
+      </div>
 
       <div class="phone-input">
         <div class="prefix">+91</div>
         <input type="tel" id="phone" placeholder="Mobile number" maxlength="10" inputmode="numeric">
       </div>
 
-      <button class="btn-otp" id="btnSendOtp" onclick="sendOtp()">SEND OTP</button>
-
-      <div class="otp-box" id="otpBox">
-        <input type="text" id="otp" placeholder="Enter OTP" maxlength="6" inputmode="numeric">
-        <button class="btn-otp" onclick="verifyOtp()">VERIFY & LOGIN</button>
+      <div style="margin-bottom:16px;">
+        <input type="password" id="password" placeholder="Password" style="width:100%; padding:14px 12px; border:1px solid #ddd; border-radius:10px; font-size:16px; outline:none;">
       </div>
+
+      <button class="btn-otp" id="btnLogin" onclick="handleLogin()">LOGIN</button>
+
+      <p style="text-align:center; margin-top:14px; font-size:14px; color:#555;">
+        <span id="toggleText">Naya account?</span>
+        <a href="#" id="toggleLink" onclick="toggleMode(); return false;" style="color:#16a34a; font-weight:600;">Sign up</a>
+      </p>
 
       <p class="terms">
         By proceeding, you agree to our <a href="#">Terms of Use</a> & <a href="#">Privacy Policy</a>.

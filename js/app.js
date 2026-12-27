@@ -1,40 +1,89 @@
-// ========== LOGIN ========== 
-function sendOtp() {
+// ========== AUTH MODE ==========
+let isSignup = false;
+
+function toggleMode() {
+  isSignup = !isSignup;
+  const nameBox = document.getElementById('nameBox');
+  const formTitle = document.getElementById('formTitle');
+  const btnLogin = document.getElementById('btnLogin');
+  const toggleText = document.getElementById('toggleText');
+  const toggleLink = document.getElementById('toggleLink');
+
+  if (isSignup) {
+    nameBox.style.display = 'block';
+    formTitle.textContent = 'Create Account';
+    btnLogin.textContent = 'SIGN UP';
+    toggleText.textContent = 'Already have account?';
+    toggleLink.textContent = 'Login';
+  } else {
+    nameBox.style.display = 'none';
+    formTitle.textContent = 'Sign in or Sign up';
+    btnLogin.textContent = 'LOGIN';
+    toggleText.textContent = 'Naya account?';
+    toggleLink.textContent = 'Sign up';
+  }
+}
+
+function handleLogin() {
   const phone = document.getElementById('phone').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const name = document.getElementById('name') ? document.getElementById('name').value.trim() : '';
+
   if (phone.length !== 10 || !/^\d+$/.test(phone)) {
     alert('Sahi 10 digit mobile number daalein');
     return;
   }
+  if (password.length < 4) {
+    alert('Password kam se kam 4 character ka hona chahiye');
+    return;
+  }
 
-  // Demo OTP flow (real Firebase Phone Auth baad me enable kar sakte ho)
-  const btn = document.getElementById('btnSendOtp');
-  btn.disabled = true;
-  btn.textContent = 'Sending...';
+  // Get all users from localStorage
+  let users = JSON.parse(localStorage.getItem('khelbro_users') || '{}');
 
-  setTimeout(() => {
-    // Demo: OTP always 123456 for testing
-    localStorage.setItem('khelbro_pending_phone', phone);
-    document.getElementById('otpBox').style.display = 'block';
-    btn.textContent = 'OTP Sent';
-    alert('Demo OTP: 123456\n(Real OTP ke liye Firebase Phone Auth enable karein)');
-  }, 800);
-}
+  if (isSignup) {
+    // ===== SIGN UP =====
+    if (!name) {
+      alert('Apna name daalein');
+      return;
+    }
+    if (users[phone]) {
+      alert('Ye number pehle se registered hai. Login karein.');
+      return;
+    }
 
-function verifyOtp() {
-  const otp = document.getElementById('otp').value.trim();
-  const phone = localStorage.getItem('khelbro_pending_phone');
+    users[phone] = {
+      phone: phone,
+      name: name,
+      password: password,
+      createdAt: new Date().toISOString()
+    };
+    localStorage.setItem('khelbro_users', JSON.stringify(users));
 
-  if (otp === '123456' && phone) {
+    // Auto login after signup
+    const user = { phone, name, loggedAt: new Date().toISOString() };
+    localStorage.setItem('khelbro_user', JSON.stringify(user));
+    alert('Account ban gaya! Welcome ' + name);
+    window.location.href = 'dashboard.html';
+
+  } else {
+    // ===== LOGIN =====
+    if (!users[phone]) {
+      alert('Ye number registered nahi hai. Pehle Sign up karein.');
+      return;
+    }
+    if (users[phone].password !== password) {
+      alert('Galat password!');
+      return;
+    }
+
     const user = {
       phone: phone,
-      name: 'Player ' + phone.slice(-4),
+      name: users[phone].name,
       loggedAt: new Date().toISOString()
     };
     localStorage.setItem('khelbro_user', JSON.stringify(user));
-    localStorage.removeItem('khelbro_pending_phone');
     window.location.href = 'dashboard.html';
-  } else {
-    alert('Galat OTP. Demo OTP: 123456');
   }
 }
 
@@ -59,16 +108,15 @@ function closeModal(id) {
 }
 
 function createRoom() {
-  // 6 digit random code
   const code = Math.random().toString(36).substring(2, 8).toUpperCase();
   document.getElementById('roomCodeText').textContent = code;
   document.getElementById('createdCode').style.display = 'block';
 
-  // Save room in localStorage (later can move to Firebase)
   const rooms = JSON.parse(localStorage.getItem('khelbro_rooms') || '{}');
+  const user = JSON.parse(localStorage.getItem('khelbro_user') || '{}');
   rooms[code] = {
     game: currentGame,
-    createdBy: JSON.parse(localStorage.getItem('khelbro_user')).phone,
+    createdBy: user.phone || 'unknown',
     createdAt: new Date().toISOString()
   };
   localStorage.setItem('khelbro_rooms', JSON.stringify(rooms));
@@ -90,12 +138,10 @@ function joinRoom() {
   const rooms = JSON.parse(localStorage.getItem('khelbro_rooms') || '{}');
   if (rooms[code]) {
     alert('Room join ho gaya!\nGame: ' + rooms[code].game + '\nCode: ' + code + '\n\nAb Ludo app me is code se play karein.');
-    closeModal('roomModal');
   } else {
-    // Even if not found locally, allow join (someone else created)
     alert('Room code accepted: ' + code + '\n\nAb Ludo app me is code se play karein.');
-    closeModal('roomModal');
   }
+  closeModal('roomModal');
 }
 
 // ========== UPLOAD ========== 
@@ -139,11 +185,11 @@ function uploadScreenshot() {
       ref.put(selectedFile).then(snapshot => {
         return snapshot.ref.getDownloadURL();
       }).then(url => {
-        // Also save metadata to Firestore if available
         try {
           const db = firebase.firestore();
           db.collection('screenshots').add({
             phone: user.phone,
+            name: user.name,
             roomCode: roomCode,
             note: note,
             url: url,
@@ -151,11 +197,10 @@ function uploadScreenshot() {
           });
         } catch (e) {}
 
-        alert('Screenshot upload ho gaya! \n\n' + url);
+        alert('Screenshot upload ho gaya!');
         closeModal('uploadModal');
       }).catch(err => {
         console.error(err);
-        // Fallback to local
         saveLocalScreenshot(user, roomCode, note);
       });
       return;
@@ -164,7 +209,6 @@ function uploadScreenshot() {
     }
   }
 
-  // Fallback: localStorage
   saveLocalScreenshot(user, roomCode, note);
 }
 
@@ -172,6 +216,7 @@ function saveLocalScreenshot(user, roomCode, note) {
   const uploads = JSON.parse(localStorage.getItem('khelbro_uploads') || '[]');
   uploads.push({
     phone: user.phone,
+    name: user.name,
     roomCode,
     note,
     fileName: selectedFile.name,
@@ -179,10 +224,10 @@ function saveLocalScreenshot(user, roomCode, note) {
     createdAt: new Date().toISOString()
   });
   localStorage.setItem('khelbro_uploads', JSON.stringify(uploads));
-  alert('Screenshot save ho gaya (local).\nFirebase Storage ready nahi hai to local me save kiya.');
+  alert('Screenshot save ho gaya (local).');
   closeModal('uploadModal');
 }
 
 function openSupport() {
-  alert('Support: Telegram / WhatsApp pe contact karein.\n(Yahan apna support link daal sakte ho)');
+  alert('Support: Telegram / WhatsApp pe contact karein.');
 }
