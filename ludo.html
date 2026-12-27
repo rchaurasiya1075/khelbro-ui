@@ -65,11 +65,11 @@
     @keyframes pul{0%,100%{transform:scale(1.12)}50%{transform:scale(1.22)}}
 
     .ctrl{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:16px}
-    .dice{width:64px;height:64px;background:linear-gradient(145deg,#fff,#e2e8f0);border-radius:14px;
-      display:grid;grid-template-columns:repeat(3,1fr);padding:8px;gap:3px;cursor:pointer;
-      box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 2px 4px rgba(255,255,255,.8);border:2px solid #cbd5e1}
-    .dice .d{width:10px;height:10px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
-    .dice .d.on{background:#111827}
+    .dice{width:74px;height:74px;background:linear-gradient(160deg,#ffffff,#dbe3ee);border-radius:16px;
+      display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10px;cursor:pointer;
+      box-shadow:0 8px 0 #94a3b8,0 12px 18px rgba(0,0,0,.35);border:1px solid #fff}
+    .dice .pip{width:14px;height:14px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
+    .dice .pip.on{background:#0f172a;box-shadow:inset 0 -2px 0 rgba(255,255,255,.25)}
     .dice.spin{animation:dspin .12s linear infinite}
     @keyframes dspin{50%{transform:rotate(18deg) scale(1.05)}}
     .brl{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:13px 26px;border-radius:14px;
@@ -88,7 +88,7 @@
   </style>
 </head>
 <body>
-  <div class="top">Commission 5% • Fair Play • v4</div>
+  <div class="top">Commission 5% • Fair Play • v5</div>
   <div class="hdr">
     <div class="logo" onclick="location.href='dashboard.html'">
       <div class="lico">🎲</div>
@@ -170,13 +170,37 @@
   var SAFE = [0,8,13,21,26,34,39,47];
 
 
+
+  var audioCtx = null;
+  function tone(freq, dur, type, vol){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start();
+      o.stop(audioCtx.currentTime + dur);
+    } catch(e) {}
+  }
+  function sndDice(){ tone(160 + Math.random()*40, 0.05, 'square', 0.04); }
+  function sndStep(){ tone(640, 0.05, 'triangle', 0.05); }
+  function sndCut(){ tone(180, 0.12, 'sawtooth', 0.07); setTimeout(function(){ tone(90, 0.18, 'square', 0.06); }, 90); }
+  function sndWin(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){ tone(f, 0.16, 'triangle', 0.07); }, i*110); }); }
+  function sndLose(){ tone(220, 0.2, 'sine', 0.05); setTimeout(function(){ tone(140, 0.28, 'sine', 0.05); }, 160); }
   var DICE_DOTS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
   function showDice(n){
     var box = document.getElementById('dice');
     if (!box) return;
     var on = DICE_DOTS[n] || [];
     var html = '';
-    for (var i=0;i<9;i++) html += '<i class="d'+(on.indexOf(i)>=0?' on':'')+'"></i>';
+    for (var i=0;i<9;i++) html += '<div class="pip'+(on.indexOf(i)>=0?' on':'')+'"></div>';
     box.innerHTML = html;
   }
   showDice(0);
@@ -394,7 +418,7 @@
     box.classList.add('spin');
     var n = 0;
     var t = setInterval(function(){
-      showDice(Math.floor(Math.random()*6)+1);
+      sndDice(); showDice(Math.floor(Math.random()*6)+1);
       n++;
       if (n > 9) {
         clearInterval(t);
@@ -514,6 +538,7 @@
     var k = 0;
     function hop(){
       p.tokens[ti] = steps[k];
+      sndStep();
       renderToks();
       k++;
       if (k < steps.length) setTimeout(hop, 170);
@@ -539,7 +564,8 @@
             if (opPos && my && opPos[0]===my[0] && opPos[1]===my[1]) {
               op.tokens[oti] = -1;
               captured = true;
-              status(p.name + ' ne ' + op.name.split(' ')[0] + ' ko kata! 🔥', true);
+              sndCut();
+              status(p.name + ' ne ' + op.name.split(' ')[0] + ' ko kata!', true);
             }
           });
         });
@@ -583,7 +609,7 @@
 
     var n = 0;
     var t = setInterval(function(){
-      showDice(Math.floor(Math.random()*6)+1);
+      sndDice(); showDice(Math.floor(Math.random()*6)+1);
       n++;
       if (n > 7 + Math.floor(Math.random()*4)) {
         clearInterval(t);
@@ -601,7 +627,8 @@
     var w = players[wi];
     var el = document.getElementById('result');
     var u = JSON.parse(localStorage.getItem('joker_user') || '{}');
-    var chips = u.chips || 1000;
+    var chips = Number(u.chips);
+    if (!isFinite(chips)) chips = 0;
 
     var history = [];
     try { history = JSON.parse(localStorage.getItem('joker_history') || '[]'); } catch(e){}
@@ -627,12 +654,14 @@
       chips = chips - bet + net;
       entry.chipsChange = gain;
       el.className = 'res win';
-      el.innerHTML = '🏆 You Won!<br>+' + gain + ' chips (5% fee ke baad)';
+      sndWin();
+      el.innerHTML = 'Aap jeet gaye<br>Pot ' + gross + ' − 5% (' + fee + ') = ' + net + '<br>ID me +' + gain + ' chips';
     } else {
       chips = chips - bet;
       entry.chipsChange = -bet;
       el.className = 'res lose';
-      el.innerHTML = '💀 ' + w.name + ' jeet gaya<br>-' + bet + ' chips';
+      sndLose();
+      el.innerHTML = w.name + ' jeet gaya<br>ID se -' + bet + ' chips';
     }
 
     history.unshift(entry);
