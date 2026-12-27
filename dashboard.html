@@ -94,7 +94,6 @@
       align-items: center;
       gap: 14px;
       cursor: pointer;
-      transition: border-color 0.2s;
     }
     .game-card:active { border-color: #8b5cf6; }
     .game-icon {
@@ -127,51 +126,6 @@
       color: #475569;
       line-height: 1.6;
     }
-
-    /* Modal */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.8);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal.show { display: flex; }
-    .modal-box {
-      background: #111827;
-      border-radius: 20px;
-      padding: 24px;
-      width: 100%;
-      max-width: 340px;
-      border: 1px solid #1f2937;
-    }
-    .modal-box h3 { text-align: center; margin-bottom: 8px; }
-    .modal-box .desc { text-align: center; font-size: 13px; color: #64748b; margin-bottom: 16px; }
-    .modal-box select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid #1f2937;
-      background: #0b1120;
-      color: #fff;
-      font-size: 15px;
-      margin-bottom: 16px;
-    }
-    .modal-actions { display: flex; gap: 10px; }
-    .modal-actions button {
-      flex: 1;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .btn-cancel { background: #1f2937; color: #fff; }
-    .btn-start { background: #22c55e; color: #fff; }
   </style>
 </head>
 <body>
@@ -199,16 +153,16 @@
 
     <div class="section">Play Games</div>
     <div class="game-list">
-      <div class="game-card" onclick="openBet()">
+      <div class="game-card" onclick="location.href='ludo.html'">
         <div class="game-icon" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)">🎲</div>
         <div class="game-info">
           <h3>Ludo Classic</h3>
-          <p>vs Computer • Bet chips & win</p>
+          <p>2 ya 4 players • Board game</p>
         </div>
         <div class="badge">Play</div>
       </div>
 
-      <div class="game-card" onclick="alert('Multiplayer jaldi aa raha hai!')">
+      <div class="game-card" onclick="alert('Multiplayer room code jaldi aa raha hai!')">
         <div class="game-icon" style="background:linear-gradient(135deg,#2563eb,#60a5fa)">👥</div>
         <div class="game-info">
           <h3>Multiplayer</h3>
@@ -234,24 +188,6 @@
     </div>
   </div>
 
-  <!-- Bet Modal -->
-  <div class="modal" id="betModal">
-    <div class="modal-box">
-      <h3>🎲 Ludo Classic</h3>
-      <p class="desc">Kitne chips se kheloge?</p>
-      <select id="betAmount">
-        <option value="50">50 Chips</option>
-        <option value="100" selected>100 Chips</option>
-        <option value="200">200 Chips</option>
-        <option value="500">500 Chips</option>
-      </select>
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeBet()">Cancel</button>
-        <button class="btn-start" onclick="startGame()">Start Game</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     var user = null;
     try { user = JSON.parse(localStorage.getItem('joker_user')); } catch(e) {}
@@ -265,22 +201,6 @@
     function logout() {
       localStorage.removeItem('joker_user');
       location.href = 'index.html';
-    }
-    function openBet() {
-      document.getElementById('betModal').classList.add('show');
-    }
-    function closeBet() {
-      document.getElementById('betModal').classList.remove('show');
-    }
-    function startGame() {
-      var bet = parseInt(document.getElementById('betAmount').value);
-      var u = JSON.parse(localStorage.getItem('joker_user') || '{}');
-      if ((u.chips || 0) < bet) {
-        alert('Itne chips nahi hain!\nPehle jeet ke chips badhao.');
-        return;
-      }
-      localStorage.setItem('joker_bet', bet);
-      location.href = 'ludo.html';
     }
   </script>
 </body>
