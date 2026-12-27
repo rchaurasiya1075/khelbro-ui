@@ -43,6 +43,17 @@
     .pc .cl{width:14px;height:14px;border-radius:50%;margin:3px auto;border:2px solid rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.4)}
     .pc .sc{font-size:10px;color:#94a3b8}
 
+
+    .arena{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+    .arena .bwrap{grid-column:1 / -1}
+    .seat{min-height:46px;display:flex;align-items:center}
+    .seat-dice{justify-content:space-between;gap:8px}
+    .pcard{display:flex;align-items:center;gap:8px;background:#111827;border:2px solid #1f2937;border-radius:999px;padding:4px 10px 4px 4px;max-width:100%}
+    .pcard.act{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.35)}
+    .pcard .av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0}
+    .pcard .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
+    .pcard .sc{font-size:10px;color:#94a3b8}
+    .cell.hub::before{content:'';position:absolute;width:78%;height:78%;left:11%;top:11%;background:#fff;border-radius:50%;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.25)}
     .bwrap{background:#f3efe4;border-radius:16px;padding:6px;border:3px solid #1f2937;box-shadow:0 8px 24px rgba(0,0,0,.35)}
     .board{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);aspect-ratio:1;gap:0;background:#efe7d2;border-radius:10px;overflow:hidden}
     .cell{position:relative;background:#f7f3e8;border:1px solid #e4dcc6}
@@ -88,7 +99,7 @@
   </style>
 </head>
 <body>
-  <div class="top">Commission 5% • Fair Play • v5</div>
+  <div class="top">Commission 5% • Fair Play • v6</div>
   <div class="hdr">
     <div class="logo" onclick="location.href='dashboard.html'">
       <div class="lico">🎲</div>
@@ -140,11 +151,18 @@
       <div>Bet: <span id="betShow">100</span> chips</div>
       <div class="ch" id="liveChips">—</div>
     </div>
-    <div class="pbar" id="pbar"></div>
-    <div class="bwrap"><div class="board" id="board"></div></div>
+    <div class="arena">
+      <div class="seat" id="seatTL"></div>
+      <div class="seat" id="seatTR"></div>
+      <div class="bwrap"><div class="board" id="board"></div></div>
+      <div class="seat seat-dice">
+        <div id="seatBL"></div>
+        <div class="dice" id="dice" onclick="roll()"></div>
+      </div>
+      <div class="seat" id="seatBR"></div>
+    </div>
     <div class="ctrl">
-      <div class="dice" id="dice" onclick="roll()"></div>
-      <button class="brl" id="btnRoll" onclick="roll()">Roll Dice</button>
+      <button class="brl" id="btnRoll" onclick="roll()">Roll</button>
     </div>
     <div class="st" id="status">Your turn</div>
     <div class="res" id="result"></div>
@@ -329,6 +347,7 @@
       if (c===7 && r>=9 && r<=13) d.classList.add('py');
       if (r===7 && c>=1 && c<=5) d.classList.add('pb');
       if (r>=6 && r<=8 && c>=6 && c<=8) d.classList.add('ct');
+      if (r===7 && c===7) d.classList.add('hub');
       b.appendChild(d);
     }
     SAFE.forEach(function(si){
@@ -377,15 +396,19 @@
     });
   }
 
+  function seatName(p){ return p.bot ? p.name.split(' ')[0] : 'You'; }
   function renderBar(){
-    var h = '';
-    players.forEach(function(p, i){
-      h += '<div class="pc'+(i===cur?' act':'')+'" id="pc'+i+'"><div class="nm">'+(p.bot ? p.name.split(' ')[0] : 'You')+'</div>'+
-        '<div class="cl" style="background:'+HEX[p.color]+'"></div>'+
-        '<div class="sc">'+p.done+'/4</div></div>';
+    var map = {red:'seatTL', green:'seatTR', blue:'seatBL', yellow:'seatBR'};
+    ['seatTL','seatTR','seatBL','seatBR'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = '';
     });
-    if (pc===2) h += '<div class="pc" style="opacity:.25"><div class="nm">-</div></div><div class="pc" style="opacity:.25"><div class="nm">-</div></div>';
-    document.getElementById('pbar').innerHTML = h;
+    players.forEach(function(p, i){
+      var el = document.getElementById(map[p.color]);
+      if (!el) return;
+      var nm = seatName(p);
+      el.innerHTML = '<div class="pcard'+(i===cur?' act':'')+'"><div class="av" style="background:'+HEX[p.color]+'">'+nm.charAt(0)+'</div><div><div class="nm">'+nm+'</div><div class="sc">'+p.done+'/4 home</div></div></div>';
+    });
   }
 
   function status(m, highlight){
@@ -397,14 +420,10 @@
   function updBtn(){
     var b = document.getElementById('btnRoll');
     var p = players[cur];
-    if (over) { b.disabled = true; return; }
-    if (p && p.bot) {
-      b.disabled = true;
-      b.textContent = 'Bot playing...';
-    } else {
-      b.disabled = !canRoll;
-      b.textContent = canRoll ? 'Roll Dice' : 'Select Token';
-    }
+    var nm = p ? seatName(p) : '';
+    if (over) { b.disabled = true; b.textContent = 'Game over'; return; }
+    b.disabled = !p || p.bot || !canRoll;
+    b.textContent = nm;
   }
 
   window.roll = function(){
@@ -413,7 +432,7 @@
     canRoll = false;
     var b = document.getElementById('btnRoll');
     b.disabled = true;
-    b.textContent = 'Rolling...';
+    b.textContent = players[cur] ? seatName(players[cur]) : '';
     var box = document.getElementById('dice');
     box.classList.add('spin');
     var n = 0;
