@@ -84,7 +84,7 @@
   </style>
 </head>
 <body>
-  <div class="top">Commission 5% • Fair Play</div>
+  <div class="top">Commission 5% • Fair Play • v2</div>
   <div class="hdr">
     <div class="logo" onclick="location.href='dashboard.html'">
       <div class="lico">🎲</div>
@@ -202,18 +202,21 @@
       if (!isFinite(chips)) chips = 0;
       var err = document.getElementById('betErr');
       paintChips();
-      if (chips < bet) {
-        err.style.display = 'block';
-        err.textContent = 'Chips kam hain. Balance: ' + chips + '. Deposit tabhi add hoga jab admin approve kare.';
-        return;
+      if (err) {
+        if (chips < bet) {
+          err.style.display = 'block';
+          err.textContent = 'Balance ' + chips + ' hai, bet ' + bet + '. Abhi practice mode me khel sakte ho — chips nahi katege.';
+        } else {
+          err.style.display = 'none';
+          err.textContent = '';
+        }
       }
-      err.style.display = 'none';
       document.getElementById('s1').classList.remove('on');
       document.getElementById('s2').classList.add('on');
     } catch(e) {
       console.error(e);
-      var err = document.getElementById('betErr');
-      if (err) { err.style.display = 'block'; err.textContent = 'Error: ' + e.message; }
+      document.getElementById('s1').classList.remove('on');
+      document.getElementById('s2').classList.add('on');
     }
   };
 
@@ -249,7 +252,10 @@
     }, 600 + Math.random()*300);
   };
 
+  var practice = false;
   function beginGame(){
+    refreshUser();
+    practice = !user || Number(user.chips) < bet;
     document.getElementById('s3').classList.remove('on');
     document.getElementById('game').style.display = 'block';
     document.getElementById('betShow').textContent = bet;
@@ -572,7 +578,11 @@
       chipsChange: 0
     };
 
-    if (!w.bot) {
+    if (practice) {
+      entry.chipsChange = 0;
+      el.className = w.bot ? 'res lose' : 'res win';
+      el.innerHTML = (w.bot ? '💀 ' + w.name + ' jeet gaya' : '🏆 You Won!') + '<br>Practice game — chips same rahe';
+    } else if (!w.bot) {
       var gross = bet * (pc === 2 ? 2 : 4);
       var fee = Math.floor(gross * 0.05);
       var net = gross - fee;
