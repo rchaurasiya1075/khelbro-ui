@@ -54,8 +54,8 @@
     .pcard .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}
     .pcard .sc{font-size:10px;color:#94a3b8}
     .cell.hub::before{content:'';position:absolute;width:78%;height:78%;left:11%;top:11%;background:#fff;border-radius:50%;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-    .bwrap{background:#f3efe4;border-radius:16px;padding:6px;border:3px solid #1f2937;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-    .board{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);aspect-ratio:1;gap:0;background:#efe7d2;border-radius:10px;overflow:hidden}
+    .bwrap{background:#12315f;border-radius:26px;padding:8px;border:4px solid #2563eb;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+    .board{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);aspect-ratio:1;gap:0;background:#f4efe2;border-radius:20px;overflow:hidden}
     .cell{position:relative;background:#f7f3e8;border:1px solid #e4dcc6}
     .cell.rh{background:#ef4444;border-color:#dc2626}.cell.gh{background:#22c55e;border-color:#16a34a}.cell.yh{background:#facc15;border-color:#eab308}.cell.bh{background:#3b82f6;border-color:#2563eb}
     .cell.yard{background:#fffdf8;border-radius:8px;border:2px solid rgba(0,0,0,.15);margin:1px}
@@ -99,7 +99,7 @@
   </style>
 </head>
 <body>
-  <div class="top">Commission 5% • Fair Play • v6</div>
+  <div class="top">Commission 5% • Fair Play • v7</div>
   <div class="hdr">
     <div class="logo" onclick="location.href='dashboard.html'">
       <div class="lico">🎲</div>
@@ -180,7 +180,7 @@
   var NAMES = ['Rahul Sharma','Priya Singh','Amit Kumar','Neha Patel','Vikram Yadav','Anjali Gupta','Rohan Verma','Sneha Joshi','Karan Mehta','Pooja Reddy','Suresh Nair','Divya Iyer','Arjun Das','Meera Khan','Siddharth Rao','Kavita Shah','Nikhil Jain','Ritu Malhotra','Deepak Chauhan','Shweta Mishra','Aryan Kapoor','Isha Bansal','Varun Tiwari','Nisha Agarwal'];
   var HEX = {red:'#ef4444',green:'#22c55e',yellow:'#eab308',blue:'#3b82f6'};
 
-  var bet = 100, pc = 2, players = [], cur = 0, dice = 0, canRoll = true, over = false, sixCount = 0;
+  var bet = 100, pc = 2, players = [], cur = 0, dice = 0, canRoll = true, over = false, sixCount = 0, missed = 0, autoThis = false, turnTimer = null, turnLeft = 60;
 
   var PATH = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
   var ENTRY = {red:0,green:13,yellow:26,blue:39};
@@ -429,6 +429,9 @@
   window.roll = function(){
     if (!canRoll || over) return;
     if (players[cur] && players[cur].bot) return;
+    missed = 0;
+    autoThis = false;
+    clearTurnTimer();
     canRoll = false;
     var b = document.getElementById('btnRoll');
     b.disabled = true;
@@ -468,11 +471,12 @@
       return;
     }
 
-    if (p.bot) {
-      var thinkTime = 900 + Math.random()*1600;
-      status(p.name + ' soch raha hai...', true);
+    if (p.bot || autoThis) {
+      var thinkTime = p.bot ? (900 + Math.random()*1600) : 350;
+      status((p.bot ? p.name : 'Auto') + ' chal raha hai ' + (autoThis ? missed + '/5' : ''), true);
       setTimeout(function(){
         var choice = smartBotChoice(p, mov, dice);
+        autoThis = false;
         doMove(cur, choice, dice);
       }, thinkTime);
     } else if (mov.length === 1) {
@@ -486,6 +490,7 @@
       });
       status('Goti chuno', true);
       document.getElementById('btnRoll').textContent = 'Goti chuno';
+      armTurnTimer();
     }
   }
 
@@ -599,11 +604,13 @@
       return;
     }
 
+    saveLive();
     if (d === 6) {
       canRoll = true;
-      if (!captured) status(p.name + ' — 6 aaya! Extra turn 🎲', true);
+      if (!captured) status(p.name + ' — 6 aaya! Extra turn', true);
       updBtn();
       if (p.bot) setTimeout(botTurn, 850 + Math.random()*500);
+      else armTurnTimer();
       return;
     }
     next();
@@ -619,9 +626,87 @@
     var p = players[cur];
     status((p.bot ? p.name : 'You') + "'s turn");
     updBtn();
+    saveLive();
     if (p.bot && !over) setTimeout(botTurn, 700 + Math.random()*900);
+    else armTurnTimer();
   }
 
+
+  function clearTurnTimer(){
+    if (turnTimer) { clearInterval(turnTimer); turnTimer = null; }
+  }
+  function armTurnTimer(){
+    clearTurnTimer();
+    var p = players[cur];
+    if (over || !p || p.bot || !canRoll && document.querySelectorAll('.tok.sel').length===0) {
+      if (!p || p.bot || over) return;
+    }
+    if (over || !p || p.bot) return;
+    turnLeft = 60;
+    turnTimer = setInterval(function(){
+      if (over) { clearTurnTimer(); return; }
+      turnLeft--;
+      var b = document.getElementById('btnRoll');
+      if (b) b.textContent = seatName(players[cur]) + ' ' + turnLeft + 's';
+      if (turnLeft <= 0) {
+        clearTurnTimer();
+        missed++;
+        if (missed >= 5) { forfeit(); return; }
+        autoUserTurn();
+      }
+    }, 1000);
+  }
+  function autoUserTurn(){
+    if (over || !players[cur] || players[cur].bot) return;
+    autoThis = true;
+    if (!canRoll) {
+      var mov = movable(players[cur], dice);
+      if (mov.length) {
+        doMove(cur, smartBotChoice(players[cur], mov, dice), dice);
+        return;
+      }
+    }
+    canRoll = false;
+    status('Auto chal ' + missed + '/5', true);
+    dice = Math.floor(Math.random()*6)+1;
+    sndDice();
+    showDice(dice);
+    setTimeout(afterRoll, 400);
+  }
+  function forfeit(){
+    clearTurnTimer();
+    var wi = 0;
+    for (var i=0;i<players.length;i++) if (players[i].bot) { wi = i; break; }
+    status('5 minute tak nahi chale, aap out', true);
+    endGame(wi);
+  }
+  function saveLive(){
+    if (over || !players.length) return;
+    try {
+      localStorage.setItem('joker_live', JSON.stringify({
+        phone: user && user.phone,
+        bet: bet, pc: pc, players: players, cur: cur, sixCount: sixCount,
+        missed: missed, practice: practice, saved: Date.now()
+      }));
+    } catch(e) {}
+  }
+  function restoreLive(saved){
+    bet = saved.bet; pc = saved.pc; players = saved.players; cur = saved.cur || 0;
+    sixCount = saved.sixCount || 0; missed = saved.missed || 0; practice = !!saved.practice;
+    document.getElementById('s1').classList.remove('on');
+    document.getElementById('game').style.display = 'block';
+    document.getElementById('betShow').textContent = bet;
+    document.getElementById('liveChips').textContent = (user && user.chips) || 0;
+    buildBoard();
+    renderToks();
+    renderBar();
+    canRoll = true;
+    var p = players[cur];
+    status((p && p.bot ? p.name : 'You') + ' — game resume');
+    updBtn();
+    if (p && p.bot) setTimeout(botTurn, 600);
+    else armTurnTimer();
+  }
   function botTurn(){
     if (over || !players[cur] || !players[cur].bot) return;
     status(players[cur].name + ' dice roll kar raha hai...', true);
@@ -642,6 +727,8 @@
 
   function endGame(wi){
     over = true;
+    clearTurnTimer();
+    localStorage.removeItem('joker_live');
     updBtn();
     var w = players[wi];
     var el = document.getElementById('result');
@@ -700,6 +787,13 @@
 
     status('Game Over');
   }
+
+  try {
+    var savedGame = JSON.parse(localStorage.getItem('joker_live') || 'null');
+    if (savedGame && user && savedGame.phone === user.phone && savedGame.players && savedGame.players.length) {
+      restoreLive(savedGame);
+    }
+  } catch(e) {}
 
 })();
 </script>
