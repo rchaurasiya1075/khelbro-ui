@@ -143,8 +143,10 @@ function saveRooms(r){localStorage.setItem('joker_rooms',JSON.stringify(r))}
 function renderFeed(){var rooms=getRooms().filter(function(r){return r.status!=='done'&&Date.now()-(r.ts||0)<15*60*1000});document.getElementById('roomCount').textContent=rooms.length;var feed=document.getElementById('feed');feed.innerHTML='';if(!rooms.length){feed.innerHTML='<div style="color:#64748b;font-size:13px;padding:12px 0">No live rooms — create one</div>';return}
 rooms.slice(0,12).forEach(function(r){var el=document.createElement('div');el.className='room'+(r.status==='open'?' joinable':' running');el.innerHTML='<div class="left"><div class="code">'+r.code+'</div><div class="meta">'+(r.pc||2)+'P · seats '+(r.seats||1)+'/'+(r.pc||2)+'</div></div><div class="bet">₹'+(r.bet||0)+'</div><div class="act">'+(r.status==='open'?'Join':'Running')+'</div>';if(r.status==='open')el.onclick=function(){joinRoom(r)};feed.appendChild(el)})}
 function tickRooms(){var rooms=getRooms();rooms.forEach(function(r){if(r.status==='open'&&Math.random()<.3)r.seats=Math.min((r.seats||1)+1,r.pc||2);if(r.seats>=(r.pc||2))r.status='running'});saveRooms(rooms);renderFeed()}
-window.createRoom=function(){var code=codeGen();var meta={code:code,bet:bet,pc:pc,seats:1,status:'open',ts:Date.now()};var rooms=getRooms();rooms.unshift(meta);saveRooms(rooms);startWait(meta)};
-function joinRoom(r){startWait(Object.assign({},r,{seats:(r.seats||1)+1}))}
+window.createRoom=function(){
+try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');if(m.all||m.ludo){toast('Maintenance: '+(m.msg||'Game closed'));return}}catch(e){}
+var code=codeGen();var meta={code:code,bet:bet,pc:pc,seats:1,status:'open',ts:Date.now()};var rooms=getRooms();rooms.unshift(meta);saveRooms(rooms);startWait(meta)};
+function joinRoom(r){try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');if(m.all||m.ludo){toast('Maintenance');return}}catch(e){}startWait(Object.assign({},r,{seats:(r.seats||1)+1}))}
 function publishLive(meta){var rooms=getRooms();var i=rooms.findIndex(function(x){return x.code===meta.code});if(i>=0){rooms[i].status='running';rooms[i].seats=meta.pc}saveRooms(rooms)}
 function uniqueName(){var F=['Rahul','Priya','Amit','Neha','Vikram','Anjali','Rohan','Sneha'];return F[Math.floor(Math.random()*F.length)]}
 function startWait(meta){document.getElementById('lobby').classList.remove('on');document.getElementById('waitRoom').classList.add('on');document.getElementById('waitCode').textContent=meta.code;var seats=[{name:'You',you:true}];var plist=document.getElementById('plist');function paint(){plist.innerHTML='';seats.forEach(function(s){var d=document.createElement('div');d.textContent=(s.you?'🟢 ':'⚪ ')+s.name;plist.appendChild(d)})}paint();
@@ -159,9 +161,10 @@ if(elapsed>=joinAt&&seats.length<meta.pc){while(seats.length<meta.pc)seats.push(
 window._waitMeta=meta}
 window.doStartPlay=function(){var meta=window._waitMeta;if(!meta)return;clearInterval(waitT);document.getElementById('btnPlay').style.display='none';publishLive(meta);document.getElementById('waitRoom').classList.remove('on');if(typeof window.startFromLobby==='function')window.startFromLobby(meta.bet,meta.pc,meta);else toast('Game load error')};
 window.cancelWait=function(){clearInterval(waitT);document.getElementById('btnPlay').style.display='none';document.getElementById('waitRoom').classList.remove('on');document.getElementById('lobby').classList.add('on')};
+(function(){try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');if(m.all||m.ludo){toast('⚠️ Maintenance mode ON')}}catch(e){}})();
 seed();setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))tickRooms()},12000);setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))renderFeed()},3000);renderFeed();
 })();
 </script>
-<script src="ludo-game.js?v=classic1"></script>
+<script src="ludo-game.js?v=afk1"></script>
 </body>
 </html>
