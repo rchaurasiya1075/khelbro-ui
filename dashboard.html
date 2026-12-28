@@ -19,6 +19,7 @@
     .chips-box{text-align:right}
     .chips-box .label{font-size:11px;opacity:.8}
     .chips-box .amount{font-size:26px;font-weight:800}
+    .announce{margin:0 16px 12px;background:rgba(251,191,36,.12);border:1px solid #713f12;color:#fde68a;padding:10px 12px;border-radius:12px;font-size:13px;display:none}
     .section{padding:8px 16px 4px;font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.8px}
     .game-list{padding:0 16px;display:grid;gap:12px}
     .game-card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer}
@@ -51,7 +52,6 @@
 </head>
 <body>
   <div class="top-bar">Commission 5% • Fair Play • Admin Approval</div>
-
   <div class="header">
     <div class="logo" onclick="location.href='index.html'">
       <div class="logo-icon">🎲</div>
@@ -59,8 +59,8 @@
     </div>
     <button class="btn-header" onclick="logout()">Logout</button>
   </div>
-
   <div class="wrap">
+    <div class="announce" id="announce"></div>
     <div class="user-card">
       <div>
         <h3 id="userName">Player</h3>
@@ -68,9 +68,10 @@
       </div>
       <div class="chips-box">
         <div class="label">Your Chips</div>
-        <div class="amount" id="userChips">1000</div>
+        <div class="amount" id="userChips">100</div>
       </div>
     </div>
+    <p style="text-align:center;font-size:12px;color:#64748b;margin:-8px 16px 12px" id="wdHint"></p>
 
     <div class="section">Play Games</div>
     <div class="game-list">
@@ -78,17 +79,17 @@
         <div class="game-icon" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)">🎲</div>
         <div class="game-info">
           <h3>Ludo Classic</h3>
-          <p id="ludoSub">2 ya 4 players • Board game</p>
+          <p id="ludoSub">Min bet 50 • 2 ya 4 players</p>
         </div>
         <div class="badge" id="ludoBadge">Play</div>
       </div>
-      <div class="game-card" onclick="alert('Multiplayer room code jaldi aa raha hai!')">
-        <div class="game-icon" style="background:linear-gradient(135deg,#2563eb,#60a5fa)">👥</div>
+      <div class="game-card" onclick="openSupport()">
+        <div class="game-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a)">💬</div>
         <div class="game-info">
-          <h3>Multiplayer</h3>
-          <p>Friends ke saath room code se</p>
+          <h3>Customer Support</h3>
+          <p>WhatsApp pe help</p>
         </div>
-        <div class="badge soon">Soon</div>
+        <div class="badge blue">Chat</div>
       </div>
     </div>
 
@@ -96,291 +97,223 @@
     <div class="game-list">
       <div class="game-card" onclick="openProfile()">
         <div class="game-icon" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">👤</div>
-        <div class="game-info">
-          <h3>My Profile</h3>
-          <p>Name edit karo • Account details</p>
-        </div>
+        <div class="game-info"><h3>My Profile</h3><p>Name edit • details</p></div>
         <div class="badge blue">Edit</div>
       </div>
       <div class="game-card" onclick="openHistory()">
         <div class="game-icon" style="background:linear-gradient(135deg,#06b6d4,#22d3ee)">📜</div>
-        <div class="game-info">
-          <h3>Game History</h3>
-          <p>Pichhle games dekho</p>
-        </div>
+        <div class="game-info"><h3>Game History</h3><p>Pichhle games</p></div>
         <div class="badge blue">View</div>
       </div>
       <div class="game-card" onclick="openDeposit()">
         <div class="game-icon" style="background:linear-gradient(135deg,#10b981,#34d399)">💰</div>
-        <div class="game-info">
-          <h3>Deposit / Add Chips</h3>
-          <p>Request bhejo • admin approve ke baad add</p>
-        </div>
+        <div class="game-info"><h3>Deposit</h3><p>Admin approve ke baad chips</p></div>
         <div class="badge">Request</div>
       </div>
       <div class="game-card" onclick="openWithdraw()">
         <div class="game-icon" style="background:linear-gradient(135deg,#ef4444,#f87171)">🏦</div>
-        <div class="game-info">
-          <h3>Withdraw</h3>
-          <p>Chips nikaalo (demo)</p>
-        </div>
-        <div class="badge soon">Demo</div>
+        <div class="game-info"><h3>Withdraw</h3><p>Sirf non-bonus chips</p></div>
+        <div class="badge blue">WD</div>
       </div>
     </div>
 
     <div class="section">Deposit Requests</div>
     <div class="game-list" id="depList" style="margin-bottom:12px"></div>
-
-    <div class="footer">
-      Virtual chips only • No real money<br>Play for fun • 18+
-    </div>
+    <div class="footer">Virtual chips • Bonus withdraw nahi hota<br>Play responsibly • 18+</div>
   </div>
 
-  <div class="modal" id="modalProfile">
-    <div class="modal-box">
-      <h3>👤 My Profile</h3>
-      <label>Name</label>
-      <input type="text" id="editName" placeholder="Apna name">
-      <label>Phone</label>
-      <input type="text" id="editPhone" disabled>
-      <label>Total Chips</label>
-      <input type="text" id="editChips" disabled>
-      <div class="modal-btns">
-        <button class="btn-secondary" onclick="closeModal('modalProfile')">Cancel</button>
-        <button class="btn-primary" onclick="saveProfile()">Save</button>
-      </div>
-    </div>
-  </div>
+  <div class="modal" id="modalProfile"><div class="modal-box">
+    <h3>👤 My Profile</h3>
+    <label>Name</label><input type="text" id="editName">
+    <label>Phone</label><input type="text" id="editPhone" disabled>
+    <label>Total Chips</label><input type="text" id="editChips" disabled>
+    <label>Withdrawable</label><input type="text" id="editWd" disabled>
+    <div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalProfile')">Cancel</button><button class="btn-primary" onclick="saveProfile()">Save</button></div>
+  </div></div>
 
-  <div class="modal" id="modalHistory">
-    <div class="modal-box">
-      <h3>📜 Game History</h3>
-      <div id="historyList"></div>
-      <div class="modal-btns">
-        <button class="btn-secondary" style="flex:1" onclick="closeModal('modalHistory')">Close</button>
-      </div>
-    </div>
-  </div>
+  <div class="modal" id="modalHistory"><div class="modal-box">
+    <h3>📜 Game History</h3><div id="historyList"></div>
+    <div class="modal-btns"><button class="btn-secondary" style="flex:1" onclick="closeModal('modalHistory')">Close</button></div>
+  </div></div>
 
-  <div class="modal" id="modalDeposit">
-    <div class="modal-box">
-      <h3>💰 Deposit</h3>
-      <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:12px">Neeche di gayi UPI pe payment karo, phir screenshot bhejo. Admin approve ke baad chips add honge.</p>
-      <div id="payBox" style="text-align:center;margin-bottom:12px"></div>
-      <label>Amount (chips)</label>
-      <select id="depAmount">
-        <option value="100">100</option>
-        <option value="500" selected>500</option>
-        <option value="1000">1000</option>
-        <option value="2000">2000</option>
-        <option value="5000">5000</option>
-      </select>
-      <label>Payment screenshot</label>
-      <input type="file" id="depShot" accept="image/*">
-      <div class="modal-btns">
-        <button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button>
-        <button class="btn-primary" onclick="doDeposit()">Submit</button>
-      </div>
-    </div>
-  </div>
+  <div class="modal" id="modalDeposit"><div class="modal-box">
+    <h3>💰 Deposit</h3>
+    <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:12px">UPI pe pay karke screenshot bhejo.</p>
+    <div id="payBox" style="text-align:center;margin-bottom:12px"></div>
+    <label>Amount</label>
+    <select id="depAmount"><option value="100">100</option><option value="500" selected>500</option><option value="1000">1000</option><option value="2000">2000</option><option value="5000">5000</option></select>
+    <label>Screenshot</label><input type="file" id="depShot" accept="image/*">
+    <div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button><button class="btn-primary" onclick="doDeposit()">Submit</button></div>
+  </div></div>
 
-  <div class="modal" id="modalWithdraw">
-    <div class="modal-box">
-      <h3>🏦 Withdraw</h3>
-      <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:16px">Apna UPI daalo. Admin approve karega tab chips katege.</p>
-      <label>Amount (chips)</label>
-      <input type="number" id="wdAmount" placeholder="Chips amount" min="100">
-      <label>Aapka UPI ID</label>
-      <input type="text" id="wdUpi" placeholder="name@upi">
-      <label>Account name</label>
-      <input type="text" id="wdName" placeholder="Jaise bank me naam">
-      <div class="modal-btns">
-        <button class="btn-secondary" onclick="closeModal('modalWithdraw')">Cancel</button>
-        <button class="btn-primary" onclick="doWithdraw()">Withdraw</button>
-      </div>
-    </div>
-  </div>
+  <div class="modal" id="modalWithdraw"><div class="modal-box">
+    <h3>🏦 Withdraw</h3>
+    <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:12px" id="wdNote">Bonus chips withdraw nahi hote.</p>
+    <label>Amount</label><input type="number" id="wdAmount" placeholder="Amount" min="50">
+    <label>UPI ID</label><input type="text" id="wdUpi" placeholder="name@upi">
+    <label>Account name</label><input type="text" id="wdName" placeholder="Bank name">
+    <div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalWithdraw')">Cancel</button><button class="btn-primary" onclick="doWithdraw()">Withdraw</button></div>
+  </div></div>
 
-  <script>
-    var user = null;
-    try { user = JSON.parse(localStorage.getItem('joker_user')); } catch(e) {}
-    if (!user) { location.href = 'login.html'; }
-    else {
-      syncFromStore();
-      paintUser();
-      paintDeposits();
-      if (localStorage.getItem('joker_live')) {
-        document.getElementById('ludoSub').textContent = 'Chalta hua game resume karo';
-        document.getElementById('ludoBadge').textContent = 'Resume';
+<script>
+  var user = null;
+  try { user = JSON.parse(localStorage.getItem('joker_user')); } catch(e) {}
+  if (!user) { location.href = 'login.html'; }
+  else {
+    try {
+      var s = JSON.parse(localStorage.getItem('ls_settings')||'{}');
+      if (s.maint === 'on') { alert(s.maintMsg||'Maintenance'); location.href='login.html'; }
+      if (s.announce) {
+        var a = document.getElementById('announce');
+        a.style.display = 'block';
+        a.textContent = s.announce;
       }
+    } catch(e){}
+    syncFromStore();
+    paintUser();
+    paintDeposits();
+    if (localStorage.getItem('joker_live')) {
+      document.getElementById('ludoSub').textContent = 'Resume game';
+      document.getElementById('ludoBadge').textContent = 'Resume';
     }
+  }
 
-    function syncFromStore() {
-      var users = {};
-      try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e) {}
-      if (user && user.phone && users[user.phone]) {
-        user.chips = Number(users[user.phone].chips) || 0;
-        user.name = users[user.phone].name || user.name;
-        localStorage.setItem('joker_user', JSON.stringify(user));
-      } else if (user) {
-        user.chips = Number(user.chips) || 0;
-      }
-    }
+  function withdrawable(){
+    var chips = Number(user.chips)||0;
+    var bonus = Number(user.bonus)||0;
+    return Math.max(0, chips - bonus);
+  }
 
-    function paintUser() {
-      document.getElementById('userName').textContent = user.name || 'Player';
-      document.getElementById('userPhone').textContent = '+91 ' + (user.phone || '');
-      document.getElementById('userChips').textContent = Number(user.chips) || 0;
-    }
-
-    function allDeposits() {
-      try { return JSON.parse(localStorage.getItem('joker_deposits') || '[]'); } catch(e) { return []; }
-    }
-    function saveDeposits(list) {
-      localStorage.setItem('joker_deposits', JSON.stringify(list));
-    }
-
-    function paintDeposits() {
-      var box = document.getElementById('depList');
-      if (!box || !user) return;
-      var mine = allDeposits().filter(function(d){ return d.phone === user.phone; });
-      if (!mine.length) {
-        box.innerHTML = '<div class="empty" style="background:#111827;border:1px solid #1f2937;border-radius:16px">Koi deposit request nahi</div>';
-        return;
-      }
-      box.innerHTML = mine.slice(0, 8).map(function(d){
-        var col = d.status === 'approved' ? '#4ade80' : (d.status === 'rejected' ? '#f87171' : '#fbbf24');
-        return '<div class="hist-item"><div class="left">'+ d.amount +' chips<br><small>'+ new Date(d.time).toLocaleString('hi-IN') +'</small></div><div class="right" style="color:'+col+'">'+ d.status +'</div></div>';
-      }).join('');
-    }
-
-    function logout() {
-      localStorage.removeItem('joker_user');
-      location.href = 'index.html';
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('on');
-    }
-
-    function openProfile() {
-      document.getElementById('editName').value = user.name || '';
-      document.getElementById('editPhone').value = '+91 ' + (user.phone || '');
-      document.getElementById('editChips').value = Number(user.chips) || 0;
-      document.getElementById('modalProfile').classList.add('on');
-    }
-
-    function saveProfile() {
-      var newName = document.getElementById('editName').value.trim();
-      if (!newName) { alert('Name daalo'); return; }
-      user.name = newName;
+  function syncFromStore() {
+    var users = {};
+    try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e) {}
+    if (user && user.phone && users[user.phone]) {
+      if (users[user.phone].blocked) { localStorage.removeItem('joker_user'); location.href='login.html'; return; }
+      user.chips = Number(users[user.phone].chips) || 0;
+      user.bonus = users[user.phone].bonus != null ? Number(users[user.phone].bonus) : 0;
+      user.name = users[user.phone].name || user.name;
       localStorage.setItem('joker_user', JSON.stringify(user));
-      var users = {};
-      try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e) {}
-      if (users[user.phone]) {
-        users[user.phone].name = newName;
-        localStorage.setItem('joker_users', JSON.stringify(users));
-      }
-      document.getElementById('userName').textContent = newName;
-      closeModal('modalProfile');
-      alert('Profile update ho gaya!');
     }
+  }
 
-    function openHistory() {
-      var history = [];
-      try { history = JSON.parse(localStorage.getItem('joker_history') || '[]'); } catch(e) {}
-      var list = document.getElementById('historyList');
-      if (!history.length) {
-        list.innerHTML = '<div class="empty">Abhi koi game history nahi hai</div>';
-      } else {
-        list.innerHTML = history.map(function(h) {
-          var d = new Date(h.time);
-          var timeStr = d.toLocaleDateString('hi-IN') + ' ' + d.toLocaleTimeString('hi-IN', {hour:'2-digit', minute:'2-digit'});
-          var cls = h.result === 'win' ? 'win' : 'lose';
-          var sign = h.chipsChange > 0 ? '+' : '';
-          return '<div class="hist-item"><div class="left">' + timeStr + '<br><small>' + h.players + 'P • Bet ' + h.bet + '</small></div><div class="right ' + cls + '">' + sign + h.chipsChange + '</div></div>';
-        }).join('');
-      }
-      document.getElementById('modalHistory').classList.add('on');
-    }
+  function paintUser() {
+    document.getElementById('userName').textContent = user.name || 'Player';
+    document.getElementById('userPhone').textContent = '+91 ' + (user.phone || '');
+    document.getElementById('userChips').textContent = Number(user.chips) || 0;
+    var w = withdrawable();
+    document.getElementById('wdHint').textContent = 'Withdrawable: ' + w + ' (bonus ' + (Number(user.bonus)||0) + ' lock)';
+  }
 
-    function payInfo() {
-      try { return JSON.parse(localStorage.getItem('joker_pay') || '{}'); } catch(e) { return {}; }
-    }
+  function openSupport(){
+    try {
+      var s = JSON.parse(localStorage.getItem('ls_support')||'{}');
+      if (!s.wa) { alert('Support number abhi set nahi'); return; }
+      var msg = encodeURIComponent(s.msg||'Hello');
+      window.open('https://wa.me/'+s.wa+'?text='+msg, '_blank');
+    } catch(e){ alert('Support unavailable'); }
+  }
 
-    function openDeposit() {
-      var pay = payInfo();
-      var box = document.getElementById('payBox');
-      if (!pay.upi && !pay.qr) {
-        box.innerHTML = '<p style="color:#fbbf24;font-size:13px">Admin ne abhi UPI / QR set nahi kiya.</p>';
-      } else {
-        box.innerHTML = (pay.qr ? '<img src="'+pay.qr+'" alt="QR" style="width:180px;height:180px;object-fit:contain;background:#fff;border-radius:12px;margin-bottom:8px">' : '')
-          + '<div style="font-size:14px"><b>'+(pay.name||'')+'</b><br>'+(pay.upi||'')+'</div>';
-      }
-      document.getElementById('depShot').value = '';
-      document.getElementById('modalDeposit').classList.add('on');
-    }
-
-    function shrinkImage(file, cb) {
-      var reader = new FileReader();
-      reader.onload = function() {
-        var img = new Image();
-        img.onload = function() {
-          var c = document.createElement('canvas');
-          var scale = Math.min(1, 420 / img.width);
-          c.width = Math.max(1, Math.round(img.width * scale));
-          c.height = Math.max(1, Math.round(img.height * scale));
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          cb(c.toDataURL('image/jpeg', 0.62));
-        };
-        img.src = reader.result;
+  function allDeposits() { try { return JSON.parse(localStorage.getItem('joker_deposits') || '[]'); } catch(e) { return []; } }
+  function saveDeposits(list) { localStorage.setItem('joker_deposits', JSON.stringify(list)); }
+  function paintDeposits() {
+    var box = document.getElementById('depList');
+    if (!box || !user) return;
+    var mine = allDeposits().filter(function(d){ return d.phone === user.phone; });
+    if (!mine.length) { box.innerHTML = '<div class="empty" style="background:#111827;border:1px solid #1f2937;border-radius:16px">Koi deposit request nahi</div>'; return; }
+    box.innerHTML = mine.slice(0, 8).map(function(d){
+      var col = d.status === 'approved' ? '#4ade80' : (d.status === 'rejected' ? '#f87171' : '#fbbf24');
+      return '<div class="hist-item"><div class="left">'+ d.amount +' chips<br><small>'+ new Date(d.time).toLocaleString('hi-IN') +'</small></div><div class="right" style="color:'+col+'">'+ d.status +'</div></div>';
+    }).join('');
+  }
+  function logout() { localStorage.removeItem('joker_user'); location.href = 'index.html'; }
+  function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+  function openProfile() {
+    document.getElementById('editName').value = user.name || '';
+    document.getElementById('editPhone').value = '+91 ' + (user.phone || '');
+    document.getElementById('editChips').value = Number(user.chips) || 0;
+    document.getElementById('editWd').value = withdrawable();
+    document.getElementById('modalProfile').classList.add('on');
+  }
+  function saveProfile() {
+    var newName = document.getElementById('editName').value.trim();
+    if (!newName) { alert('Name daalo'); return; }
+    user.name = newName;
+    localStorage.setItem('joker_user', JSON.stringify(user));
+    var users = {}; try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e) {}
+    if (users[user.phone]) { users[user.phone].name = newName; localStorage.setItem('joker_users', JSON.stringify(users)); }
+    document.getElementById('userName').textContent = newName;
+    closeModal('modalProfile');
+  }
+  function openHistory() {
+    var history = []; try { history = JSON.parse(localStorage.getItem('joker_history') || '[]'); } catch(e) {}
+    var list = document.getElementById('historyList');
+    if (!history.length) list.innerHTML = '<div class="empty">Abhi history nahi</div>';
+    else list.innerHTML = history.map(function(h) {
+      var d = new Date(h.time);
+      var timeStr = d.toLocaleDateString('hi-IN') + ' ' + d.toLocaleTimeString('hi-IN', {hour:'2-digit', minute:'2-digit'});
+      var cls = h.result === 'win' ? 'win' : 'lose';
+      var sign = h.chipsChange > 0 ? '+' : '';
+      return '<div class="hist-item"><div class="left">' + timeStr + '<br><small>' + h.players + 'P • Bet ' + h.bet + '</small></div><div class="right ' + cls + '">' + sign + h.chipsChange + '</div></div>';
+    }).join('');
+    document.getElementById('modalHistory').classList.add('on');
+  }
+  function payInfo() { try { return JSON.parse(localStorage.getItem('joker_pay') || '{}'); } catch(e) { return {}; } }
+  function openDeposit() {
+    var pay = payInfo(); var box = document.getElementById('payBox');
+    if (!pay.upi && !pay.qr) box.innerHTML = '<p style="color:#fbbf24;font-size:13px">Admin ne UPI set nahi kiya.</p>';
+    else box.innerHTML = (pay.qr ? '<img src="'+pay.qr+'" alt="QR" style="width:180px;height:180px;object-fit:contain;background:#fff;border-radius:12px;margin-bottom:8px">' : '') + '<div style="font-size:14px"><b>'+(pay.name||'')+'</b><br>'+(pay.upi||'')+'</div>';
+    document.getElementById('depShot').value = '';
+    document.getElementById('modalDeposit').classList.add('on');
+  }
+  function shrinkImage(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function() {
+      var img = new Image();
+      img.onload = function() {
+        var c = document.createElement('canvas');
+        var scale = Math.min(1, 420 / img.width);
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.62));
       };
-      reader.readAsDataURL(file);
-    }
-
-    function doDeposit() {
-      var amt = parseInt(document.getElementById('depAmount').value, 10) || 0;
-      var file = document.getElementById('depShot').files[0];
-      if (amt < 50) { alert('Minimum 50 chips'); return; }
-      if (!file) { alert('Payment screenshot daalo'); return; }
-      shrinkImage(file, function(shot) {
-        var list = allDeposits();
-        list.unshift({
-          id: 'd' + Date.now(),
-          phone: user.phone,
-          name: user.name || 'Player',
-          amount: amt,
-          status: 'pending',
-          shot: shot,
-          time: new Date().toISOString()
-        });
-        saveDeposits(list);
-        closeModal('modalDeposit');
-        paintDeposits();
-        alert('Screenshot admin ke paas chala gaya. Approve ke baad chips add honge.');
-      });
-    }
-
-    function openWithdraw() {
-      document.getElementById('wdAmount').value = '';
-      document.getElementById('modalWithdraw').classList.add('on');
-    }
-
-    function doWithdraw() {
-      syncFromStore();
-      var amt = parseInt(document.getElementById('wdAmount').value, 10) || 0;
-      var upi = document.getElementById('wdUpi').value.trim();
-      var acc = document.getElementById('wdName').value.trim();
-      if (amt < 100) { alert('Minimum 100 chips'); return; }
-      if (amt > (Number(user.chips) || 0)) { alert('Itne chips nahi hain'); return; }
-      if (!upi || !acc) { alert('UPI ID aur account name daalo'); return; }
-      var list = [];
-      try { list = JSON.parse(localStorage.getItem('joker_withdraws') || '[]'); } catch(e) {}
-      list.unshift({ id:'w'+Date.now(), phone:user.phone, name:user.name||'Player', amount:amt, upi:upi, accountName:acc, status:'pending', time:new Date().toISOString() });
-      localStorage.setItem('joker_withdraws', JSON.stringify(list));
-      closeModal('modalWithdraw');
-      alert('Withdraw request admin ke paas hai. Approve ke baad hi chips katega.');
-    }
-  </script>
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  function doDeposit() {
+    var amt = parseInt(document.getElementById('depAmount').value, 10) || 0;
+    var file = document.getElementById('depShot').files[0];
+    if (amt < 50) { alert('Minimum 50'); return; }
+    if (!file) { alert('Screenshot daalo'); return; }
+    shrinkImage(file, function(shot) {
+      var list = allDeposits();
+      list.unshift({ id: 'd' + Date.now(), phone: user.phone, name: user.name || 'Player', amount: amt, status: 'pending', shot: shot, time: new Date().toISOString() });
+      saveDeposits(list); closeModal('modalDeposit'); paintDeposits();
+      alert('Request admin ke paas gayi.');
+    });
+  }
+  function openWithdraw() {
+    syncFromStore(); paintUser();
+    document.getElementById('wdNote').textContent = 'Max withdrawable: ' + withdrawable() + ' chips (bonus lock)';
+    document.getElementById('wdAmount').value = '';
+    document.getElementById('modalWithdraw').classList.add('on');
+  }
+  function doWithdraw() {
+    syncFromStore();
+    var amt = parseInt(document.getElementById('wdAmount').value, 10) || 0;
+    var upi = document.getElementById('wdUpi').value.trim();
+    var acc = document.getElementById('wdName').value.trim();
+    var maxW = withdrawable();
+    if (amt < 50) { alert('Minimum 50 chips'); return; }
+    if (amt > maxW) { alert('Sirf ' + maxW + ' withdraw ho sakte hain. Bonus chips withdraw nahi hote.'); return; }
+    if (!upi || !acc) { alert('UPI aur name daalo'); return; }
+    var list = []; try { list = JSON.parse(localStorage.getItem('joker_withdraws') || '[]'); } catch(e) {}
+    list.unshift({ id:'w'+Date.now(), phone:user.phone, name:user.name||'Player', amount:amt, upi:upi, accountName:acc, status:'pending', time:new Date().toISOString() });
+    localStorage.setItem('joker_withdraws', JSON.stringify(list));
+    closeModal('modalWithdraw');
+    alert('Withdraw request bhej di. Admin approve ke baad process hoga.');
+  }
+</script>
 </body>
 </html>
