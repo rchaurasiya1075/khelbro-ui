@@ -1,1 +1,151 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Games – Ludo Sikka</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9;min-height:100vh;padding-bottom:88px}
+.shell{max-width:430px;margin:0 auto;min-height:100vh;background:#0d1220}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;position:sticky;top:0;z-index:40;background:rgba(13,18,32,.92);border-bottom:1px solid rgba(255,255,255,.05)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand span{color:#818cf8}
+.chip-pill{display:flex;align-items:center;gap:6px;background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 10px;font-weight:700;font-size:14px}
+.money-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px}
+.money-btn{border:none;border-radius:14px;padding:12px;font-weight:800;font-size:13px;cursor:pointer;color:#fff}
+.money-btn.dep{background:linear-gradient(135deg,#10b981,#059669)}
+.money-btn.wd{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.section{padding:14px 16px 8px;font-size:13px;font-weight:700;color:#94a3b8}
+.games{padding:0 16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gcard{position:relative;border:none;border-radius:20px;overflow:hidden;min-height:110px;padding:14px;cursor:pointer;text-align:left;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.gcard.wide{grid-column:1/-1}
+.gcard h3{font-size:17px;font-weight:800}.gcard .tag{font-size:11px;opacity:.85;margin-top:4px}
+.gcard .emoji{position:absolute;right:8px;bottom:4px;font-size:52px;opacity:.9}
+.c-ludo{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}.c-snake{background:linear-gradient(135deg,#22c55e,#15803d)}
+.c-slots{background:linear-gradient(135deg,#f59e0b,#ea580c)}.c-crash{background:linear-gradient(135deg,#6366f1,#4f46e5)}
+.c-roulette{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #334155}.c-jackpot{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+.c-cases{background:linear-gradient(135deg,#14b8a6,#0d9488)}.c-color{background:linear-gradient(135deg,#ec4899,#db2777)}
+.c-teen{background:linear-gradient(135deg,#f43f5e,#be123c)}.c-aviator{background:linear-gradient(135deg,#0ea5e9,#0284c7)}
+.bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;height:72px;background:#12182a;border-top:1px solid #1e2740;display:flex;align-items:center;justify-content:space-around;z-index:50}
+.bnav a,.bnav button{background:none;border:none;color:#64748b;font-size:10px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none}
+.bnav .active{color:#a5b4fc}.bnav .fab{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#6366f1,#8b5cf6);color:#fff;display:grid;place-items:center;font-size:20px;border:none}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal-box{background:#12182a;border-radius:20px;padding:22px;width:100%;max-width:360px;border:1px solid #243049;max-height:80vh;overflow-y:auto}
+.modal-box h3{font-size:17px;margin-bottom:14px;text-align:center}
+.modal-box label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px}
+.modal-box input{width:100%;padding:12px;border-radius:12px;border:1px solid #243049;background:#0a0e17;color:#fff;font-size:15px;margin-bottom:12px}
+.modal-btns{display:flex;gap:10px}.modal-btns button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:700;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}.btn-secondary{background:#1e2740;color:#fff}
+.footer-note{text-align:center;padding:8px 16px 20px;font-size:11px;color:#475569}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="top">
+<div class="brand" onclick="location.href='index.html'">🎲 Ludo<span>Sikka</span></div>
+<div class="chip-pill">🟡 <span id="userChips">0</span></div>
+</div>
+<div class="money-row">
+<button type="button" class="money-btn dep" onclick="openDeposit()">💰 Deposit</button>
+<button type="button" class="money-btn wd" onclick="openWithdraw()">🏦 Withdraw</button>
+</div>
+<div class="section">Games • chips se play</div>
+<div class="games">
+<button type="button" class="gcard wide c-ludo" onclick="location.href='ludo.html'"><div><h3>Ludo Classic</h3><div class="tag">PvP • 2/4 players</div></div><span class="emoji">🎲</span></button>
+<button type="button" class="gcard c-snake" onclick="location.href='games.html?g=snake'"><div><h3>Snake</h3><div class="tag">Ladder race</div></div><span class="emoji">🐍</span></button>
+<button type="button" class="gcard c-slots" onclick="location.href='games.html?g=slots'"><div><h3>Slots</h3><div class="tag">Spin & win</div></div><span class="emoji">🎰</span></button>
+<button type="button" class="gcard c-crash" onclick="location.href='games.html?g=crash'"><div><h3>Crash</h3><div class="tag">Cash out</div></div><span class="emoji">🚀</span></button>
+<button type="button" class="gcard c-roulette" onclick="location.href='games.html?g=roulette'"><div><h3>Roulette</h3><div class="tag">Red / Black</div></div><span class="emoji">🎡</span></button>
+<button type="button" class="gcard c-jackpot" onclick="location.href='games.html?g=jackpot'"><div><h3>Jackpot</h3><div class="tag">Big pool</div></div><span class="emoji">💎</span></button>
+<button type="button" class="gcard c-cases" onclick="location.href='games.html?g=cases'"><div><h3>Cases</h3><div class="tag">Open & collect</div></div><span class="emoji">📦</span></button>
+<button type="button" class="gcard c-color" onclick="location.href='games.html?g=color'"><div><h3>Color</h3><div class="tag">Predict</div></div><span class="emoji">🎨</span></button>
+<button type="button" class="gcard c-teen" onclick="location.href='games.html?g=teen'"><div><h3>Teen Patti</h3><div class="tag">3 cards</div></div><span class="emoji">🃏</span></button>
+<button type="button" class="gcard wide c-aviator" onclick="location.href='games.html?g=aviator'"><div><h3>Aviator</h3><div class="tag">Fly high</div></div><span class="emoji">✈️</span></button>
+</div>
+<div class="footer-note">Virtual chips • 18+ • Play responsibly</div>
+</div>
+<nav class="bnav">
+<a class="active" href="#">🏠 Home</a>
+<button type="button" onclick="location.href='games.html'">🎮 Games</button>
+<button type="button" class="fab" onclick="location.href='ludo.html'">🎲</button>
+<button type="button" onclick="openSupport()">💬 Chat</button>
+<button type="button" onclick="logout()">☰ Out</button>
+</nav>
+
+<div class="modal" id="modalDeposit"><div class="modal-box">
+<h3>💰 Deposit</h3>
+<div id="payBox" style="text-align:center;margin-bottom:12px;color:#94a3b8;font-size:13px"></div>
+<label>Amount (min 100)</label><input type="number" id="depAmount" min="100" value="500">
+<label>Screenshot</label><input type="file" id="depShot" accept="image/*">
+<div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button><button class="btn-primary" onclick="doDeposit()">Submit</button></div>
+</div></div>
+
+<div class="modal" id="modalWithdraw"><div class="modal-box">
+<h3>🏦 Withdraw</h3>
+<label>Amount</label><input type="number" id="wdAmount" min="100">
+<label>UPI ID</label><input type="text" id="wdUpi" placeholder="name@upi">
+<label>Name</label><input type="text" id="wdName">
+<div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalWithdraw')">Cancel</button><button class="btn-primary" onclick="doWithdraw()">Withdraw</button></div>
+</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/deposit-cloud.js"></script>
+<script>
+var user=null;
+try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
+if(!user)location.href='login.html';
+else{
+  try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){user.chips=Number(users[user.phone].chips)||0;localStorage.setItem('joker_user',JSON.stringify(user))}}catch(e){}
+  document.getElementById('userChips').textContent=Number(user.chips)||0;
+}
+function closeModal(id){document.getElementById(id).classList.remove('on')}
+function openDeposit(){
+  document.getElementById('modalDeposit').classList.add('on');
+  var box=document.getElementById('payBox');
+  var pay={};try{pay=JSON.parse(localStorage.getItem('ls_payment')||localStorage.getItem('joker_pay')||'{}')}catch(e){}
+  function paint(p){
+    if(!p||(!p.upi&&!p.qr)){box.innerHTML='Admin ne UPI/QR set nahi kiya';return}
+    var h='';if(p.qr)h+='<img src="'+p.qr+'" style="width:160px;height:160px;object-fit:contain;background:#fff;border-radius:12px">';
+    h+='<div style="margin-top:8px"><b>'+(p.name||'')+'</b><br>'+(p.upi||'')+'</div>';
+    box.innerHTML=h;
+  }
+  paint(pay);
+  if(window.LSCloud&&LSCloud.loadPay)LSCloud.loadPay().then(function(p){if(p){try{localStorage.setItem('ls_payment',JSON.stringify(p))}catch(e){}paint(p)}});
+}
+function shrinkImage(file,cb){var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var c=document.createElement('canvas'),max=800,w=img.width,h=img.height;if(w>max||h>max){var s=Math.min(max/w,max/h);w=Math.round(w*s);h=Math.round(h*s)}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.7))};img.src=r.result};r.readAsDataURL(file)}
+function doDeposit(){
+  var amt=parseInt(document.getElementById('depAmount').value,10)||0;
+  var file=document.getElementById('depShot').files[0];
+  if(amt<100){alert('Min 100');return}if(!file){alert('Screenshot daalo');return}
+  shrinkImage(file,function(shot){
+    var rec={id:'d'+Date.now(),phone:user.phone,name:user.name||'Player',amount:amt,status:'pending',shot:shot,time:new Date().toISOString()};
+    var list=[];try{list=JSON.parse(localStorage.getItem('joker_deposits')||'[]')}catch(e){}
+    list.unshift(rec);localStorage.setItem('joker_deposits',JSON.stringify(list));
+    if(window.LSCloud&&LSCloud.addDeposit)LSCloud.addDeposit(rec).catch(function(){});
+    closeModal('modalDeposit');alert('Request bhej di');
+  });
+}
+function openWithdraw(){document.getElementById('modalWithdraw').classList.add('on')}
+function doWithdraw(){
+  var amt=parseInt(document.getElementById('wdAmount').value,10)||0;
+  var upi=document.getElementById('wdUpi').value.trim();
+  var name=document.getElementById('wdName').value.trim();
+  if(amt<100||!upi){alert('Amount + UPI required');return}
+  if((Number(user.chips)||0)<amt){alert('Chips kam');return}
+  user.chips=(Number(user.chips)||0)-amt;
+  try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone])users[user.phone].chips=user.chips;localStorage.setItem('joker_users',JSON.stringify(users));localStorage.setItem('joker_user',JSON.stringify(user))}catch(e){}
+  document.getElementById('userChips').textContent=user.chips;
+  var list=[];try{list=JSON.parse(localStorage.getItem('joker_withdrawals')||'[]')}catch(e){}
+  list.unshift({id:'w'+Date.now(),phone:user.phone,amount:amt,upi:upi,name:name,status:'pending',time:new Date().toISOString()});
+  localStorage.setItem('joker_withdrawals',JSON.stringify(list));
+  closeModal('modalWithdraw');alert('Withdraw request sent');
+}
+function openSupport(){var s={};try{s=JSON.parse(localStorage.getItem('ls_support')||'{}')}catch(e){}if(s.wa)window.open('https://wa.me/'+String(s.wa).replace(/\D/g,'')+'?text='+encodeURIComponent(s.msg||'Hello'),'_blank');else alert('Support number set nahi')}
+function logout(){localStorage.removeItem('joker_user');location.href='login.html'}
+</script>
+</body>
+</html>
