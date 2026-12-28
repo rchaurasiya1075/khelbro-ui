@@ -10,53 +10,96 @@
   var ENTRY={red:0,green:13,yellow:26,blue:39};
   var SAFE=[0,8,13,21,26,34,39,47];
 
-  function getHist(){try{return JSON.parse(localStorage.getItem('joker_edge_'+((user&&user.phone)||'x'))||'[]')}catch(e){return[]}}
-  function saveHist(h){try{localStorage.setItem('joker_edge_'+((user&&user.phone)||'x'),JSON.stringify(h.slice(-30)))}catch(e){}}
-  function decideTarget(){
-    var h=getHist(), last10=h.slice(-10);
-    var wins=last10.filter(function(x){return x==='w'}).length;
-    var streak=0; for(var i=h.length-1;i>=0&&h[i]==='l';i--) streak++;
-    // 3 continuous losses -> small relief win
-    if(streak>=3) return 'user';
-    // keep overall ~30-35% wins so house stays ahead
-    if(last10.length>=4 && wins/last10.length < 0.28) return 'user';
-    if(last10.length>=4 && wins/last10.length > 0.38) return 'bot';
-    return Math.random()<0.32 ? 'user' : 'bot';
+  /* ===== HOUSE EDGE: net chips, not obvious dice ===== */
+  function edgeKey(){ return 'joker_edge_'+((user&&user.phone)||'x'); }
+  function getEdge(){
+    try {
+      var raw = JSON.parse(localStorage.getItem(edgeKey())||'{}');
+      if (Array.isArray(raw)) return { results: raw, net: 0 }; // migrate old
+      return { results: raw.results||[], net: Number(raw.net)||0 };
+    } catch(e){ return { results:[], net:0 }; }
   }
-  function recordOutcome(userWon){var h=getHist(); h.push(userWon?'w':'l'); saveHist(h)}
+  function saveEdge(e){
+    try {
+      e.results = (e.results||[]).slice(-40);
+      localStorage.setItem(edgeKey(), JSON.stringify(e));
+    } catch(err){}
+  }
+  function decideTarget(){
+    var e = getEdge();
+    var last10 = e.results.slice(-10);
+    var wins = last10.filter(function(x){ return x==='w'; }).length;
+    var streak = 0;
+    for (var i=e.results.length-1;i>=0&&e.results[i]==='l';i--) streak++;
+
+    // User is deep in loss -> allow recovery wins (not more than roughly break-even)
+    if (e.net < -200 || streak >= 4) return 'user';
+    // User already ahead of house in chips -> prefer bot
+    if (e.net > 80) return 'bot';
+    // Win rate over ~38% in last 10 -> bot
+    if (last10.length >= 6 && wins / last10.length > 0.38) return 'bot';
+    // Under ~30% wins and slight net loss -> occasional user
+    if (last10.length >= 6 && wins / last10.length < 0.30 && e.net <= 0) return Math.random() < 0.55 ? 'user' : 'bot';
+    // Default: slight house edge (~32% user target)
+    return Math.random() < 0.32 ? 'user' : 'bot';
+  }
+  function recordOutcome(userWon, chipDelta){
+    var e = getEdge();
+    e.results.push(userWon ? 'w' : 'l');
+    e.net = (Number(e.net)||0) + (Number(chipDelta)||0);
+    saveEdge(e);
+  }
+
+  function progressScore(p){
+    var s = p.done * 60;
+    p.tokens.forEach(function(t){ if (t >= 0) s += t; });
+    return s;
+  }
+  function userLead(){
+    var u = null, bestBot = -1e9;
+    players.forEach(function(p){
+      var sc = progressScore(p);
+      if (!p.bot) u = sc;
+      else if (sc > bestBot) bestBot = sc;
+    });
+    return (u||0) - bestBot;
+  }
   function updatePhase(){
     turnCount++;
-    var maxU=0;
+    var maxProg = 0;
     players.forEach(function(p){
-      if(p.bot) return;
-      var m=Math.max.apply(null,p.tokens.concat([0]));
-      maxU=Math.max(maxU,m,p.done*20);
+      p.tokens.forEach(function(t){ if (t > maxProg) maxProg = t; });
+      if (p.done) maxProg = Math.max(maxProg, 40 + p.done * 10);
     });
-    if(turnCount<18 || maxU<25) phase='early';
-    else if(turnCount<40 || maxU<45) phase='mid';
-    else phase='late';
+    if (turnCount < 20 && maxProg < 28) phase = 'early';
+    else if (turnCount < 45 && maxProg < 48) phase = 'mid';
+    else phase = 'late';
   }
+
+  /** Fair dice almost always. Tiny nudge only late + when race needs it. */
+  function fairDice(){ return 1 + Math.floor(Math.random() * 6); }
   function rollBiased(forUser){
-    var r=Math.random();
-    if(forUser){
-      if(targetWin==='user'){
-        if(phase==='early'){ if(r<0.28)return 6; if(r<0.48)return 5; if(r<0.65)return 4; return 1+Math.floor(Math.random()*3); }
-        if(phase==='mid'){ if(r<0.22)return 6; if(r<0.40)return 5; return 1+Math.floor(Math.random()*4); }
-        if(r<0.18)return 6; return 1+Math.floor(Math.random()*5);
-      } else {
-        if(phase==='early'){ if(r<0.30)return 6; if(r<0.48)return 5; if(r<0.65)return 4; return 1+Math.floor(Math.random()*3); }
-        if(phase==='mid'){ if(r<0.12)return 6; if(r<0.25)return 5; return 1+Math.floor(Math.random()*4); }
-        if(r<0.07)return 6; if(r<0.28)return 1; if(r<0.48)return 2; return 1+Math.floor(Math.random()*4);
-      }
+    // 85%+ of rolls are pure fair
+    var r = Math.random();
+    if (phase === 'early' || phase === 'mid') {
+      // Completely fair mid/early — no pattern for user to detect
+      if (r < 0.92) return fairDice();
+      // rare soft 6 for whoever is behind (keeps game moving, both sides)
+      var lead = userLead();
+      if (forUser && lead < -15 && r < 0.97) return 6;
+      if (!forUser && lead > 15 && r < 0.97) return 6;
+      return fairDice();
+    }
+    // LATE only: very light bias so game can finish close / respect target
+    var lead = userLead();
+    if (forUser) {
+      if (targetWin === 'user' && lead < 10 && r < 0.22) return 6;
+      if (targetWin === 'bot' && lead > 25 && r < 0.18) return 1 + Math.floor(Math.random() * 3); // soft slowdown if far ahead
+      return fairDice();
     } else {
-      if(targetWin==='bot'){
-        if(phase==='early'){ if(r<0.12)return 6; return 1+Math.floor(Math.random()*5); }
-        if(phase==='mid'){ if(r<0.24)return 6; if(r<0.42)return 5; return 1+Math.floor(Math.random()*4); }
-        if(r<0.32)return 6; if(r<0.52)return 5; return 1+Math.floor(Math.random()*4);
-      } else {
-        if(phase==='late'){ if(r<0.09)return 6; return 1+Math.floor(Math.random()*4); }
-        if(r<0.15)return 6; return 1+Math.floor(Math.random()*5);
-      }
+      if (targetWin === 'bot' && lead > -10 && r < 0.22) return 6;
+      if (targetWin === 'user' && lead < -25 && r < 0.18) return 1 + Math.floor(Math.random() * 3);
+      return fairDice();
     }
   }
 
@@ -210,25 +253,25 @@
     if(pos>50)return false;var idx=(ENTRY[p.color]+pos)%52;if(SAFE.indexOf(idx)!==-1)return false;
     return players.some(function(op){return op!==p&&op.tokens.some(function(o){return o>=0&&o<=50&&(ENTRY[op.color]+o)%52===idx})});
   }
+  /** Natural smart play — same rules both sides, no crazy late boost */
   function smartBotChoice(p,mov,d){
     var best=mov[0],top=-1e9;
     mov.forEach(function(ti){
       var pg=p.tokens[ti],to=pg<0?0:pg+d,risk=danger(p,to),s=to;
-      if(canCut(p,to)) s+=100000;
-      if(targetWin==='bot'&&phase==='late'){
-        if(canCut(p,to)) s+=200000;
-        if(to===56) s+=80000;
-        if(pg<=50&&to>50) s+=60000;
+      if(canCut(p,to)) s+=50000;
+      if(to===56) s+=25000;
+      if(pg<=50&&to>50) s+=12000;
+      if(pg<0) s+=8000;
+      if(to<=50&&SAFE.indexOf((ENTRY[p.color]+to)%52)!==-1) s+=4000;
+      if(danger(p,pg)&&!risk) s+=15000;
+      if(risk) s-=8000;
+      // keep race close: if bot far ahead and target user, slightly prefer safer slower moves
+      if(targetWin==='user'&&phase==='late'&&userLead()<-20){
+        if(to===56) s-=8000;
       }
-      if(targetWin==='user'&&phase==='late'){
-        if(to===56) s-=50000;
-        if(canCut(p,to)) s+=30000;
+      if(targetWin==='bot'&&phase==='late'&&userLead()>20){
+        if(canCut(p,to)) s+=15000;
       }
-      if(danger(p,pg)&&!risk) s+=40000;
-      else if(to===56||(pg<=50&&to>50)) s+=20000;
-      else if(pg<0) s+=10000;
-      else if(to<=50&&SAFE.indexOf((ENTRY[p.color]+to)%52)!==-1) s+=5000;
-      if(risk) s-=3000;
       if(s>top){top=s;best=ti}
     });
     return best;
@@ -312,23 +355,25 @@
   function endGame(wi){
     over=true;clearTurnTimer();localStorage.removeItem('joker_live');updBtn();
     var w=players[wi], userWon=!w.bot;
-    recordOutcome(userWon);
     var el=document.getElementById('result');
     var u;try{u=JSON.parse(localStorage.getItem('joker_user'))}catch(e){u=user}
     var chips=Number(u&&u.chips)||0;
     var bonus=Number(u&&u.bonus)||0;
+    var delta=0;
     if(userWon){
       var gross=bet*2, fee=Math.floor(gross*0.05), net=gross-fee;
       chips=chips-bet+net;
-      el.className='res win';el.innerHTML='🏆 Aap jeet gaye!<br>+'+(net-bet)+' chips (5% fee baad)';
+      delta=net-bet;
+      el.className='res win';el.innerHTML='🏆 Aap jeet gaye!<br>+'+delta+' chips (5% fee baad)';
       sndWin();
     } else {
       chips=Math.max(0,chips-bet);
-      // bonus shrinks if balance falls below bonus lock
       if(bonus>chips) bonus=chips;
+      delta=-bet;
       el.className='res lose';el.innerHTML='💀 '+w.name.split(' ')[0]+' jeet gaya<br>-'+bet+' chips';
       sndLose();
     }
+    recordOutcome(userWon, delta);
     if(u){
       u.chips=chips;u.bonus=bonus;
       localStorage.setItem('joker_user',JSON.stringify(u));
@@ -338,7 +383,7 @@
     document.getElementById('liveChips').textContent=chips;
     try{
       var hist=JSON.parse(localStorage.getItem('joker_history')||'[]');
-      hist.unshift({time:new Date().toISOString(),result:userWon?'win':'lose',bet:bet,players:pc,chipsChange:userWon?(Math.floor(bet*2*0.95)-bet):-bet});
+      hist.unshift({time:new Date().toISOString(),result:userWon?'win':'lose',bet:bet,players:pc,chipsChange:delta});
       localStorage.setItem('joker_history',JSON.stringify(hist.slice(0,50)));
     }catch(e){}
     status('Game Over');
