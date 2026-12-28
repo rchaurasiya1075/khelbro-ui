@@ -255,11 +255,13 @@
   window.createRoom=function(){
     var chips=Number(user.chips)||0;
     if(localStorage.getItem('joker_live')){ toast('Running game hai — pehle Join & Continue karo'); return; }
+    if(chips<createBet){ toast('Itne chips nahi hain'); return; }
     startWait({code:roomCode(),bet:createBet,pc:createPC,host:user.name||'You',created:true});
   };
   function joinRoom(r){
     var chips=Number(user.chips)||0;
     if(localStorage.getItem('joker_live')){ toast('Running game hai — pehle Join & Continue karo'); return; }
+    if(chips<r.bet){ toast('Is room ke liye chips kam hain ('+r.bet+')'); return; }
     startWait({code:r.code,bet:r.bet,pc:r.pc,host:r.host,created:false,filled:r.filled});
   }
   function startWait(meta){
