@@ -64,7 +64,7 @@
         <span id="toggleText">Naya account banana hai?</span>
         <a href="#" id="toggleLink" onclick="toggleMode();return false">Sign up</a>
       </p>
-      <p class="terms">By continuing you agree to Terms & Privacy.<br>You must be 18 years or older.</p>
+      <p class="terms">By continuing you agree to Terms & Privacy.<br>You must be 18 years or older.<br>Bonus chips withdraw nahi hote.</p>
     </div>
   </div>
 <script>
@@ -91,7 +91,7 @@
     isSignup = !isSignup;
     document.getElementById('nameBox').style.display = isSignup ? 'block' : 'none';
     document.getElementById('formTitle').textContent = isSignup ? 'Create Account' : 'Login';
-    document.getElementById('formSub').textContent = isSignup ? 'Naya account banaye (1000 free chips)' : 'Apne account me login karein';
+    document.getElementById('formSub').textContent = isSignup ? 'Naya account banaye (100 bonus chips)' : 'Apne account me login karein';
     document.getElementById('btnAction').textContent = isSignup ? 'SIGN UP' : 'LOGIN';
     document.getElementById('toggleText').textContent = isSignup ? 'Already have account?' : 'Naya account banana hai?';
     document.getElementById('toggleLink').textContent = isSignup ? 'Login' : 'Sign up';
@@ -111,16 +111,17 @@
     if (isSignup) {
       if (!name) { alert('Apna name daalein'); return; }
       if (users[phone]) { alert('Ye number pehle se registered hai. Login karein.'); isSignup=false; toggleMode(); return; }
-      users[phone] = { phone: phone, name: name, password: password, chips: 1000, createdAt: new Date().toISOString(), blocked: false };
+      users[phone] = { phone: phone, name: name, password: password, chips: 100, bonus: 100, createdAt: new Date().toISOString(), blocked: false };
       localStorage.setItem('joker_users', JSON.stringify(users));
-      localStorage.setItem('joker_user', JSON.stringify({ phone: phone, name: name, chips: 1000, loggedAt: new Date().toISOString() }));
-      alert('Account ban gaya!\n1000 free chips mil gaye.\nWelcome ' + name);
+      localStorage.setItem('joker_user', JSON.stringify({ phone: phone, name: name, chips: 100, bonus: 100, loggedAt: new Date().toISOString() }));
+      alert('Account ban gaya!\n100 bonus chips mil gaye (play ke liye, withdraw nahi).\nWelcome ' + name);
       location.href = 'dashboard.html';
     } else {
       if (!users[phone]) { alert('Ye number registered nahi hai.\nPehle Sign up karein.'); isSignup=true; toggleMode(); return; }
       if (users[phone].blocked) { alert('Aapka account block hai. Support se contact karein.'); return; }
       if (users[phone].password !== password) { alert('Galat password!'); return; }
-      localStorage.setItem('joker_user', JSON.stringify({ phone: phone, name: users[phone].name, chips: users[phone].chips || 1000, loggedAt: new Date().toISOString() }));
+      var bonus = users[phone].bonus != null ? Number(users[phone].bonus) : 0;
+      localStorage.setItem('joker_user', JSON.stringify({ phone: phone, name: users[phone].name, chips: users[phone].chips || 0, bonus: bonus, loggedAt: new Date().toISOString() }));
       location.href = 'dashboard.html';
     }
   };
