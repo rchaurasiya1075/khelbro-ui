@@ -74,25 +74,20 @@
       <button class="btn-google" id="btnGoogle" type="button" onclick="googleLogin()">Google se continue</button>
       <p class="err" id="errMsg"></p>
       <p class="fb-status" id="fbStatus">Firebase connect…</p>
-      <p class="terms">By continuing you agree to Terms & Privacy.<br>18+ only. Firebase Auth me user save hota hai.</p>
+      <p class="terms">By continuing you agree to Terms & Privacy.<br>18+ only.</p>
     </div>
   </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script>
 (function(){
-  var isSignup = false;
-  var authReady = false;
-  var auth = null;
-  var db = null;
+  var isSignup = false, authReady = false, auth = null, db = null, rtdb = null;
   function showErr(m){ document.getElementById('errMsg').textContent = m || ''; }
-  function setBusy(b){
-    document.getElementById('btnAction').disabled = !!b;
-    document.getElementById('btnGoogle').disabled = !!b;
-  }
+  function setBusy(b){ document.getElementById('btnAction').disabled = !!b; document.getElementById('btnGoogle').disabled = !!b; }
   function phoneEmail(phone){ return '91' + phone + '@khelbro.app'; }
   window.setMode = function(signup){
     isSignup = !!signup;
@@ -110,11 +105,10 @@
       if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
       auth = firebase.auth();
       try { db = firebase.firestore(); } catch(e) { db = null; }
+      try { rtdb = firebase.database(); } catch(e) { rtdb = null; }
       authReady = true;
       document.getElementById('fbStatus').textContent = 'Firebase Auth ready';
-    } catch (e) {
-      document.getElementById('fbStatus').textContent = 'Firebase init fail: ' + (e.message||e);
-    }
+    } catch (e) { document.getElementById('fbStatus').textContent = 'Firebase init fail: ' + (e.message||e); }
   }
   initFirebase();
   try {
@@ -138,25 +132,51 @@
     try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e){}
     var phone = profile.phone;
     if (!users[phone]) {
-      users[phone] = { phone: phone, name: profile.name || 'Player', chips: profile.chips != null ? profile.chips : 100, bonus: profile.bonus != null ? profile.bonus : 100, createdAt: new Date().toISOString(), blocked: false, uid: profile.uid || '' };
+      users[phone] = { phone: phone, name: profile.name || 'Player', chips: profile.chips != null ? profile.chips : 100, bonus: profile.bonus != null ? profile.bonus : 100, createdAt: new Date().toISOString(), blocked: false, uid: profile.uid || '', email: profile.email || '', provider: profile.provider || 'phone' };
     } else {
       users[phone].name = profile.name || users[phone].name;
       users[phone].uid = profile.uid || users[phone].uid || '';
+      users[phone].email = profile.email || users[phone].email || '';
+      users[phone].provider = profile.provider || users[phone].provider || '';
     }
     localStorage.setItem('joker_users', JSON.stringify(users));
-    localStorage.setItem('joker_user', JSON.stringify({ phone: phone, name: users[phone].name, chips: Number(users[phone].chips) || 0, bonus: Number(users[phone].bonus) || 0, uid: profile.uid || '', loggedAt: new Date().toISOString() }));
+    localStorage.setItem('joker_user', JSON.stringify({ phone: phone, name: users[phone].name, chips: Number(users[phone].chips) || 0, bonus: Number(users[phone].bonus) || 0, uid: profile.uid || '', email: profile.email || '', loggedAt: new Date().toISOString() }));
   }
-  function syncFirestoreProfile(fbUser, phone, name){
-    if (!db || !fbUser) return Promise.resolve();
-    return db.collection('ludosikka_users').doc(fbUser.uid).set({ uid: fbUser.uid, phone: phone || '', name: name || fbUser.displayName || '', email: fbUser.email || '', provider: (fbUser.providerData[0] && fbUser.providerData[0].providerId) || 'password', updatedAt: new Date().toISOString() }, { merge: true }).catch(function(){});
+  function syncCloudProfile(fbUser, phone, name, chips){
+    var payload = {
+      uid: fbUser.uid,
+      phone: phone || '',
+      name: name || fbUser.displayName || 'Player',
+      email: fbUser.email || '',
+      provider: (fbUser.providerData[0] && fbUser.providerData[0].providerId) || 'password',
+      chips: chips != null ? chips : 100,
+      updatedAt: new Date().toISOString()
+    };
+    var tasks = [];
+    if (db) {
+      tasks.push(db.collection('ludosikka_users').doc(fbUser.uid).set(payload, { merge: true }).catch(function(){}));
+      tasks.push(db.collection('ludosikka').doc('user_' + fbUser.uid).set(payload, { merge: true }).catch(function(){}));
+    }
+    if (rtdb) {
+      tasks.push(rtdb.ref('joker/users/' + fbUser.uid).set(payload).catch(function(){}));
+    }
+    return Promise.all(tasks);
   }
   function afterFirebaseLogin(fbUser, phone, name, isNew){
     var p = phone || '';
     if (!p && fbUser.email && fbUser.email.indexOf('@khelbro.app') > 0) p = fbUser.email.replace('@khelbro.app','').replace(/^91/,'');
     if (!p) p = 'g' + String(fbUser.uid).slice(0, 9);
     var n = name || fbUser.displayName || 'Player';
-    saveLocalProfile({ phone: p, name: n, uid: fbUser.uid, chips: isNew ? 100 : undefined, bonus: isNew ? 100 : undefined });
-    return syncFirestoreProfile(fbUser, p, n).then(function(){ location.href = 'dashboard.html'; });
+    var prov = (fbUser.providerData[0] && fbUser.providerData[0].providerId) || 'password';
+    saveLocalProfile({ phone: p, name: n, uid: fbUser.uid, chips: isNew ? 100 : undefined, bonus: isNew ? 100 : undefined, email: fbUser.email || '', provider: prov });
+    var localChips = 100;
+    try {
+      var users = JSON.parse(localStorage.getItem('joker_users')||'{}');
+      if (users[p]) localChips = Number(users[p].chips)||100;
+    } catch(e){}
+    return syncCloudProfile(fbUser, p, n, localChips).then(function(){
+      location.href = 'dashboard.html';
+    }).catch(function(){ location.href = 'dashboard.html'; });
   }
   window.handleAuth = function(){
     showErr('');
