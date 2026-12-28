@@ -1,1 +1,100 @@
-PLACEHOLDER_WILL_REPLACE
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Login – Ludo Sikka</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#0b1120;color:#f1f5f9;min-height:100vh}
+.top{background:linear-gradient(90deg,#6d28d9,#4c1d95);text-align:center;padding:9px;font-size:12px;font-weight:600}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#111827;border-bottom:1px solid #1f2937}
+.logo{font-weight:800;font-size:18px;cursor:pointer}
+.wrap{max-width:360px;margin:40px auto;padding:0 16px}
+.card{background:#111827;border:1px solid #1f2937;border-radius:20px;padding:24px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tabs button{flex:1;padding:12px;border-radius:12px;border:2px solid #1f2937;background:#0b1120;color:#94a3b8;font-weight:800;cursor:pointer}
+.tabs button.on{border-color:#8b5cf6;background:rgba(139,92,246,.2);color:#fff}
+h2{text-align:center;margin-bottom:6px;font-size:20px}
+.sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:16px}
+label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #1f2937;background:#0b1120;color:#fff;font-size:15px;margin-bottom:12px}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.err{color:#fca5a5;font-size:12px;text-align:center;min-height:18px;margin-top:10px}
+.gbtn{width:100%;padding:12px;border:1px solid #374151;border-radius:12px;background:#fff;color:#111;font-weight:700;cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="top">Ludo Sikka</div>
+<div class="hdr"><div class="logo" onclick="location.href='index.html'">🎲 Ludo Sikka</div>
+<button class="btn" style="width:auto;padding:8px 14px;font-size:13px" onclick="location.href='index.html'">Home</button></div>
+<div class="wrap"><div class="card">
+<div class="tabs">
+<button type="button" class="on" id="tabL" onclick="setMode(false)">Login</button>
+<button type="button" id="tabS" onclick="setMode(true)">Sign up</button>
+</div>
+<h2 id="title">Login</h2>
+<p class="sub" id="sub">Apne account me login karein</p>
+<div id="nameBox" style="display:none"><label>Name</label><input id="name" placeholder="Aapka naam"></div>
+<label>Mobile</label><input id="phone" type="tel" maxlength="10" placeholder="10 digit number" inputmode="numeric">
+<label>Password</label><input id="pass" type="password" placeholder="Min 6 characters">
+<button class="btn" id="go" type="button" onclick="handleAuth()">Continue</button>
+<button class="gbtn" type="button" onclick="googleLogin()">Google se login</button>
+<div class="err" id="err"></div>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script>
+(function(){
+var isSignup=false,auth=null,busy=false;
+try{if(window.FIREBASE_CONFIG){if(!firebase.apps.length)firebase.initializeApp(window.FIREBASE_CONFIG);auth=firebase.auth()}}catch(e){}
+function showErr(m){document.getElementById('err').textContent=m||''}
+function setBusy(on){busy=!!on;document.getElementById('go').disabled=busy;document.getElementById('go').textContent=busy?'Please wait…':'Continue'}
+window.setMode=function(s){isSignup=!!s;document.getElementById('tabL').classList.toggle('on',!s);document.getElementById('tabS').classList.toggle('on',s);document.getElementById('title').textContent=s?'Sign up':'Login';document.getElementById('sub').textContent=s?'Naya account banaye':'Apne account me login karein';document.getElementById('nameBox').style.display=s?'block':'none';showErr('')}
+function phoneEmail(p){return p+'@ludosikka.local'}
+function saveLocal(phone,name,chips,uid,email,provider){
+  var users={};try{users=JSON.parse(localStorage.getItem('joker_users')||'{}')}catch(e){}
+  if(!users[phone])users[phone]={phone:phone,name:name||'Player',chips:chips!=null?chips:100,createdAt:new Date().toISOString(),blocked:false,uid:uid||'',email:email||'',provider:provider||'phone'};
+  else{if(name)users[phone].name=name;if(uid)users[phone].uid=uid;if(email)users[phone].email=email;if(chips!=null)users[phone].chips=chips}
+  localStorage.setItem('joker_users',JSON.stringify(users));
+  localStorage.setItem('joker_user',JSON.stringify({phone:phone,name:users[phone].name,chips:Number(users[phone].chips)||0,uid:uid||'',email:email||'',loggedAt:new Date().toISOString()}));
+}
+function afterLogin(fbUser,phone,name,isNew){
+  var p=phone||(fbUser.email||'').split('@')[0].replace(/\D/g,'').slice(-10)||('g'+String(fbUser.uid||'').slice(0,8));
+  var n=name||fbUser.displayName||'Player';
+  saveLocal(p,n,isNew?100:undefined,fbUser.uid,fbUser.email||'','phone');
+  try{
+    if(firebase.firestore){var fs=firebase.firestore();fs.collection('ludosikka_users').doc(fbUser.uid).set({uid:fbUser.uid,phone:p,name:n,email:fbUser.email||'',provider:'phone',updatedAt:new Date().toISOString()},{merge:true}).catch(function(){})}
+  }catch(e){}
+  location.href='dashboard.html';
+}
+window.handleAuth=function(){
+  if(busy)return;showErr('');
+  var phone=document.getElementById('phone').value.replace(/\D/g,'').slice(-10);
+  var pass=document.getElementById('pass').value;
+  var name=document.getElementById('name').value.trim();
+  if(phone.length!==10){showErr('Sahi 10 digit number daalo');return}
+  if(pass.length<6){showErr('Password min 6 characters');return}
+  if(isSignup&&!name){showErr('Name daalo');return}
+  if(!auth){showErr('Firebase ready nahi');return}
+  setBusy(true);
+  var email=phoneEmail(phone);
+  if(isSignup){
+    auth.createUserWithEmailAndPassword(email,pass).then(function(c){return c.user.updateProfile({displayName:name}).then(function(){afterLogin(c.user,phone,name,true)})}).catch(function(e){setBusy(false);if(e.code==='auth/email-already-in-use'){showErr('Pehle se registered. Login karein');setMode(false)}else showErr(e.message||'Signup fail')})
+  }else{
+    auth.signInWithEmailAndPassword(email,pass).then(function(c){afterLogin(c.user,phone,name||c.user.displayName||'',false)}).catch(function(e){setBusy(false);showErr('Galat number/password')})
+  }
+};
+window.googleLogin=function(){
+  if(!auth){showErr('Firebase ready nahi');return}setBusy(true);
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(r){var isNew=r.additionalUserInfo&&r.additionalUserInfo.isNewUser;afterLogin(r.user,'',r.user.displayName||'Player',!!isNew)}).catch(function(e){setBusy(false);showErr(e.message||'Google fail')})
+};
+if(localStorage.getItem('joker_user'))location.href='dashboard.html';
+})();
+</script>
+</body>
+</html>
