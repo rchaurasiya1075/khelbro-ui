@@ -103,6 +103,7 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9}
 <div class="sub" id="waitMeta">Bet 100 • 2P</div>
 <div class="timer" id="waitTimer">Players join ho rahe hain…</div>
 <div class="plist" id="waitList"></div>
+<button type="button" class="bgo" id="btnPlay" style="display:none;margin-bottom:10px" onclick="doStartPlay()">▶ PLAY</button>
 <button type="button" class="bsm" onclick="cancelWait()">Cancel</button>
 </div>
 </div>
@@ -153,13 +154,60 @@ function tickRooms(){var now=Date.now();rooms.forEach(function(r){if(r.status===
 function publishLive(meta){try{var list=JSON.parse(localStorage.getItem('ls_real_games')||'[]');if(!Array.isArray(list))list=[];list.unshift({id:'g'+Date.now(),phone:user.phone,name:user.name||'Player',bet:meta.bet,pc:meta.pc,code:meta.code||'',vs:'players',started:Date.now(),deadline:Date.now()+30*60*1000,real:true});localStorage.setItem('ls_real_games',JSON.stringify(list.slice(0,30)))}catch(e){}}
 window.createRoom=function(){if(localStorage.getItem('joker_live')){toast('Running game hai');return}if((Number(user.chips)||0)<createBet){toast('Chips kam');return}startWait({code:roomCode(),bet:createBet,pc:createPC,host:user.name||'You',created:true})};
 function joinRoom(r){if(localStorage.getItem('joker_live')){toast('Running game hai');return}if((Number(user.chips)||0)<r.bet){toast('Chips kam');return}startWait({code:r.code,bet:r.bet,pc:r.pc,host:r.host,created:false,filled:r.filled})}
-function startWait(meta){document.getElementById('lobby').classList.remove('on');document.getElementById('waitRoom').classList.add('on');document.getElementById('waitCode').textContent=meta.code;document.getElementById('waitMeta').textContent='Bet '+meta.bet+' · '+meta.pc+'P';var list=document.getElementById('waitList');var seats=[{name:user.name||'You',you:true}];var existing=Math.min(Math.max(0,(meta.filled||1)-1),meta.pc-1);for(var i=0;i<existing;i++)seats.push({name:uniqueName(),you:false});function paint(){list.innerHTML=seats.map(function(s){return '<div>👤 '+s.name+(s.you?' (You)':'')+'</div>'}).join('')}paint();var left=60;var timerEl=document.getElementById('waitTimer');clearInterval(waitT);waitT=setInterval(function(){left--;timerEl.textContent=left>0?'Players join ho rahe hain…':'Starting…';if((left===45||left===30||left===15)&&seats.length<meta.pc){seats.push({name:uniqueName(),you:false});paint()}if(left<=0){clearInterval(waitT);while(seats.length<meta.pc)seats.push({name:uniqueName(),you:false});paint();publishLive(meta);setTimeout(function(){document.getElementById('waitRoom').classList.remove('on');if(typeof window.startFromLobby==='function')window.startFromLobby(meta.bet,meta.pc,meta);else toast('Game load error')},400)}},1000)}
-window.cancelWait=function(){clearInterval(waitT);document.getElementById('waitRoom').classList.remove('on');document.getElementById('lobby').classList.add('on')};
+function startWait(meta){
+document.getElementById('lobby').classList.remove('on');
+document.getElementById('waitRoom').classList.add('on');
+document.getElementById('waitCode').textContent=meta.code;
+document.getElementById('waitMeta').textContent='Bet '+meta.bet+' · '+meta.pc+'P';
+var list=document.getElementById('waitList');
+var btnPlay=document.getElementById('btnPlay');
+btnPlay.style.display='none';
+var seats=[{name:user.name||'You',you:true}];
+var existing=Math.min(Math.max(0,(meta.filled||1)-1),meta.pc-1);
+for(var i=0;i<existing;i++)seats.push({name:uniqueName(),you:false});
+function paint(){list.innerHTML=seats.map(function(s){return '<div>👤 '+s.name+(s.you?' (You)':'')+'</div>'}).join('')}
+paint();
+var timerEl=document.getElementById('waitTimer');
+timerEl.textContent='Players join ho rahe hain…';
+timerEl.style.color='#94a3b8';
+clearInterval(waitT);
+var joined=false;
+var joinAt=10+Math.floor(Math.random()*6);
+var elapsed=0;
+waitT=setInterval(function(){
+elapsed++;
+if(!joined&&elapsed>=joinAt){
+joined=true;
+while(seats.length<meta.pc)seats.push({name:uniqueName(),you:false});
+paint();
+timerEl.textContent='Sab ready! Play dabao →';
+timerEl.style.color='#4ade80';
+btnPlay.style.display='block';
+try{if(navigator.vibrate)navigator.vibrate(80)}catch(e){}
+}else if(!joined){
+timerEl.textContent='Players join ho rahe hain…';
+if(meta.pc>2&&seats.length<meta.pc&&(elapsed===4||elapsed===7||elapsed===joinAt-1)){
+seats.push({name:uniqueName(),you:false});paint();
+}
+}
+},1000);
+window._waitMeta=meta;
+}
+window.doStartPlay=function(){
+var meta=window._waitMeta;if(!meta)return;
+clearInterval(waitT);
+document.getElementById('btnPlay').style.display='none';
+publishLive(meta);
+document.getElementById('waitRoom').classList.remove('on');
+if(typeof window.startFromLobby==='function')window.startFromLobby(meta.bet,meta.pc,meta);
+else toast('Game load error');
+};
+window.cancelWait=function(){clearInterval(waitT);document.getElementById('btnPlay').style.display='none';document.getElementById('waitRoom').classList.remove('on');document.getElementById('lobby').classList.add('on')};
 seed();
 setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))tickRooms()},12000);
 setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))renderFeed()},3000);
 })();
 </script>
-<script src="ludo-game.js?v=fair6"></script>
+<script src="ludo-game.js?v=fair7"></script>
 </body>
 </html>
