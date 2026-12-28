@@ -48,6 +48,7 @@ label{font-size:12px;color:#94a3b8}
     <button class="tab" data-t="money" onclick="showTab('money')">Money</button>
     <button class="tab" data-t="games" onclick="showTab('games')">Games</button>
     <button class="tab" data-t="pay" onclick="showTab('pay')">Payment</button>
+    <button class="tab" data-t="maint" onclick="showTab('maint')">Maintenance</button>
   </div>
   <div class="panel on" id="tab-overview"><div class="card"><h2>Overview</h2><div class="stats" id="ovStats"></div>
   <p class="muted" id="cloudNote" style="margin-top:10px"></p></div></div>
@@ -64,7 +65,23 @@ label{font-size:12px;color:#94a3b8}
   <img id="qrPrev" alt="QR">
   <button class="go" style="width:100%;margin-top:8px" onclick="savePay()">Save UPI + QR</button>
   <p id="payMsg" class="muted"></p></div></div>
-</div></div>
+  <div class="panel" id="tab-maint"><div class="card"><h2>Server Maintenance</h2>
+  <p class="muted">Jab maintenance ON ho, users game play nahi kar sakte. Update ke time use karo.</p>
+  <label><input type="checkbox" id="mAll"> All games maintenance</label><br><br>
+  <label><input type="checkbox" id="mLudo"> Ludo maintenance</label><br><br>
+  <label>Message</label>
+  <input id="mMsg" placeholder="Server update chal raha hai…">
+  <button class="go" style="width:100%;margin-top:8px" onclick="saveMaint()">Save Maintenance</button>
+  <p id="mMsgOut" class="muted"></p>
+  </div>
+  <div class="card"><h2>Manual Chips Add / Set</h2>
+  <label>User phone</label><input id="chipPhone" placeholder="10 digit phone">
+  <label>Chips amount</label><input id="chipAmt" type="number" placeholder="e.g. 500">
+  <button class="go" style="width:100%;margin-top:8px" onclick="adminSetChips()">Set Chips (absolute)</button>
+  <button class="ok" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:12px;font-weight:700;cursor:pointer" onclick="adminAddChips()">+ Add Chips (relative)</button>
+  <p id="chipMsg" class="muted"></p>
+  </div></div>
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -78,14 +95,14 @@ function write(k,v){localStorage.setItem(k,JSON.stringify(v))}
 if(!read('ls_admin_auth',null))write('ls_admin_auth',{email:DEF_E,pass:DEF_P});
 window.adminLogin=function(){var email=(document.getElementById('admEmail').value||'').trim().toLowerCase(),pass=document.getElementById('admPass').value||'',a=read('ls_admin_auth',{});if(email===String(a.email||'').toLowerCase()&&pass===a.pass){sessionStorage.setItem('ls_admin_ok','1');openPanel()}else document.getElementById('pinErr').textContent='Galat password'};
 window.adminLogout=function(){sessionStorage.removeItem('ls_admin_ok');location.reload()};
-function openPanel(){document.getElementById('gate').classList.add('hide');document.getElementById('panel').classList.remove('hide');loadPay();loadCloudUsers();renderAll()}
+function openPanel(){document.getElementById('gate').classList.add('hide');document.getElementById('panel').classList.remove('hide');loadPay();loadCloudUsers();loadMaint();renderAll()}
 window.showTab=function(id){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-t')===id)});var el=document.getElementById('tab-'+id);if(el)el.classList.add('on');renderAll()};
 function usersMap(){return read('joker_users',{})}
 function hist(){var h=read('joker_history',[]);return Array.isArray(h)?h:[]}
 function pushCloud(d){if(!d)return;var key=d.uid||d.phone||d.email;if(!key)return;var exists=cloudUsers.find(function(x){return (x.uid&&d.uid&&x.uid===d.uid)||(x.phone&&d.phone&&x.phone===d.phone)||(x.email&&d.email&&x.email===d.email)});if(exists){Object.keys(d).forEach(function(k){if(d[k]!=null&&d[k]!=='')exists[k]=d[k]})}else cloudUsers.push(d)}
 function allUsersMerged(){var local=usersMap(),map={};
- Object.keys(local).forEach(function(ph){var u=local[ph];map[ph]={key:ph,phone:ph,name:u.name||'Player',chips:Number(u.chips)||0,bonus:Number(u.bonus)||0,blocked:!!u.blocked,uid:u.uid||'',email:u.email||'',provider:u.provider||'phone',source:'local'}});
- cloudUsers.forEach(function(c){var key=c.phone||c.email||c.uid;if(!key)return;if(map[key]){map[key].name=c.name||map[key].name;map[key].email=c.email||map[key].email;map[key].uid=c.uid||map[key].uid;map[key].provider=c.provider||map[key].provider;if(c.chips!=null)map[key].chips=Number(c.chips)||0;map[key].source='local+cloud'}else{map[key]={key:key,phone:c.phone||'',name:c.name||'Player',chips:Number(c.chips)||0,bonus:0,blocked:false,uid:c.uid||'',email:c.email||'',provider:c.provider||'firebase',source:'firebase'}}});
+ Object.keys(local).forEach(function(ph){var u=local[ph];map[ph]={key:ph,phone:ph,name:u.name||'Player',chips:Number(u.chips)||0,blocked:!!u.blocked,uid:u.uid||'',email:u.email||'',provider:u.provider||'phone',source:'local'}});
+ cloudUsers.forEach(function(c){var key=c.phone||c.email||c.uid;if(!key)return;if(map[key]){map[key].name=c.name||map[key].name;map[key].email=c.email||map[key].email;map[key].uid=c.uid||map[key].uid;map[key].provider=c.provider||map[key].provider;if(c.chips!=null)map[key].chips=Number(c.chips)||0;map[key].source='local+cloud'}else{map[key]={key:key,phone:c.phone||'',name:c.name||'Player',chips:Number(c.chips)||0,blocked:false,uid:c.uid||'',email:c.email||'',provider:c.provider||'firebase',source:'firebase'}}});
  return Object.keys(map).map(function(k){return map[k]});
 }
 function loadCloudUsers(){var note=document.getElementById('cloudNote');note.textContent='Loading cloud...';cloudUsers=[];var done=0,need=2,errs=[];
@@ -97,7 +114,7 @@ function renderAll(){renderOverview();renderUsers();renderMoney();renderGames()}
 function renderOverview(){var list=allUsersMerged(),bal=0;list.forEach(function(u){bal+=Number(u.chips)||0});var h=hist(),wins=0,wAmt=0;h.forEach(function(g){if(g.result==='win'||(Number(g.amount)||0)>0){wins++;wAmt+=Math.abs(Number(g.amount)||0)}});var deps=read('joker_deposits',[]),wds=read('joker_withdrawals',[]),pend=0,appr=0,pendW=0;if(Array.isArray(deps))deps.forEach(function(d){if(d.status==='pending')pend++;if(d.status==='approved')appr+=Number(d.amount)||0});if(Array.isArray(wds))wds.forEach(function(d){if(d.status==='pending')pendW++});
 document.getElementById('ovStats').innerHTML='<div class="stat"><div class="n">'+list.length+'</div><div class="l">Users</div></div><div class="stat"><div class="n">'+bal.toLocaleString()+'</div><div class="l">Balance</div></div><div class="stat"><div class="n">'+wAmt.toLocaleString()+'</div><div class="l">Wins amt</div></div><div class="stat"><div class="n">'+appr.toLocaleString()+'</div><div class="l">Approved dep</div></div><div class="stat"><div class="n">'+pend+'</div><div class="l">Pending dep</div></div><div class="stat"><div class="n">'+pendW+'</div><div class="l">Pending WD</div></div><div class="stat"><div class="n">'+h.length+'</div><div class="l">Games</div></div><div class="stat"><div class="n">'+wins+'</div><div class="l">Wins</div></div>'}
 function renderGames(){var box=document.getElementById('liveGames'),h=hist().slice(0,40);if(!h.length)box.innerHTML='<div class="empty">No games</div>';else{box.innerHTML='';h.forEach(function(g){var b=g.result==='win'?'b-green':(g.result==='lose'?'b-red':'b-blue');var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+b+'">'+(g.result||'?')+'</span> '+(g.game||'Ludo')+' · bet '+(g.bet||0)+' · '+(g.amount||0)+'<br>'+(g.phone||'')+'</div>';box.appendChild(row)})}}
-window.renderUsers=function(){var q=(document.getElementById('userQ').value||'').toLowerCase(),list=allUsersMerged(),el=document.getElementById('userList');el.innerHTML='';var n=0;list.forEach(function(u){var hay=((u.name||'')+' '+(u.phone||'')+' '+(u.email||'')+' '+(u.uid||'')).toLowerCase();if(q&&hay.indexOf(q)<0)return;n++;var prov=u.provider||'';if(String(prov).indexOf('google')>=0)prov='Google';else if(String(prov).indexOf('password')>=0||prov==='phone')prov='Phone';else if(String(prov).indexOf('anonymous')>=0)prov='Anonymous';var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><b>'+(u.name||'Player')+'</b> · '+(u.phone||u.email||'')+'<br><span class="muted">'+prov+' · chips '+(u.chips||0)+' · '+(u.source||'')+(u.blocked?' · BLOCKED':'')+'</span></div>';el.appendChild(row)});if(!n)el.innerHTML='<div class="empty">No users</div>'};
+window.renderUsers=function(){var q=(document.getElementById('userQ').value||'').toLowerCase(),list=allUsersMerged(),el=document.getElementById('userList');el.innerHTML='';var n=0;list.forEach(function(u){var hay=((u.name||'')+' '+(u.phone||'')+' '+(u.email||'')+' '+(u.uid||'')).toLowerCase();if(q&&hay.indexOf(q)<0)return;n++;var prov=u.provider||'';if(String(prov).indexOf('google')>=0)prov='Google';else if(String(prov).indexOf('password')>=0||prov==='phone')prov='Phone';else if(String(prov).indexOf('anonymous')>=0)prov='Anonymous';var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><b>'+(u.name||'Player')+'</b> · '+(u.phone||u.email||'')+'<br><span class="muted">'+prov+' · chips '+(u.chips||0)+' · '+(u.source||'')+(u.blocked?' · BLOCKED':'')+'</span></div><button class="ok" style="padding:6px 10px;border:none;border-radius:8px;cursor:pointer" onclick="document.getElementById(\'chipPhone\').value=\''+(u.phone||'')+'\';document.getElementById(\'chipAmt\').value=\''+(u.chips||0)+'\';showTab(\'maint\')">Chips</button>';el.appendChild(row)});if(!n)el.innerHTML='<div class="empty">No users</div>'};
 function renderMoney(){var deps=read('joker_deposits',[]),wds=read('joker_withdrawals',[]),depsEl=document.getElementById('deps'),wdsEl=document.getElementById('wds');
 if(!Array.isArray(deps)||!deps.length)depsEl.innerHTML='<div class="empty">No deposits</div>';else{depsEl.innerHTML='';deps.slice(0,40).forEach(function(d){var row=document.createElement('div');row.className='row';var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');
 row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.name||'')+' · '+(d.phone||'')+'<br><span class="muted">'+(d.upi||'')+' · '+(d.time?new Date(d.time).toLocaleString():'')+'</span></div>';
@@ -112,6 +129,16 @@ function rejectWd(d){var list=read('joker_withdrawals',[]),item=list.find(functi
 function loadPay(){var p=read('ls_payment',{});document.getElementById('upi').value=p.upi||'';document.getElementById('payName').value=p.name||'';qrData=p.qr||'';var img=document.getElementById('qrPrev');if(qrData){img.src=qrData;img.style.display='block'}}
 window.savePay=function(){write('ls_payment',{upi:document.getElementById('upi').value.trim(),name:document.getElementById('payName').value.trim(),qr:qrData||''});write('joker_pay',read('ls_payment',{}));document.getElementById('payMsg').textContent='Saved';if(window.LSCloud&&LSCloud.savePay)LSCloud.savePay(read('ls_payment',{})).then(function(){document.getElementById('payMsg').textContent='Saved + cloud'}).catch(function(){})};
 document.getElementById('qrFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){qrData=r.result;var img=document.getElementById('qrPrev');img.src=qrData;img.style.display='block'};r.readAsDataURL(f)});
+function loadMaint(){var m=read('ls_maintenance',{});document.getElementById('mAll').checked=!!m.all;document.getElementById('mLudo').checked=!!m.ludo;document.getElementById('mMsg').value=m.msg||''}
+window.saveMaint=function(){var m={all:document.getElementById('mAll').checked,ludo:document.getElementById('mLudo').checked,msg:document.getElementById('mMsg').value.trim()||'Server update chal raha hai'};write('ls_maintenance',m);document.getElementById('mMsgOut').textContent='Saved: '+(m.all||m.ludo?'ON':'OFF')}
+window.adminSetChips=function(){var ph=document.getElementById('chipPhone').value.replace(/\D/g,'').slice(-10);var amt=parseInt(document.getElementById('chipAmt').value,10);if(ph.length!==10){document.getElementById('chipMsg').textContent='Sahi phone daalo';return}if(isNaN(amt)||amt<0){document.getElementById('chipMsg').textContent='Valid amount';return}
+var users=usersMap();if(!users[ph])users[ph]={phone:ph,name:'Player',chips:0,createdAt:new Date().toISOString(),blocked:false};users[ph].chips=amt;write('joker_users',users);
+try{var ju=JSON.parse(localStorage.getItem('joker_user')||'{}');if(ju.phone===ph){ju.chips=amt;localStorage.setItem('joker_user',JSON.stringify(ju))}}catch(e){}
+document.getElementById('chipMsg').textContent='Set '+ph+' chips = '+amt;renderUsers();renderOverview()}
+window.adminAddChips=function(){var ph=document.getElementById('chipPhone').value.replace(/\D/g,'').slice(-10);var amt=parseInt(document.getElementById('chipAmt').value,10);if(ph.length!==10){document.getElementById('chipMsg').textContent='Sahi phone daalo';return}if(isNaN(amt)){document.getElementById('chipMsg').textContent='Valid amount';return}
+var users=usersMap();if(!users[ph])users[ph]={phone:ph,name:'Player',chips:0,createdAt:new Date().toISOString(),blocked:false};users[ph].chips=(Number(users[ph].chips)||0)+amt;write('joker_users',users);
+try{var ju=JSON.parse(localStorage.getItem('joker_user')||'{}');if(ju.phone===ph){ju.chips=users[ph].chips;localStorage.setItem('joker_user',JSON.stringify(ju))}}catch(e){}
+document.getElementById('chipMsg').textContent='Added '+amt+' to '+ph+' → '+users[ph].chips;renderUsers();renderOverview()}
 if(sessionStorage.getItem('ls_admin_ok')==='1')openPanel();
 })();
 </script></body></html>
