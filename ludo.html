@@ -18,10 +18,10 @@
     .card h2{text-align:center;font-size:20px;margin-bottom:6px}
     .card .sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:20px}
     .lbl{font-size:12px;color:#94a3b8;margin-bottom:8px}
-    .row{display:flex;gap:10px;margin-bottom:18px}
-    .obtn{flex:1;padding:14px;border-radius:12px;border:2px solid #1f2937;background:#0b1120;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+    .row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+    .obtn{flex:1;min-width:70px;padding:12px;border-radius:12px;border:2px solid #1f2937;background:#0b1120;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
     .obtn.on{border-color:#8b5cf6;background:rgba(139,92,246,.15)}
-    .sel{width:100%;padding:12px;border-radius:12px;border:1px solid #1f2937;background:#0b1120;color:#fff;font-size:15px;margin-bottom:18px}
+    .sel{width:100%;padding:12px;border-radius:12px;border:1px solid #1f2937;background:#0b1120;color:#fff;font-size:15px;margin-bottom:12px}
     .bgo{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
     .match{text-align:center;padding:40px 20px}
     .match .spin{width:48px;height:48px;border:4px solid #1f2937;border-top-color:#8b5cf6;border-radius:50%;margin:0 auto 16px;animation:sp .8s linear infinite}
@@ -86,14 +86,17 @@
   <div class="screen on" id="s1">
     <div class="card">
       <h2>🎲 Ludo Classic</h2>
-      <p class="sub">Bet amount choose karo</p>
-      <div class="lbl">Amount</div>
-      <select class="sel" id="betSel">
-        <option value="50">50 Chips</option>
-        <option value="100" selected>100 Chips</option>
-        <option value="200">200 Chips</option>
-        <option value="500">500 Chips</option>
-      </select>
+      <p class="sub">Bet amount (minimum 50)</p>
+      <div class="lbl">Quick select</div>
+      <div class="row" id="betBtns">
+        <button type="button" class="obtn" data-b="50" onclick="pickBet(50)">50</button>
+        <button type="button" class="obtn on" data-b="100" onclick="pickBet(100)">100</button>
+        <button type="button" class="obtn" data-b="150" onclick="pickBet(150)">150</button>
+        <button type="button" class="obtn" data-b="200" onclick="pickBet(200)">200</button>
+        <button type="button" class="obtn" data-b="350" onclick="pickBet(350)">350</button>
+      </div>
+      <div class="lbl">Ya apna amount (min 50)</div>
+      <input class="sel" type="number" id="betCustom" min="50" step="10" placeholder="Custom amount" value="100">
       <button class="bgo" onclick="goStep2()">Next →</button>
     </div>
   </div>
@@ -117,7 +120,7 @@
   <div id="game">
     <div class="gi">
       <div>Bet: <span id="betShow">100</span></div>
-      <div class="ch" id="liveChips">1000</div>
+      <div class="ch" id="liveChips">100</div>
     </div>
     <div class="arena">
       <div class="seat" id="seatTL"></div>
@@ -132,6 +135,14 @@
     <a class="dash" href="dashboard.html">← Dashboard</a>
   </div>
 
+<script>
+function pickBet(n){
+  document.getElementById('betCustom').value = n;
+  document.querySelectorAll('#betBtns .obtn').forEach(function(b){
+    b.classList.toggle('on', parseInt(b.getAttribute('data-b'),10)===n);
+  });
+}
+</script>
 <script src="ludo-game.js"></script>
 </body>
 </html>
