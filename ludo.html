@@ -23,13 +23,14 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9}
 .sec h3{font-size:13px;color:#94a3b8}
 .feed{display:flex;flex-direction:column;gap:8px}
 .room{display:flex;align-items:center;gap:10px;background:#12182a;border:1px solid #1e2740;border-radius:14px;padding:10px 12px;cursor:pointer}
-.room.joinable{border-color:#334155}
+.room.joinable{border-color:#22c55e}
 .room .left{flex:1;min-width:0}
 .room .code{font-weight:800;font-size:14px}
 .room .meta{font-size:11px;color:#94a3b8;margin-top:2px}
 .room .bet{font-weight:800;font-size:14px;color:#fbbf24}
 .room .act{font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;background:#1e2740;color:#cbd5e1}
 .room.joinable .act{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.room.running .act{background:#334155;color:#94a3b8}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e293b;padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;display:none}
 .toast.on{display:block}
 #waitRoom{padding:24px 16px;text-align:center}
@@ -38,7 +39,7 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9}
 .wcard .sub{color:#94a3b8;font-size:13px;margin-bottom:16px}
 .plist{text-align:left;margin:12px 0 16px}
 .plist div{padding:8px 10px;background:#0d1220;border-radius:10px;margin-bottom:6px;font-size:13px}
-.timer{font-size:13px;color:#fbbf24;margin-bottom:12px}
+.timer{font-size:13px;color:#94a3b8;margin-bottom:12px}
 .spin{width:40px;height:40px;border:3px solid #1e2740;border-top-color:#818cf8;border-radius:50%;margin:0 auto 12px;animation:sp .7s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 #s3{padding:40px 16px;text-align:center}
@@ -100,7 +101,7 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9}
 <div>Room Code</div>
 <div class="codebig" id="waitCode">LS-XXXX</div>
 <div class="sub" id="waitMeta">Bet 100 • 2P</div>
-<div class="timer" id="waitTimer">Waiting…</div>
+<div class="timer" id="waitTimer">Players join ho rahe hain…</div>
 <div class="plist" id="waitList"></div>
 <button type="button" class="bsm" onclick="cancelWait()">Cancel</button>
 </div>
@@ -123,9 +124,12 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9}
 <script>
 (function(){
 var BETS=[50,100,150,200,250,350,500,750,1000,1500,2000,2500,3000,5000,10000];
-var FIRST=['Rahul','Priya','Amit','Neha','Vikram','Anjali','Rohan','Sneha','Karan','Pooja','Suresh','Divya','Arjun','Meera','Deepak','Ritu','Harsh','Yash','Isha','Aditya','Nikhil','Kavya','Manish','Sonal'];
-var LAST=['Sharma','Singh','Kumar','Patel','Yadav','Gupta','Verma','Joshi','Mehta','Reddy','Khan','Rao','Shah','Kapoor','Jain'];
-var rooms=[],createBet=100,createPC=2,waitT=null,user=null;
+var NAMES=['Aarav Mehta','Vivaan Kapoor','Aditya Sharma','Arjun Singh','Reyansh Patel','Krishna Yadav','Ishaan Verma','Shaurya Gupta','Vihaan Joshi','Kabir Reddy','Ayaan Khan','Rudra Nair','Atharv Malhotra','Dhruv Iyer','Kartik Rao','Rohan Das','Ansh Chopra','Laksh Bhat','Parth Shah','Yuvraj Jain','Ananya Sharma','Aadhya Patel','Saanvi Singh','Myra Kapoor','Kiara Reddy','Diya Mehta','Anika Gupta','Pari Verma','Ira Joshi','Navya Nair','Riya Malhotra','Kavya Iyer','Ishita Rao','Sneha Das','Tanvi Chopra','Pooja Yadav','Neha Bhat','Priya Shah','Meera Jain','Sonal Khan','Rahul Tiwari','Amit Saxena','Vikram Chauhan','Manish Agarwal','Deepak Pandey','Harsh Mishra','Nikhil Bansal','Suresh Kulkarni','Karan Thakur','Yash Dubey','Anjali Pillai','Divya Menon','Ritu Shetty','Snehal Deshmukh','Kavita Naidu'];
+var usedNames={},rooms=[],createBet=100,createPC=2,waitT=null,user=null;
+var STORE_KEY='ls_lobby_rooms_v2';
+var WAIT_MS=60000;
+var LIVE_MS=360000;
+var LIVE_MS_MAX=420000;
 try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
 if(!user||!user.phone){location.href='login.html';return}
 document.getElementById('hdrChips').textContent=Number(user.chips)||0;
@@ -137,86 +141,25 @@ btn.onclick=function(){createBet=b;betRow.querySelectorAll('.obtn').forEach(func
 betRow.appendChild(btn)});
 window.setPCUI=function(n){createPC=n;document.querySelectorAll('#pcRow .obtn').forEach(function(x){x.classList.toggle('on',parseInt(x.getAttribute('data-pc'),10)===n)})};
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2200)}
-function randName(){return FIRST[Math.floor(Math.random()*FIRST.length)]+' '+LAST[Math.floor(Math.random()*LAST.length)]}
+function uniqueName(){var tries=0,name;do{name=NAMES[Math.floor(Math.random()*NAMES.length)];tries++}while(usedNames[name]&&tries<80);usedNames[name]=1;return name}
 function roomCode(){var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='LS-';for(var i=0;i<5;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
 function pickBet(){return BETS[Math.floor(Math.random()*BETS.length)]}
-function fmtAge(ms){var s=Math.floor(ms/1000);if(s<60)return s+'s';return Math.floor(s/60)+'m '+(s%60)+'s'}
-function makeRoom(force){
-var need=force||(Math.random()<0.5?'waiting':'running');
-var pc=Math.random()<0.55?2:4;
-var filled=need==='running'?pc:(1+Math.floor(Math.random()*(pc-1)));
-var waitTtl=60000+Math.floor(Math.random()*40000);
-var runTtl=420000+Math.floor(Math.random()*60000);
-var r={id:'r'+Date.now()+Math.floor(Math.random()*999),code:roomCode(),bet:pickBet(),pc:pc,filled:filled,host:randName(),status:need,born:Date.now(),ttl:need==='waiting'?waitTtl:runTtl};
-rooms.unshift(r);if(rooms.length>50)rooms=rooms.slice(0,50);return r}
-function renderFeed(){
-var feed=document.getElementById('feed'),now=Date.now();
-var open=rooms.filter(function(r){return r.status==='waiting'}).length;
-var live=rooms.filter(function(r){return r.status==='running'}).length;
-document.getElementById('roomCount').textContent=open+' open · '+live+' live';
-var html='';
-rooms.forEach(function(r){
-var joinable=r.status==='waiting'&&r.filled<r.pc;
-var age=fmtAge(now-r.born);
-var act=joinable?'JOIN':(r.status==='running'?'LIVE '+age:'FULL');
-var meta=r.status==='running'?(' · chal raha '+age):(' · wait '+age);
-html+='<div class="room '+(joinable?'joinable':'')+'" data-id="'+r.id+'"><div class="left"><div class="code">'+r.code+'</div><div class="meta">'+r.host+' · '+r.filled+'/'+r.pc+'P'+meta+'</div></div><div class="bet">'+r.bet+'</div><div class="act">'+act+'</div></div>'});
-feed.innerHTML=html;
-feed.querySelectorAll('.room.joinable').forEach(function(el){el.onclick=function(){var r=rooms.find(function(x){return x.id===el.getAttribute('data-id')});if(r)joinRoom(r)}})}
-function seed(){for(var i=0;i<16;i++)makeRoom(i%2===0?'waiting':'running');renderFeed()}
-function tickRooms(){
-var now=Date.now();
-rooms.forEach(function(r){
-if(r.status==='waiting'&&now-r.born>r.ttl){r.filled=r.pc;r.status='running';r.born=now;r.ttl=420000+Math.floor(Math.random()*60000)}
-else if(r.status==='running'&&now-r.born>r.ttl)r.status='done'});
-rooms=rooms.filter(function(r){return r.status!=='done'});
-makeRoom();renderFeed()}
-function publishLive(meta){
-try{var list=JSON.parse(localStorage.getItem('ls_real_games')||'[]');if(!Array.isArray(list))list=[];
-list.unshift({id:'g'+Date.now(),phone:user.phone,name:user.name||'Player',bet:meta.bet,pc:meta.pc,code:meta.code||'',vs:'players',started:Date.now(),deadline:Date.now()+30*60*1000,real:true});
-localStorage.setItem('ls_real_games',JSON.stringify(list.slice(0,30)))}catch(e){}}
-window.createRoom=function(){
-if(localStorage.getItem('joker_live')){toast('Running game hai');return}
-if((Number(user.chips)||0)<createBet){toast('Chips kam');return}
-startWait({code:roomCode(),bet:createBet,pc:createPC,host:user.name||'You',created:true})};
-function joinRoom(r){
-if(localStorage.getItem('joker_live')){toast('Running game hai');return}
-if((Number(user.chips)||0)<r.bet){toast('Chips kam');return}
-startWait({code:r.code,bet:r.bet,pc:r.pc,host:r.host,created:false,filled:r.filled})}
-function startWait(meta){
-document.getElementById('lobby').classList.remove('on');
-document.getElementById('waitRoom').classList.add('on');
-document.getElementById('waitCode').textContent=meta.code;
-document.getElementById('waitMeta').textContent='Bet '+meta.bet+' · '+meta.pc+'P';
-var list=document.getElementById('waitList');
-var seats=[{name:user.name||'You',you:true}];
-var existing=Math.min(Math.max(0,(meta.filled||1)-1),meta.pc-1);
-for(var i=0;i<existing;i++)seats.push({name:randName(),you:false});
-function paint(){list.innerHTML=seats.map(function(s){return '<div>👤 '+s.name+(s.you?' (You)':'')+'</div>'}).join('')}
-paint();
-var left=100;
-var timerEl=document.getElementById('waitTimer');
-clearInterval(waitT);
-waitT=setInterval(function(){
-left--;
-var mm=Math.floor(left/60),ss=left%60;
-timerEl.textContent=left>0?('Waiting for players… '+mm+':'+(ss<10?'0':'')+ss):'Starting…';
-if((left===85||left===65||left===45||left===25)&&seats.length<meta.pc){seats.push({name:randName(),you:false});paint()}
-if(left<=0){
-clearInterval(waitT);
-while(seats.length<meta.pc)seats.push({name:randName(),you:false});
-paint();publishLive(meta);
-setTimeout(function(){
-document.getElementById('waitRoom').classList.remove('on');
-if(typeof window.startFromLobby==='function')window.startFromLobby(meta.bet,meta.pc,meta);
-else toast('Game load error')},400)}
-},1000)}
+function saveRooms(){try{var slim=rooms.map(function(r){return{id:r.id,code:r.code,bet:r.bet,pc:r.pc,filled:r.filled,host:r.host,status:r.status,born:r.born,ttl:r.ttl}});localStorage.setItem(STORE_KEY,JSON.stringify(slim))}catch(e){}}
+function loadRooms(){try{var raw=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');if(!Array.isArray(raw)||!raw.length)return false;var now=Date.now();rooms=raw.filter(function(r){if(!r||!r.born)return false;var age=now-r.born;if(r.status==='waiting'&&age>WAIT_MS+30000)return false;if(r.status==='running'&&age>(r.ttl||LIVE_MS_MAX))return false;if(r.status==='done')return false;return true});rooms.forEach(function(r){if(r.host)usedNames[r.host]=1});return rooms.length>0}catch(e){return false}}
+function makeRoom(forceStatus){var need=forceStatus||(Math.random()<0.45?'waiting':'running');var pc=Math.random()<0.6?2:4;var filled=need==='running'?pc:(1+Math.floor(Math.random()*(pc-1)));var runTtl=LIVE_MS+Math.floor(Math.random()*(LIVE_MS_MAX-LIVE_MS));var r={id:'r'+Date.now()+Math.floor(Math.random()*9999),code:roomCode(),bet:pickBet(),pc:pc,filled:filled,host:uniqueName(),status:need,born:Date.now(),ttl:need==='waiting'?WAIT_MS:runTtl};rooms.unshift(r);if(rooms.length>28)rooms=rooms.slice(0,28);return r}
+function renderFeed(){var feed=document.getElementById('feed');var open=rooms.filter(function(r){return r.status==='waiting'}).length;var live=rooms.filter(function(r){return r.status==='running'}).length;document.getElementById('roomCount').textContent=open+' open · '+live+' live';var html='';rooms.forEach(function(r){var joinable=r.status==='waiting'&&r.filled<r.pc;var act=joinable?'JOIN':(r.status==='running'?'LIVE':'FULL');var meta=r.host+' · '+r.filled+'/'+r.pc+'P'+(r.status==='running'?' · Live':' · Waiting');html+='<div class="room '+(joinable?'joinable':'running')+'" data-id="'+r.id+'"><div class="left"><div class="code">'+r.code+'</div><div class="meta">'+meta+'</div></div><div class="bet">'+r.bet+'</div><div class="act">'+act+'</div></div>'});feed.innerHTML=html;feed.querySelectorAll('.room.joinable').forEach(function(el){el.onclick=function(){var r=rooms.find(function(x){return x.id===el.getAttribute('data-id')});if(r)joinRoom(r)}})}
+function seed(){if(loadRooms()){renderFeed();return}for(var i=0;i<14;i++)makeRoom(i%2===0?'waiting':'running');saveRooms();renderFeed()}
+function tickRooms(){var now=Date.now();rooms.forEach(function(r){if(r.status==='waiting'&&now-r.born>=WAIT_MS){r.filled=r.pc;r.status='running';r.born=now;r.ttl=LIVE_MS+Math.floor(Math.random()*(LIVE_MS_MAX-LIVE_MS))}else if(r.status==='running'&&now-r.born>=(r.ttl||LIVE_MS)){r.status='done'}});rooms=rooms.filter(function(r){return r.status!=='done'});if(rooms.length<18&&Math.random()<0.35)makeRoom();saveRooms();renderFeed()}
+function publishLive(meta){try{var list=JSON.parse(localStorage.getItem('ls_real_games')||'[]');if(!Array.isArray(list))list=[];list.unshift({id:'g'+Date.now(),phone:user.phone,name:user.name||'Player',bet:meta.bet,pc:meta.pc,code:meta.code||'',vs:'players',started:Date.now(),deadline:Date.now()+30*60*1000,real:true});localStorage.setItem('ls_real_games',JSON.stringify(list.slice(0,30)))}catch(e){}}
+window.createRoom=function(){if(localStorage.getItem('joker_live')){toast('Running game hai');return}if((Number(user.chips)||0)<createBet){toast('Chips kam');return}startWait({code:roomCode(),bet:createBet,pc:createPC,host:user.name||'You',created:true})};
+function joinRoom(r){if(localStorage.getItem('joker_live')){toast('Running game hai');return}if((Number(user.chips)||0)<r.bet){toast('Chips kam');return}startWait({code:r.code,bet:r.bet,pc:r.pc,host:r.host,created:false,filled:r.filled})}
+function startWait(meta){document.getElementById('lobby').classList.remove('on');document.getElementById('waitRoom').classList.add('on');document.getElementById('waitCode').textContent=meta.code;document.getElementById('waitMeta').textContent='Bet '+meta.bet+' · '+meta.pc+'P';var list=document.getElementById('waitList');var seats=[{name:user.name||'You',you:true}];var existing=Math.min(Math.max(0,(meta.filled||1)-1),meta.pc-1);for(var i=0;i<existing;i++)seats.push({name:uniqueName(),you:false});function paint(){list.innerHTML=seats.map(function(s){return '<div>👤 '+s.name+(s.you?' (You)':'')+'</div>'}).join('')}paint();var left=60;var timerEl=document.getElementById('waitTimer');clearInterval(waitT);waitT=setInterval(function(){left--;timerEl.textContent=left>0?'Players join ho rahe hain…':'Starting…';if((left===45||left===30||left===15)&&seats.length<meta.pc){seats.push({name:uniqueName(),you:false});paint()}if(left<=0){clearInterval(waitT);while(seats.length<meta.pc)seats.push({name:uniqueName(),you:false});paint();publishLive(meta);setTimeout(function(){document.getElementById('waitRoom').classList.remove('on');if(typeof window.startFromLobby==='function')window.startFromLobby(meta.bet,meta.pc,meta);else toast('Game load error')},400)}},1000)}
 window.cancelWait=function(){clearInterval(waitT);document.getElementById('waitRoom').classList.remove('on');document.getElementById('lobby').classList.add('on')};
 seed();
-setInterval(function(){if(document.getElementById('lobby').classList.contains('on')){tickRooms()}},8000);
-setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))renderFeed()},2000);
+setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))tickRooms()},12000);
+setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))renderFeed()},3000);
 })();
 </script>
-<script src="ludo-game.js?v=fair5"></script>
+<script src="ludo-game.js?v=fair6"></script>
 </body>
 </html>
