@@ -488,7 +488,15 @@
     pay.upi = document.getElementById('upi').value.trim();
     pay.name = document.getElementById('payName').value.trim();
     var file = document.getElementById('qrFile').files[0];
-    function done(){ write('joker_pay', pay); audit('save_pay', pay.upi||''); alert('Payment details save ho gayi'); }
+    function done(){
+      write('joker_pay', pay);
+      audit('save_pay', pay.upi||'');
+      if (window.LSCloud && LSCloud.savePay) {
+        LSCloud.savePay(pay).then(function(){
+          alert('UPI / QR save ho gaya. Ab ye user ke Deposit pe dikhega.');
+        }).catch(function(e){ alert(e.message || 'Cloud save fail'); });
+      } else alert('Cloud script load nahi hua');
+    }
     if (file) shrink(file, function(url){ pay.qr = url; var img=document.getElementById('qrPrev'); img.src=url; img.classList.remove('hide'); done(); });
     else done();
   };
@@ -507,11 +515,13 @@
   window.actDep = function(id, ok){
     var list = read('joker_deposits', []);
     var d = list.filter(function(x){ return x.id===id; })[0];
-    if (!d || d.status!=='pending') return;
+    if (!d || (d.status && d.status!=='pending')) return;
     if (ok) {
       var users = usersMap();
-      var cur = (users[d.phone] && Number(users[d.phone].chips)) || 0;
-      if (!setChips(d.phone, cur + Number(d.amount))) { alert('User nahi mila'); return; }
+      if (users[d.phone]) {
+        var cur = Number(users[d.phone].chips) || 0;
+        setChips(d.phone, cur + Number(d.amount));
+      }
       d.status = 'approved';
       audit('deposit_approve', d.phone + ' +' + d.amount);
     } else { d.status = 'rejected'; audit('deposit_reject', d.phone); }
@@ -578,6 +588,7 @@
       wdsEl.appendChild(row);
     });
   }
+  window.renderMoney = renderMoney;
 
   function loadAppSettings(){
     var s = settings();
@@ -693,5 +704,8 @@
   if (sessionStorage.getItem('ls_admin_ok') === '1') openPanel();
 })();
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="js/deposit-cloud.js?v=3"></script>
 </body>
 </html>
