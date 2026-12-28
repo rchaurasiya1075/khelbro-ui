@@ -19,6 +19,10 @@
     .chips-box{text-align:right}
     .chips-box .label{font-size:11px;opacity:.8}
     .chips-box .amount{font-size:26px;font-weight:800}
+    .money-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 12px}
+    .money-btn{border:none;border-radius:14px;padding:14px 12px;font-weight:800;font-size:14px;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+    .money-btn.dep{background:linear-gradient(135deg,#10b981,#059669);box-shadow:0 6px 16px rgba(16,185,129,.25)}
+    .money-btn.wd{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 6px 16px rgba(239,68,68,.25)}
     .announce{margin:0 16px 12px;background:rgba(251,191,36,.12);border:1px solid #713f12;color:#fde68a;padding:10px 12px;border-radius:12px;font-size:13px;display:none}
     .section{padding:8px 16px 4px;font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.8px}
     .game-list{padding:0 16px;display:grid;gap:12px}
@@ -71,7 +75,13 @@
         <div class="amount" id="userChips">100</div>
       </div>
     </div>
-    <p style="text-align:center;font-size:12px;color:#64748b;margin:-8px 16px 12px" id="wdHint"></p>
+    <p style="text-align:center;font-size:12px;color:#64748b;margin:-8px 16px 10px" id="wdHint"></p>
+
+    <!-- TOP: Deposit / Withdraw -->
+    <div class="money-row">
+      <button type="button" class="money-btn dep" onclick="openDeposit()">💰 Deposit</button>
+      <button type="button" class="money-btn wd" onclick="openWithdraw()">🏦 Withdraw</button>
+    </div>
 
     <div class="section">Play Games</div>
     <div class="game-list">
@@ -104,16 +114,6 @@
         <div class="game-icon" style="background:linear-gradient(135deg,#06b6d4,#22d3ee)">📜</div>
         <div class="game-info"><h3>Game History</h3><p>Pichhle games</p></div>
         <div class="badge blue">View</div>
-      </div>
-      <div class="game-card" onclick="openDeposit()">
-        <div class="game-icon" style="background:linear-gradient(135deg,#10b981,#34d399)">💰</div>
-        <div class="game-info"><h3>Deposit</h3><p>Admin approve ke baad chips</p></div>
-        <div class="badge">Request</div>
-      </div>
-      <div class="game-card" onclick="openWithdraw()">
-        <div class="game-icon" style="background:linear-gradient(135deg,#ef4444,#f87171)">🏦</div>
-        <div class="game-info"><h3>Withdraw</h3><p>Sirf non-bonus chips</p></div>
-        <div class="badge blue">WD</div>
       </div>
     </div>
 
