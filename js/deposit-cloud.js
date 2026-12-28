@@ -1,12 +1,12 @@
 /* Shared deposit cloud: admin UPI/QR + user payment screenshots */
 (function () {
   var CFG = {
-    apiKey: "AIzaSyCYxGLxDk5sTe0ZEYmxtiAl5c9touUturU",
-    authDomain: "koldihadurgapooja.firebaseapp.com",
-    projectId: "koldihadurgapooja",
-    storageBucket: "koldihadurgapooja.firebasestorage.app",
-    messagingSenderId: "76552733422",
-    appId: "1:76552733422:web:b1a1e6ab48dba4d4d6e9ff"
+    apiKey: "AIzaSyB5mwUuM2MFDZQfcviMqCgehmJfQ_BYMnA",
+    authDomain: "moong-4b67e.firebaseapp.com",
+    projectId: "moong-4b67e",
+    storageBucket: "moong-4b67e.firebasestorage.app",
+    messagingSenderId: "334595220462",
+    appId: "1:334595220462:web:0969009742e5c08d72a4ff"
   };
   function db() {
     if (!window.firebase || !firebase.firestore) return null;

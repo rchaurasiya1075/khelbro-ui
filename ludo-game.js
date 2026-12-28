@@ -343,7 +343,7 @@
     canRoll=false;updatePhase();dice=rollBiased(true);if(dice===6&&sixCount>=2)dice=2;
     sndDice();showDice(dice);setTimeout(afterRoll,350);
   }
-  function forfeit(){clearTurnTimer();var wi=0;for(var i=0;i<players.length;i++)if(players[i].bot){wi=i;break}endGame(wi)}
+  function forfeit(){clearTurnTimer();status('5 auto chal ke baad aap out, game loss', true);var wi=0;for(var i=0;i<players.length;i++)if(players[i].bot){wi=i;break}endGame(wi)}
   function botTurn(){
     if(over||!players[cur]||!players[cur].bot)return;
     status(players[cur].name.split(' ')[0]+' dice roll...',true);
@@ -361,7 +361,7 @@
     var bonus=Number(u&&u.bonus)||0;
     var delta=0;
     if(userWon){
-      var gross=bet*2, fee=Math.floor(gross*0.05), net=gross-fee;
+      var gross=bet*(pc===4?4:2), fee=Math.floor(gross*0.05), net=gross-fee;
       chips=chips-bet+net;
       delta=net-bet;
       el.className='res win';el.innerHTML='🏆 Aap jeet gaye!<br>+'+delta+' chips (5% fee baad)';
@@ -386,6 +386,15 @@
       hist.unshift({time:new Date().toISOString(),result:userWon?'win':'lose',bet:bet,players:pc,chipsChange:delta});
       localStorage.setItem('joker_history',JSON.stringify(hist.slice(0,50)));
     }catch(e){}
-    status('Game Over');
+    status('Game Over — dashboard pe ja rahe hain');
+    var phone = (u && u.phone) || 'guest';
+    var entry = { time:new Date().toISOString(), result:userWon?'win':'lose', bet:bet, players:pc, chipsChange:delta, chips:chips };
+    fetch('https://moong-4b67e-default-rtdb.firebaseio.com/joker/history/'+encodeURIComponent(phone)+'.json', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(entry)
+    }).catch(function(){});
+    fetch('https://moong-4b67e-default-rtdb.firebaseio.com/joker/chips/'+encodeURIComponent(phone)+'.json', {
+      method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ chips:chips, phone:phone, at:entry.time })
+    }).catch(function(){});
+    setTimeout(function(){ location.href = 'dashboard.html'; }, 2200);
   }
 })();
