@@ -61,7 +61,21 @@
     return f.collection("ludosikka_deposits").doc(id).set({ status: status }, { merge: true })
       .catch(function (e) { throw new Error(fail(e)); });
   }
-  window.LSCloud = { savePay: savePay, loadPay: loadPay, addDeposit: addDeposit, listDeposits: listDeposits, setStatus: setStatus };
+  function saveSupport(s) {
+    var f = db();
+    if (!f) return Promise.reject(new Error("Firebase load nahi hua"));
+    return f.collection("ludosikka").doc("support").set({
+      wa: s.wa || "", name: s.name || "", msg: s.msg || "", updated: new Date().toISOString()
+    }).catch(function (e) { throw new Error(fail(e)); });
+  }
+  function loadSupport() {
+    var f = db();
+    if (!f) return Promise.resolve(null);
+    return f.collection("ludosikka").doc("support").get().then(function (s) {
+      return s.exists ? (s.data() || {}) : null;
+    }).catch(function () { return null; });
+  }
+  window.LSCloud = { savePay: savePay, loadPay: loadPay, addDeposit: addDeposit, listDeposits: listDeposits, setStatus: setStatus, saveSupport: saveSupport, loadSupport: loadSupport };
 
   function paintPayBox(pay) {
     var box = document.getElementById("payBox");
@@ -103,7 +117,7 @@
     window.doDeposit = function () {
       var amt = parseInt(document.getElementById("depAmount").value, 10) || 0;
       var file = document.getElementById("depShot").files[0];
-      if (amt < 50) { alert("Minimum 50"); return; }
+      if (amt < 100) { alert("Minimum 100 rupees"); return; }
       if (!file) { alert("Screenshot daalo"); return; }
       var user = null;
       try { user = JSON.parse(localStorage.getItem("joker_user")); } catch (e) {}

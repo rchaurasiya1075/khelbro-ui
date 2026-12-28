@@ -141,7 +141,7 @@
     <p style="text-align:center;color:#94a3b8;font-size:13px;margin-bottom:12px">UPI pe pay karke screenshot bhejo.</p>
     <div id="payBox" style="text-align:center;margin-bottom:12px"></div>
     <label>Amount</label>
-    <select id="depAmount"><option value="100">100</option><option value="500" selected>500</option><option value="1000">1000</option><option value="2000">2000</option><option value="5000">5000</option></select>
+    <input type="number" id="depAmount" min="100" step="1" value="500" placeholder="Minimum 100, amount khud likho">
     <label>Screenshot</label><input type="file" id="depShot" accept="image/*">
     <div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button><button class="btn-primary" onclick="doDeposit()">Submit</button></div>
   </div></div>
@@ -204,13 +204,24 @@
     document.getElementById('wdHint').textContent = 'Withdrawable: ' + w + ' (bonus ' + (Number(user.bonus)||0) + ' lock)';
   }
 
+  function openWa(s){
+    if (!s || !s.wa) { alert('Support number abhi set nahi'); return; }
+    var msg = encodeURIComponent(s.msg||'Hello');
+    window.open('https://wa.me/'+String(s.wa).replace(/\D/g,'')+'?text='+msg, '_blank');
+  }
   function openSupport(){
-    try {
-      var s = JSON.parse(localStorage.getItem('ls_support')||'{}');
-      if (!s.wa) { alert('Support number abhi set nahi'); return; }
-      var msg = encodeURIComponent(s.msg||'Hello');
-      window.open('https://wa.me/'+s.wa+'?text='+msg, '_blank');
-    } catch(e){ alert('Support unavailable'); }
+    if (window.LSCloud && LSCloud.loadSupport) {
+      LSCloud.loadSupport().then(function(s){
+        if (s && s.wa) { try { localStorage.setItem('ls_support', JSON.stringify(s)); } catch(e){} openWa(s); }
+        else {
+          try { openWa(JSON.parse(localStorage.getItem('ls_support')||'{}')); } catch(e){ alert('Support unavailable'); }
+        }
+      }).catch(function(){
+        try { openWa(JSON.parse(localStorage.getItem('ls_support')||'{}')); } catch(e){ alert('Support unavailable'); }
+      });
+      return;
+    }
+    try { openWa(JSON.parse(localStorage.getItem('ls_support')||'{}')); } catch(e){ alert('Support unavailable'); }
   }
 
   function allDeposits() { try { return JSON.parse(localStorage.getItem('joker_deposits') || '[]'); } catch(e) { return []; } }
@@ -284,7 +295,7 @@
   function doDeposit() {
     var amt = parseInt(document.getElementById('depAmount').value, 10) || 0;
     var file = document.getElementById('depShot').files[0];
-    if (amt < 50) { alert('Minimum 50'); return; }
+    if (amt < 100) { alert('Minimum 50'); return; }
     if (!file) { alert('Screenshot daalo'); return; }
     shrinkImage(file, function(shot) {
       var list = allDeposits();
@@ -305,7 +316,7 @@
     var upi = document.getElementById('wdUpi').value.trim();
     var acc = document.getElementById('wdName').value.trim();
     var maxW = withdrawable();
-    if (amt < 50) { alert('Minimum 50 chips'); return; }
+    if (amt < 100) { alert('Minimum 50 chips'); return; }
     if (amt > maxW) { alert('Sirf ' + maxW + ' withdraw ho sakte hain. Bonus chips withdraw nahi hote.'); return; }
     if (!upi || !acc) { alert('UPI aur name daalo'); return; }
     var list = []; try { list = JSON.parse(localStorage.getItem('joker_withdraws') || '[]'); } catch(e) {}

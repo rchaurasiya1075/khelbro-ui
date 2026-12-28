@@ -618,11 +618,18 @@
     alert('Admin password update ho gaya');
   };
 
-  function loadSupport(){
-    var s = read('ls_support', { wa:'', name:'Ludo Sikka Support', msg:'Hello, mujhe help chahiye' });
+  function fillSupport(s){
+    s = s || {};
     document.getElementById('waNum').value = s.wa || '';
     document.getElementById('waName').value = s.name || '';
     document.getElementById('waMsg').value = s.msg || '';
+  }
+  function loadSupport(){
+    var local = read('ls_support', { wa:'', name:'Ludo Sikka Support', msg:'Hello, mujhe help chahiye' });
+    fillSupport(local);
+    if (window.LSCloud && LSCloud.loadSupport) {
+      LSCloud.loadSupport().then(function(s){ if (s && (s.wa || s.msg)) { write('ls_support', s); fillSupport(s); } });
+    }
   }
   window.saveSupport = function(){
     var s = {
@@ -632,7 +639,10 @@
     };
     write('ls_support', s);
     audit('support_update', s.wa);
-    alert('Support number save ho gaya');
+    if (window.LSCloud && LSCloud.saveSupport) {
+      LSCloud.saveSupport(s).then(function(){ alert('Support number sab users ko dikhega'); })
+        .catch(function(e){ alert('Local save ho gaya. Firebase: '+e.message); });
+    } else alert('Support number save ho gaya');
   };
 
   function renderComplaints(){
