@@ -383,9 +383,17 @@
     syncFromStore();
     paintUser();
     paintDeposits();
-    if (localStorage.getItem('joker_live')) {
+    var liveRaw=null; try{liveRaw=JSON.parse(localStorage.getItem('joker_live')||'null')}catch(e){}
+    if (liveRaw && liveRaw.deadline && Date.now()<liveRaw.deadline) {
+      var left=Math.max(0, liveRaw.deadline-Date.now());
+      var mm=Math.floor(left/60000), ss=Math.floor((left%60000)/1000);
       document.getElementById('resumeCard').classList.add('on');
-      document.getElementById('ludoSub').textContent = 'Resume running game';
+      document.getElementById('resumeCard').querySelector('span').textContent='5 min ke andar join karo · '+mm+':'+(ss<10?'0':'')+ss;
+      document.getElementById('ludoSub').textContent = 'Running game — resume';
+    } else if (liveRaw && liveRaw.deadline) {
+      document.getElementById('resumeCard').classList.add('on');
+      document.getElementById('resumeCard').querySelector('span').textContent='Time over — open karke loss settle hoga';
+      document.getElementById('ludoSub').textContent = 'Game time over';
     }
   }
 

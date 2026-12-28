@@ -254,12 +254,12 @@
   }
   window.createRoom=function(){
     var chips=Number(user.chips)||0;
-    if(chips<createBet){ toast('Itne chips nahi hain'); return; }
+    if(localStorage.getItem('joker_live')){ toast('Running game hai — pehle Join & Continue karo'); return; }
     startWait({code:roomCode(),bet:createBet,pc:createPC,host:user.name||'You',created:true});
   };
   function joinRoom(r){
     var chips=Number(user.chips)||0;
-    if(chips<r.bet){ toast('Is room ke liye chips kam hain ('+r.bet+')'); return; }
+    if(localStorage.getItem('joker_live')){ toast('Running game hai — pehle Join & Continue karo'); return; }
     startWait({code:r.code,bet:r.bet,pc:r.pc,host:r.host,created:false,filled:r.filled});
   }
   function startWait(meta){
@@ -309,6 +309,6 @@
   setInterval(tickRooms, 3800);
 })();
 </script>
-<script src="ludo-game.js?v=rules5"></script>
+<script src="ludo-game.js?v=resume5"></script>
 </body>
 </html>

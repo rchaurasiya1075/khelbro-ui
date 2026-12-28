@@ -5,7 +5,8 @@
   var NAMES=['Rahul Sharma','Priya Singh','Amit Kumar','Neha Patel','Vikram Yadav','Anjali Gupta','Rohan Verma','Sneha Joshi','Karan Mehta','Pooja Reddy','Suresh Nair','Divya Iyer','Arjun Das','Meera Khan','Siddharth Rao','Kavita Shah','Deepak Chauhan','Ritu Malhotra','Manish Tiwari','Sonal Agarwal','Harsh Vardhan','Nikita Bansal','Yash Thakur','Isha Kapoor','Aditya Jain','Rani Devi','Gaurav Pandey','Shweta Mishra','Mohit Saxena','Ananya Bose','Farhan Ali','Komal Rana','Vivek Chauhan','Tanvi Desai','Nitin Bhatt','Poonam Rawat','Ajay Chauhan','Simran Kaur','Rakesh Yadav','Nisha Verma','Imran Sheikh','Jyoti Kumari','Saurabh Jha','Ayesha Khan','Pranav Dubey','Lata Singh'];
   var HEX={red:'#ef4444',green:'#22c55e',yellow:'#eab308',blue:'#3b82f6'};
   var bet=100,pc=2,players=[],cur=0,dice=0,canRoll=true,over=false,sixCount=0,missed=0,autoThis=false,turnTimer=null,turnLeft=60;
-  var gameStartAt=0, leaveArmed=false;
+  var gameStartAt=0, graceUntil=0, leaveArmed=false;
+  var LIVE_MS=5*60*1000;
   var PATH=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
   var ENTRY={red:0,green:13,yellow:26,blue:39};
   var SAFE=[0,8,13,21,26,34,39,47];
@@ -81,7 +82,7 @@
     document.getElementById('game').style.display='block';
     document.getElementById('betShow').textContent=bet;
     document.getElementById('liveChips').textContent=Number(user&&user.chips)||0;
-    cur=0;over=false;sixCount=0;missed=0;gameStartAt=Date.now();leaveArmed=false;
+    cur=0;over=false;sixCount=0;missed=0;gameStartAt=Date.now();graceUntil=Date.now()+5000;leaveArmed=false;
     try{history.pushState({ludoGame:1},'',location.href)}catch(e){}
     buildBoard();renderToks();renderBar();
     status("Your turn — Roll dice");
@@ -154,8 +155,8 @@
   }
   function leaveKind(){
     if(!gameOn()) return 'nav';
-    if(Date.now()-gameStartAt<5000) return 'free';
-    if(userCommitted()) return 'loss';
+    if(Date.now()<graceUntil) return 'free';
+    if(userCommitted()) return 'pause';
     return 'free';
   }
   function hideLeave(){
@@ -173,7 +174,7 @@
     if(kind==='free'){
       msg.textContent='5 second ke andar, ya jab tak aapki goti 5 step nahi chali, exit pe chips nahi kategi. Bahar jana hai?';
     } else {
-      msg.textContent='Agar aap game se bahar jaoge to aapka LOSS ho jayega aur bet chips kat jayegi. Phir bhi bahar jana hai?';
+      msg.textContent='Game pause ho jayega. 5 minute ke andar wapas join karoge to yahin se continue hoga. 5 minute ke baad aapka LOSS ho jayega. Bahar jana hai?';
     }
     yes.onclick=function(){confirmLeave(kind)};
     document.getElementById('leaveModal').style.display='flex';
@@ -181,11 +182,8 @@
   };
   function confirmLeave(kind){
     hideLeave();
-    if(kind==='loss' && gameOn()){
-      var wi=0;
-      for(var i=0;i<players.length;i++) if(players[i].bot){wi=i;break}
-      status('Aap game se bahar gaye — loss', true);
-      endGame(wi);
+    if(kind==='pause' && gameOn()){
+      parkGame();
       return;
     }
     over=true;clearTurnTimer();
@@ -347,6 +345,116 @@
       if(n>7){clearInterval(t);dice=fairRoll();showDice(dice);canRoll=false;setTimeout(afterRoll,300)}
     },50);
   }
+  function readLive(){
+    try{return JSON.parse(localStorage.getItem('joker_live')||'null')}catch(e){return null}
+  }
+  function writeLive(obj){
+    localStorage.setItem('joker_live', JSON.stringify(obj));
+  }
+  function parkGame(){
+    clearTurnTimer();
+    var snap={
+      phone:user&&user.phone,
+      bet:bet, pc:pc,
+      players:players.map(function(p){return {name:p.name,color:p.color,bot:!!p.bot,tokens:p.tokens.slice(),done:p.done}}),
+      cur:cur, dice:dice, canRoll:canRoll, sixCount:sixCount, missed:missed,
+      graceUntil:graceUntil,
+      savedAt:Date.now(),
+      deadline:Date.now()+LIVE_MS
+    };
+    writeLive(snap);
+    over=true;
+    var g=document.getElementById('game'); if(g) g.style.display='none';
+    var lobby=document.getElementById('lobby'); if(lobby) lobby.classList.add('on');
+    paintResume();
+  }
+  function paintResume(){
+    var live=readLive();
+    var lobby=document.getElementById('lobby');
+    if(!lobby) return;
+    var box=document.getElementById('liveBanner');
+    if(!live || (user&&live.phone&&live.phone!==user.phone)){
+      if(box) box.remove();
+      return;
+    }
+    if(Date.now()>=live.deadline){
+      if(box) box.remove();
+      settleSavedLoss(live);
+      return;
+    }
+    if(!box){
+      box=document.createElement('div');
+      box.id='liveBanner';
+      box.style.cssText='background:linear-gradient(135deg,#312e81,#1e1b4b);border:1px solid #818cf8;border-radius:16px;padding:14px;margin-bottom:12px';
+      lobby.insertBefore(box, lobby.firstChild);
+    }
+    var left=Math.max(0, live.deadline-Date.now());
+    var m=Math.floor(left/60000), s=Math.floor((left%60000)/1000);
+    box.innerHTML='<div style="font-weight:800;margin-bottom:4px">Running game</div>'
+      +'<div style="font-size:13px;color:#c7d2fe;margin-bottom:10px">5 minute ke andar join karo, warna loss. Bacha: '+m+':'+(s<10?'0':'')+s+'</div>'
+      +'<button type="button" id="btnResume" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:800">Join & Continue</button>';
+    var btn=document.getElementById('btnResume');
+    if(btn) btn.onclick=function(){restoreLive();};
+    clearInterval(window._liveTick);
+    window._liveTick=setInterval(function(){
+      var L=readLive();
+      if(!L){clearInterval(window._liveTick);return}
+      if(Date.now()>=L.deadline){clearInterval(window._liveTick);settleSavedLoss(L);return}
+      var el=document.getElementById('liveBanner');
+      if(!el || document.getElementById('game').style.display==='block') return;
+      paintResume();
+    },1000);
+  }
+  function restoreLive(){
+    var live=readLive();
+    if(!live) return;
+    if(Date.now()>=live.deadline){settleSavedLoss(live);return}
+    bet=live.bet; pc=live.pc;
+    players=(live.players||[]).map(function(p){return {name:p.name,color:p.color,bot:!!p.bot,tokens:p.tokens.slice(),done:p.done||0}});
+    cur=live.cur||0; dice=live.dice||0; canRoll=live.canRoll!==false; sixCount=live.sixCount||0; missed=live.missed||0;
+    graceUntil=live.graceUntil||0;
+    over=false;
+    localStorage.removeItem('joker_live');
+    clearInterval(window._liveTick);
+    var lobby=document.getElementById('lobby'); if(lobby) lobby.classList.remove('on');
+    var s3=document.getElementById('s3'); if(s3) s3.classList.remove('on');
+    var wr=document.getElementById('waitRoom'); if(wr) wr.classList.remove('on');
+    document.getElementById('game').style.display='block';
+    document.getElementById('betShow').textContent=bet;
+    document.getElementById('liveChips').textContent=Number(user&&user.chips)||0;
+    try{history.pushState({ludoGame:1},'',location.href)}catch(e){}
+    buildBoard();renderToks();renderBar();showDice(dice||0);updBtn();
+    var p=players[cur];
+    status((p&&p.bot?p.name.split(' ')[0]:'You')+"'s turn — game continue");
+    if(p&&p.bot) setTimeout(botTurn,600); else armTurnTimer();
+  }
+  function settleSavedLoss(live){
+    localStorage.removeItem('joker_live');
+    clearInterval(window._liveTick);
+    var box=document.getElementById('liveBanner'); if(box) box.remove();
+    bet=Number(live&&live.bet)||bet||100;
+    pc=(live&&live.pc)===4?4:2;
+    var u;try{u=JSON.parse(localStorage.getItem('joker_user'))}catch(e){u=user||{}}
+    var chips=Math.max(0,(Number(u&&u.chips)||0)-bet);
+    var bonus=Number(u&&u.bonus)||0;
+    if(bonus>chips) bonus=chips;
+    u.chips=chips; u.bonus=bonus;
+    localStorage.setItem('joker_user', JSON.stringify(u));
+    user=u;
+    var users={}; try{users=JSON.parse(localStorage.getItem('joker_users')||'{}')}catch(e){}
+    if(u.phone&&users[u.phone]){users[u.phone].chips=u.chips;users[u.phone].bonus=u.bonus;localStorage.setItem('joker_users', JSON.stringify(users));}
+    var historyArr=[]; try{historyArr=JSON.parse(localStorage.getItem('joker_history')||'[]')}catch(e){}
+    historyArr.unshift({time:new Date().toISOString(),bet:bet,players:pc,result:'lose',chipsChange:-bet,note:'timeout'});
+    if(historyArr.length>50) historyArr=historyArr.slice(0,50);
+    localStorage.setItem('joker_history', JSON.stringify(historyArr));
+    var hc=document.getElementById('hdrChips'); if(hc) hc.textContent=u.chips;
+    var lc=document.getElementById('liveChips'); if(lc) lc.textContent=u.chips;
+    alert('5 minute ho gaye. Aap join nahi kiye, isliye game loss. −'+bet+' chips');
+  }
+  window.addEventListener('pagehide', function(){
+    if(gameOn() && userCommitted() && Date.now()>=graceUntil) parkGame();
+  });
+
   function endGame(wi){
     over=true;clearTurnTimer();localStorage.removeItem('joker_live');updBtn();hideLeave();
     var w=players[wi], userWon=!w.bot;
@@ -405,4 +513,5 @@
       document.getElementById('leaveNo').onclick=function(){window.cancelLeave()};
     }
   })();
+  paintResume();
 })();
