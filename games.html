@@ -1,1 +1,120 @@
-SEE_FILE
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Games – Ludo Sikka</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0e17;color:#f1f5f9;min-height:100vh}
+.hdr{position:sticky;top:0;z-index:20;background:rgba(13,18,32,.95);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #1e2740}
+.logo{font-weight:800;font-size:15px;cursor:pointer}
+.chip{background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.bsm{background:#1e2740;border:1px solid #334155;color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+.wrap{max-width:420px;margin:0 auto;padding:14px 14px 40px}
+.glist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gbtn{border:none;border-radius:16px;padding:14px;color:#fff;font-weight:800;text-align:left;cursor:pointer;min-height:88px;position:relative}
+.gbtn span{font-size:28px;position:absolute;right:8px;bottom:4px}
+.gbtn b{display:block;font-size:15px}.gbtn small{font-weight:500;opacity:.85;font-size:11px}
+.betbar{background:#12182a;border:1px solid #1e2740;border-radius:16px;padding:14px;margin-bottom:12px}
+.betbar .row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.bb{padding:8px 12px;border-radius:10px;border:2px solid #243049;background:#0d1220;color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer}
+.bb.on{border-color:#818cf8;background:rgba(99,102,241,.2)}
+.play{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
+.screen{display:none}.screen.on{display:block}
+.arena{background:#12182a;border:1px solid #1e2740;border-radius:18px;padding:16px;min-height:260px}
+.res{text-align:center;font-size:18px;font-weight:800;margin:12px 0;min-height:28px}
+.win{color:#4ade80}.lose{color:#f87171}
+.back{margin-top:12px;width:100%}
+.sl-board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#1e2740;padding:4px;border-radius:12px}
+.sl-board div{aspect-ratio:1;background:#0d1220;font-size:8px;display:grid;place-items:center;border-radius:3px;color:#64748b}
+.sl-board .me{background:#4f46e5;color:#fff;font-weight:800}
+.sl-board .bot{background:#dc2626;color:#fff}
+.sl-board .sn{background:#14532d}.sl-board .ld{background:#1e3a8a}
+.reels{display:flex;gap:8px;justify-content:center;margin:20px 0}
+.reel{width:72px;height:72px;background:#0d1220;border:2px solid #334155;border-radius:12px;display:grid;place-items:center;font-size:36px}
+.mult{font-size:42px;font-weight:900;text-align:center;color:#fbbf24;margin:20px 0}
+.cash{width:100%;padding:14px;border:none;border-radius:12px;background:#16a34a;color:#fff;font-weight:800;cursor:pointer}
+.wheel{width:140px;height:140px;border-radius:50%;margin:16px auto;border:8px solid #334155;display:grid;place-items:center;font-size:28px;font-weight:900}
+.colors{display:flex;gap:10px;justify-content:center;margin:16px 0}
+.cb{width:64px;height:64px;border-radius:14px;border:3px solid transparent;cursor:pointer}
+.cb.on{border-color:#fbbf24}
+.c-red{background:#ef4444}.c-green{background:#22c55e}.c-violet{background:#8b5cf6}
+.cards{display:flex;gap:8px;justify-content:center;margin:16px 0;flex-wrap:wrap}
+.card{width:52px;height:76px;background:#fff;color:#111;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:16px}
+.casebox{width:110px;height:110px;margin:20px auto;background:linear-gradient(145deg,#14b8a6,#0d9488);border-radius:16px;display:grid;place-items:center;font-size:44px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e293b;padding:10px 16px;border-radius:12px;font-size:13px;display:none;z-index:50}
+.toast.on{display:block}
+.status{text-align:center;color:#94a3b8;font-size:13px;margin-top:8px;min-height:20px}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="logo" onclick="location.href='dashboard.html'">🎮 Mini Games</div>
+  <div class="chip">🟡 <span id="chips">0</span></div>
+  <button class="bsm" type="button" onclick="location.href='dashboard.html'">Home</button>
+</div>
+<div class="wrap">
+  <div class="screen on" id="pick"><h2 style="font-size:16px;margin-bottom:10px">Choose game</h2><div class="glist" id="glist"></div></div>
+  <div class="screen" id="bet">
+    <div class="betbar">
+      <div id="betTitle" style="font-weight:800">Bet</div>
+      <div class="row" id="betRow"></div>
+      <button class="play" id="btnStart" type="button">Play</button>
+      <button class="bsm back" type="button" onclick="showPick()">← Games</button>
+    </div>
+  </div>
+  <div class="screen" id="play">
+    <div class="arena" id="arena"></div>
+    <div class="res" id="res"></div>
+    <div class="status" id="status"></div>
+    <button class="bsm back" type="button" onclick="showPick()">← Games</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var user=null;
+try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
+if(!user||!user.phone){location.href='login.html';return}
+function sync(){try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){user.chips=Number(users[user.phone].chips)||0;localStorage.setItem('joker_user',JSON.stringify(user))}}catch(e){}document.getElementById('chips').textContent=Number(user.chips)||0}
+sync();
+function saveChips(){try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone])users[user.phone].chips=user.chips;localStorage.setItem('joker_users',JSON.stringify(users));localStorage.setItem('joker_user',JSON.stringify(user))}catch(e){}document.getElementById('chips').textContent=Number(user.chips)||0}
+function hist(game,bet,amount,result){try{var h=JSON.parse(localStorage.getItem('joker_history')||'[]');if(!Array.isArray(h))h=[];h.unshift({game:game,bet:bet,amount:amount,result:result,phone:user.phone,time:new Date().toISOString()});localStorage.setItem('joker_history',JSON.stringify(h.slice(0,100)))}catch(e){}}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2000)}
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});document.getElementById(id).classList.add('on')}
+window.showPick=function(){show('pick');sync()};
+var GAMES=[
+{id:'snake',name:'Snake & Ladder',emoji:'🐍',color:'linear-gradient(135deg,#22c55e,#15803d)',tag:'Board race'},
+{id:'slots',name:'Slots',emoji:'🎰',color:'linear-gradient(135deg,#f59e0b,#ea580c)',tag:'Spin & win'},
+{id:'crash',name:'Crash',emoji:'🚀',color:'linear-gradient(135deg,#6366f1,#4f46e5)',tag:'Cash out'},
+{id:'roulette',name:'Roulette',emoji:'🎡',color:'linear-gradient(135deg,#1e293b,#0f172a)',tag:'Red/Black'},
+{id:'jackpot',name:'Jackpot',emoji:'💎',color:'linear-gradient(135deg,#a855f7,#7c3aed)',tag:'Big pool'},
+{id:'cases',name:'Cases',emoji:'📦',color:'linear-gradient(135deg,#14b8a6,#0d9488)',tag:'Open case'},
+{id:'color',name:'Color',emoji:'🎨',color:'linear-gradient(135deg,#ec4899,#db2777)',tag:'Predict'},
+{id:'teen',name:'Teen Patti',emoji:'🃏',color:'linear-gradient(135deg,#f43f5e,#be123c)',tag:'3 cards'},
+{id:'aviator',name:'Aviator',emoji:'✈️',color:'linear-gradient(135deg,#0ea5e9,#0284c7)',tag:'Fly high'}
+];
+var BETS=[50,100,200,500,1000],curGame=null,curBet=100,busy=false;
+var glist=document.getElementById('glist');
+GAMES.forEach(function(g){var b=document.createElement('button');b.type='button';b.className='gbtn';b.style.background=g.color;b.innerHTML='<b>'+g.name+'</b><small>'+g.tag+'</small><span>'+g.emoji+'</span>';b.onclick=function(){openBet(g)};glist.appendChild(b)});
+try{var qg=(location.search.match(/[?&]g=([^&]+)/)||[])[1];if(qg){var gg=GAMES.find(function(x){return x.id===qg});if(gg)setTimeout(function(){openBet(gg)},80)}}catch(e){}
+function openBet(g){curGame=g;curBet=100;busy=false;document.getElementById('betTitle').textContent=g.emoji+' '+g.name;var row=document.getElementById('betRow');row.innerHTML='';BETS.forEach(function(b){var x=document.createElement('button');x.type='button';x.className='bb'+(b===100?' on':'');x.textContent=b;x.onclick=function(){curBet=b;row.querySelectorAll('.bb').forEach(function(el){el.classList.toggle('on',el.textContent==String(b))})};row.appendChild(x)});document.getElementById('btnStart').onclick=startGame;show('bet')}
+function takeBet(){sync();if((Number(user.chips)||0)<curBet){toast('Chips kam');return false}user.chips=(Number(user.chips)||0)-curBet;saveChips();return true}
+function pay(winAmt,result){if(winAmt>0){user.chips=(Number(user.chips)||0)+winAmt;saveChips()}hist(curGame.name,curBet,result==='win'?winAmt:-curBet,result);document.getElementById('res').className='res '+(result==='win'?'win':'lose');document.getElementById('res').textContent=result==='win'?('Win +'+winAmt):('Lose -'+curBet);busy=false}
+function startGame(){if(busy)return;if(!takeBet())return;busy=true;show('play');document.getElementById('res').textContent='';document.getElementById('res').className='res';document.getElementById('status').textContent='';var id=curGame.id;if(id==='snake')playSnake();else if(id==='slots')playSlots();else if(id==='crash'||id==='aviator')playCrash(id==='aviator');else if(id==='roulette')playRoulette();else if(id==='jackpot')playJackpot();else if(id==='cases')playCases();else if(id==='color')playColor();else if(id==='teen')playTeen()}
+function playSnake(){var snakes={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78},ladders={1:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100},me=1,bot=1,turn='me',arena=document.getElementById('arena');
+function draw(){var html='<div style="text-align:center;margin-bottom:8px;font-size:13px">You: '+me+' · Bot: '+bot+'</div><div class="sl-board">';for(var n=100;n>=1;n--){var cls=(me===n?'me':'')+(bot===n?(me===n?' bot':'bot'):'');if(snakes[n])cls+=' sn';if(ladders[n])cls+=' ld';html+='<div class="'+cls.trim()+'">'+n+'</div>'}html+='</div><button class="play" id="rollSl" type="button" style="margin-top:12px">Roll dice</button>';arena.innerHTML=html;document.getElementById('rollSl').onclick=function(){if(turn!=='me'||!busy)return;doRoll('me')}}
+function apply(pos,roll){pos+=roll;if(pos>100)pos-=roll;if(snakes[pos])pos=snakes[pos];if(ladders[pos])pos=ladders[pos];return pos}
+function doRoll(who){var roll=1+Math.floor(Math.random()*6);document.getElementById('status').textContent=(who==='me'?'You':'Bot')+' rolled '+roll;if(who==='me'){me=apply(me,roll);draw();if(me>=100){pay(Math.floor(curBet*1.9),'win');return}turn='bot';setTimeout(function(){doRoll('bot')},650)}else{bot=apply(bot,roll);draw();if(bot>=100){pay(0,'lose');return}turn='me'}}draw()}
+function playSlots(){var sym=['🍒','🍋','⭐','7️⃣','💎','🔔'];var arena=document.getElementById('arena');arena.innerHTML='<div class="reels"><div class="reel" id="r0">❓</div><div class="reel" id="r1">❓</div><div class="reel" id="r2">❓</div></div><button class="play" id="spinBtn" type="button">Spin</button>';document.getElementById('spinBtn').onclick=function(){if(!busy)return;document.getElementById('spinBtn').disabled=true;var a=sym[Math.floor(Math.random()*sym.length)],b=sym[Math.floor(Math.random()*sym.length)],c=sym[Math.floor(Math.random()*sym.length)];if(a===b&&b===c&&Math.random()<0.55)c=sym[Math.floor(Math.random()*sym.length)];var i=0;var t=setInterval(function(){document.getElementById('r0').textContent=sym[Math.floor(Math.random()*sym.length)];document.getElementById('r1').textContent=sym[Math.floor(Math.random()*sym.length)];document.getElementById('r2').textContent=sym[Math.floor(Math.random()*sym.length)];i++;if(i>12){clearInterval(t);document.getElementById('r0').textContent=a;document.getElementById('r1').textContent=b;document.getElementById('r2').textContent=c;if(a===b&&b===c)pay(curBet*5,'win');else if(a===b||b===c||a===c)pay(Math.floor(curBet*1.5),'win');else pay(0,'lose')}},80)}}
+function playCrash(){var arena=document.getElementById('arena'),mult=1,crashed=false,cashed=false,timer=null,crashAt=1.1+Math.random()*Math.random()*8;arena.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:13px">Cash out before crash</div><div class="mult" id="mult">1.00x</div><button class="cash" id="cashBtn" type="button">Cash Out</button>';document.getElementById('cashBtn').onclick=function(){if(cashed||crashed||!busy)return;cashed=true;clearInterval(timer);pay(Math.floor(curBet*mult),'win');document.getElementById('status').textContent='Cashed '+mult.toFixed(2)+'x'};timer=setInterval(function(){if(cashed)return;mult+=0.05+Math.random()*0.08;document.getElementById('mult').textContent=mult.toFixed(2)+'x';if(mult>=crashAt){crashed=true;clearInterval(timer);document.getElementById('mult').style.color='#ef4444';document.getElementById('mult').textContent='CRASH '+mult.toFixed(2)+'x';if(!cashed)pay(0,'lose')}},120)}
+function playRoulette(){var arena=document.getElementById('arena'),choice=null;arena.innerHTML='<div class="wheel" id="wheel" style="background:#334155">?</div><div class="colors"><div class="cb c-red" data-c="red"></div><div class="cb" style="background:#0f172a;border:3px solid #334155" data-c="black"></div></div><button class="play" id="spinR" type="button">Spin</button>';arena.querySelectorAll('.cb').forEach(function(el){el.onclick=function(){choice=el.getAttribute('data-c');arena.querySelectorAll('.cb').forEach(function(x){x.classList.remove('on')});el.classList.add('on')}});document.getElementById('spinR').onclick=function(){if(!choice){toast('Red/Black choose');return}if(!busy)return;document.getElementById('spinR').disabled=true;var result=Math.random()<0.48?'red':'black';document.getElementById('wheel').style.background=result==='red'?'#dc2626':'#0f172a';document.getElementById('wheel').textContent=result==='red'?'R':'B';if(choice===result)pay(curBet*1.9,'win');else pay(0,'lose')}}
+function playJackpot(){var arena=document.getElementById('arena');arena.innerHTML='<div style="text-align:center;padding:20px"><div style="font-size:48px">💎</div><p style="color:#94a3b8;margin:12px 0">10x / 3x / lose</p><button class="play" id="jpBtn" type="button">Spin</button></div>';document.getElementById('jpBtn').onclick=function(){if(!busy)return;document.getElementById('jpBtn').disabled=true;var r=Math.random();setTimeout(function(){if(r<0.05)pay(curBet*10,'win');else if(r<0.28)pay(curBet*3,'win');else pay(0,'lose')},500)}}
+function playCases(){var arena=document.getElementById('arena');arena.innerHTML='<div class="casebox" id="case">📦</div><p style="text-align:center;color:#94a3b8;font-size:13px">Tap to open</p>';document.getElementById('case').onclick=function(){if(!busy)return;var r=Math.random(),prize=0;if(r<0.08){prize=curBet*8;document.getElementById('case').textContent='💎'}else if(r<0.25){prize=curBet*3;document.getElementById('case').textContent='⭐'}else if(r<0.5){prize=Math.floor(curBet*1.2);document.getElementById('case').textContent='🪙'}else document.getElementById('case').textContent='💨';if(prize>0)pay(prize,'win');else pay(0,'lose')}}
+function playColor(){var arena=document.getElementById('arena'),choice=null;arena.innerHTML='<p style="text-align:center;color:#94a3b8;font-size:13px">Pick color</p><div class="colors"><div class="cb c-red" data-c="red"></div><div class="cb c-green" data-c="green"></div><div class="cb c-violet" data-c="violet"></div></div><button class="play" id="colGo" type="button">Predict</button><div id="colRes" style="text-align:center;font-size:40px;margin-top:12px"></div>';arena.querySelectorAll('.cb').forEach(function(el){el.onclick=function(){choice=el.getAttribute('data-c');arena.querySelectorAll('.cb').forEach(function(x){x.classList.remove('on')});el.classList.add('on')}});document.getElementById('colGo').onclick=function(){if(!choice){toast('Color choose');return}if(!busy)return;var opts=['red','green','violet'],result=opts[Math.floor(Math.random()*3)];document.getElementById('colRes').textContent=result==='red'?'🔴':(result==='green'?'🟢':'🟣');if(choice===result)pay(curBet*2.5,'win');else pay(0,'lose')}}
+function playTeen(){var ranks=['A','K','Q','J','10','9','8','7','6'];function hand(){return [ranks[Math.floor(Math.random()*ranks.length)],ranks[Math.floor(Math.random()*ranks.length)],ranks[Math.floor(Math.random()*ranks.length)]]}function score(h){var s=0;h.forEach(function(c){s+=9-ranks.indexOf(c)});if(h[0]===h[1]&&h[1]===h[2])s+=50;else if(h[0]===h[1]||h[1]===h[2]||h[0]===h[2])s+=20;return s}var arena=document.getElementById('arena'),my=hand(),bot=hand();arena.innerHTML='<div style="text-align:center;color:#94a3b8;font-size:12px">Your cards</div><div class="cards" id="myC"></div><div style="text-align:center;color:#94a3b8;font-size:12px;margin:10px 0 6px">Bot</div><div class="cards" id="botC"></div><button class="play" id="showT" type="button">Show</button>';document.getElementById('myC').innerHTML=my.map(function(c){return '<div class="card">'+c+'</div>'}).join('');document.getElementById('botC').innerHTML='<div class="card">?</div><div class="card">?</div><div class="card">?</div>';document.getElementById('showT').onclick=function(){if(!busy)return;document.getElementById('botC').innerHTML=bot.map(function(c){return '<div class="card">'+c+'</div>'}).join('');var ms=score(my),bs=score(bot);if(ms>bs)pay(Math.floor(curBet*1.9),'win');else if(ms===bs){user.chips=(Number(user.chips)||0)+curBet;saveChips();document.getElementById('res').textContent='Tie';busy=false;hist(curGame.name,curBet,0,'tie')}else pay(0,'lose')}}
+})();
+</script>
+</body>
+</html>
