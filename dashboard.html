@@ -22,6 +22,8 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9;min-heigh
 .gcard.wide{grid-column:1/-1}
 .gcard h3{font-size:17px;font-weight:800}.gcard .tag{font-size:11px;opacity:.85;margin-top:4px}
 .gcard .emoji{position:absolute;right:8px;bottom:4px;font-size:52px;opacity:.9}
+.gcard.soon{opacity:.55;cursor:default;filter:grayscale(.25)}
+.gcard .soon-badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45);font-size:10px;padding:4px 8px;border-radius:999px;font-weight:700}
 .c-ludo{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}.c-snake{background:linear-gradient(135deg,#22c55e,#15803d)}
 .c-slots{background:linear-gradient(135deg,#f59e0b,#ea580c)}.c-crash{background:linear-gradient(135deg,#6366f1,#4f46e5)}
 .c-roulette{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #334155}.c-jackpot{background:linear-gradient(135deg,#a855f7,#7c3aed)}
@@ -51,29 +53,28 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9;min-heigh
 <button type="button" class="money-btn dep" onclick="openDeposit()">💰 Deposit</button>
 <button type="button" class="money-btn wd" onclick="openWithdraw()">🏦 Withdraw</button>
 </div>
-<div class="section">Games • chips se play</div>
+<div class="section">Games</div>
 <div class="games">
-<button type="button" class="gcard wide c-ludo" onclick="location.href='ludo.html'"><div><h3>Ludo Classic</h3><div class="tag">PvP • 2/4 players</div></div><span class="emoji">🎲</span></button>
-<button type="button" class="gcard c-snake" onclick="location.href='games.html?g=snake'"><div><h3>Snake</h3><div class="tag">Ladder race</div></div><span class="emoji">🐍</span></button>
-<button type="button" class="gcard c-slots" onclick="location.href='games.html?g=slots'"><div><h3>Slots</h3><div class="tag">Spin & win</div></div><span class="emoji">🎰</span></button>
-<button type="button" class="gcard c-crash" onclick="location.href='games.html?g=crash'"><div><h3>Crash</h3><div class="tag">Cash out</div></div><span class="emoji">🚀</span></button>
-<button type="button" class="gcard c-roulette" onclick="location.href='games.html?g=roulette'"><div><h3>Roulette</h3><div class="tag">Red / Black</div></div><span class="emoji">🎡</span></button>
-<button type="button" class="gcard c-jackpot" onclick="location.href='games.html?g=jackpot'"><div><h3>Jackpot</h3><div class="tag">Big pool</div></div><span class="emoji">💎</span></button>
-<button type="button" class="gcard c-cases" onclick="location.href='games.html?g=cases'"><div><h3>Cases</h3><div class="tag">Open & collect</div></div><span class="emoji">📦</span></button>
-<button type="button" class="gcard c-color" onclick="location.href='games.html?g=color'"><div><h3>Color</h3><div class="tag">Predict</div></div><span class="emoji">🎨</span></button>
-<button type="button" class="gcard c-teen" onclick="location.href='games.html?g=teen'"><div><h3>Teen Patti</h3><div class="tag">3 cards</div></div><span class="emoji">🃏</span></button>
-<button type="button" class="gcard wide c-aviator" onclick="location.href='games.html?g=aviator'"><div><h3>Aviator</h3><div class="tag">Fly high</div></div><span class="emoji">✈️</span></button>
+<button type="button" class="gcard wide c-ludo" onclick="location.href='ludo.html'"><div><h3>Ludo Classic</h3><div class="tag">PvP • 2/4 players • Live</div></div><span class="emoji">🎲</span></button>
+<button type="button" class="gcard soon c-snake" onclick="soon()"><div><h3>Snake</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">🐍</span></button>
+<button type="button" class="gcard soon c-slots" onclick="soon()"><div><h3>Slots</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">🎰</span></button>
+<button type="button" class="gcard soon c-crash" onclick="soon()"><div><h3>Crash</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">🚀</span></button>
+<button type="button" class="gcard soon c-roulette" onclick="soon()"><div><h3>Roulette</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">🎡</span></button>
+<button type="button" class="gcard soon c-jackpot" onclick="soon()"><div><h3>Jackpot</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">💎</span></button>
+<button type="button" class="gcard soon c-cases" onclick="soon()"><div><h3>Cases</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">📦</span></button>
+<button type="button" class="gcard soon c-color" onclick="soon()"><div><h3>Color</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">🎨</span></button>
+<button type="button" class="gcard soon c-teen" onclick="soon()"><div><h3>Teen Patti</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">🃏</span></button>
+<button type="button" class="gcard wide soon c-aviator" onclick="soon()"><div><h3>Aviator</h3><div class="tag">Coming soon</div></div><span class="soon-badge">SOON</span><span class="emoji">✈️</span></button>
 </div>
 <div class="footer-note">Virtual chips • 18+ • Play responsibly</div>
 </div>
 <nav class="bnav">
 <a class="active" href="#">🏠 Home</a>
-<button type="button" onclick="location.href='games.html'">🎮 Games</button>
+<button type="button" onclick="soon()">🎮 Games</button>
 <button type="button" class="fab" onclick="location.href='ludo.html'">🎲</button>
 <button type="button" onclick="openSupport()">💬 Chat</button>
 <button type="button" onclick="logout()">☰ Out</button>
 </nav>
-
 <div class="modal" id="modalDeposit"><div class="modal-box">
 <h3>💰 Deposit</h3>
 <div id="payBox" style="text-align:center;margin-bottom:12px;color:#94a3b8;font-size:13px"></div>
@@ -81,7 +82,6 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9;min-heigh
 <label>Screenshot</label><input type="file" id="depShot" accept="image/*">
 <div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button><button class="btn-primary" onclick="doDeposit()">Submit</button></div>
 </div></div>
-
 <div class="modal" id="modalWithdraw"><div class="modal-box">
 <h3>🏦 Withdraw</h3>
 <label>Amount</label><input type="number" id="wdAmount" min="100">
@@ -89,7 +89,6 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9;min-heigh
 <label>Name</label><input type="text" id="wdName">
 <div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalWithdraw')">Cancel</button><button class="btn-primary" onclick="doWithdraw()">Withdraw</button></div>
 </div></div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
@@ -99,9 +98,10 @@ var user=null;
 try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
 if(!user)location.href='login.html';
 else{
-  try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){user.chips=Number(users[user.phone].chips)||0;localStorage.setItem('joker_user',JSON.stringify(user))}}catch(e){}
+  try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){user.chips=Number(users[user.phone].chips)||0;localStorage.setItem('joker_user',JSON.stringify(user))}catch(e){}
   document.getElementById('userChips').textContent=Number(user.chips)||0;
 }
+function soon(){alert('Coming Soon')}
 function closeModal(id){document.getElementById(id).classList.remove('on')}
 function openDeposit(){
   document.getElementById('modalDeposit').classList.add('on');
