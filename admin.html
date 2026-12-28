@@ -1,1 +1,173 @@
-SEE_FILE
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin – Ludo Sikka</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1120;color:#f1f5f9;min-height:100vh}
+.top{background:linear-gradient(90deg,#6d28d9,#4c1d95);text-align:center;padding:10px;font-size:12px;font-weight:600}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;margin-bottom:14px}
+h1{font-size:20px;margin-bottom:4px}h2{font-size:16px;margin-bottom:12px}h3{font-size:14px;margin:12px 0 8px;color:#c4b5fd}
+p.muted{color:#64748b;font-size:12px;margin-bottom:10px}
+label{display:block;font-size:12px;color:#94a3b8;margin-bottom:4px}
+input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #1f2937;background:#0b1120;color:#fff;font-size:14px;margin-bottom:10px}
+textarea{min-height:70px;resize:vertical}
+button{border:none;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;color:#fff;font-size:13px}
+.go{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.ok{background:#16a34a}.no{background:#b91c1c}.warn{background:#d97706}.blue{background:#2563eb}.gray{background:#374151}
+.row{background:#0b1120;border:1px solid #1f2937;border-radius:12px;padding:12px;margin-bottom:8px}
+.meta{font-size:13px;line-height:1.5}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:#0b1120;border:1px solid #1f2937;border-radius:12px;padding:14px;text-align:center}
+.stat .n{font-size:20px;font-weight:800;color:#c4b5fd}
+.stat .l{font-size:11px;color:#64748b;margin-top:4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.tab{flex-shrink:0;background:#1f2937;border:1px solid #374151;color:#e2e8f0;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer}
+.tab.on{background:#6d28d9;border-color:#8b5cf6}
+.panel{display:none}.panel.on{display:block}
+.hide{display:none}
+.shot{width:100%;max-height:200px;object-fit:contain;background:#fff;border-radius:8px;margin-top:8px}
+.empty{color:#64748b;font-size:13px;text-align:center;padding:12px}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:999px;font-weight:700}
+.b-green{background:#14532d;color:#86efac}.b-red{background:#7f1d1d;color:#fca5a5}.b-yellow{background:#713f12;color:#fde68a}.b-blue{background:#1e3a8a;color:#93c5fd}
+.search-row{display:flex;gap:8px}.search-row input{flex:1;margin-bottom:0}
+.footer-note{text-align:center;font-size:11px;color:#475569;margin-top:20px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="top">Ludo Sikka Admin Panel • Secure access only</div>
+<div class="wrap">
+<div class="card" id="gate">
+<h1>Admin Login</h1>
+<p class="muted">Default: admin@ludosikka.com / Admin@1234</p>
+<label>Admin Email</label>
+<input id="admEmail" type="email" placeholder="admin@ludosikka.com">
+<label>Password</label>
+<input id="admPass" type="password" placeholder="Password">
+<button class="go" style="width:100%;margin-top:4px" onclick="adminLogin()">Login</button>
+<p id="pinErr" class="empty"></p>
+</div>
+<div id="panel" class="hide">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+<div><h1>Admin Dashboard</h1><p class="muted" id="admWho" style="margin:0">Logged in</p></div>
+<button class="gray" onclick="adminLogout()">Logout</button>
+</div>
+<div class="tabs">
+<button class="tab on" data-t="overview" onclick="showTab('overview')">Overview</button>
+<button class="tab" data-t="users" onclick="showTab('users')">Users</button>
+<button class="tab" data-t="money" onclick="showTab('money')">Deposit/WD</button>
+<button class="tab" data-t="settings" onclick="showTab('settings')">Settings</button>
+</div>
+<div class="panel on" id="tab-overview">
+<div class="card"><h2>Overview</h2><div class="stats" id="ovStats"></div></div>
+</div>
+<div class="panel" id="tab-users">
+<div class="card"><h2>Users</h2>
+<div class="search-row" style="margin-bottom:12px"><input id="userQ" placeholder="Search" oninput="renderUsers()"></div>
+<div id="userList"></div></div>
+</div>
+<div class="panel" id="tab-money">
+<div class="card"><h2>Deposit requests</h2><div id="deps"></div></div>
+<div class="card"><h2>Withdraw requests</h2><div id="wds"></div></div>
+</div>
+<div class="panel" id="tab-settings">
+<div class="card"><h2>Payment</h2>
+<label>UPI ID</label><input id="upi" placeholder="name@upi">
+<label>Account name</label><input id="payName">
+<button class="go" onclick="savePay()">Save payment</button>
+</div>
+</div>
+</div>
+<p class="footer-note">Admin: /admin.html</p>
+</div>
+<script>
+(function(){
+var DEFAULT_EMAIL='admin@ludosikka.com',DEFAULT_PASS='Admin@1234';
+function read(k,fb){try{var v=localStorage.getItem(k);if(v==null)return fb;return JSON.parse(v)}catch(e){return fb}}
+function write(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function ensureAdmin(){var a=read('ls_admin_auth',null);if(!a||!a.email||!a.pass)write('ls_admin_auth',{email:DEFAULT_EMAIL,pass:DEFAULT_PASS,created:new Date().toISOString()})}
+ensureAdmin();
+function audit(action,detail){var list=read('ls_audit',[]);list.unshift({time:new Date().toISOString(),action:action,detail:detail||''});write('ls_audit',list.slice(0,200))}
+window.adminLogin=function(){ensureAdmin();var email=(document.getElementById('admEmail').value||'').trim().toLowerCase();var pass=document.getElementById('admPass').value||'';var a=read('ls_admin_auth',{});if(email===String(a.email||'').toLowerCase()&&pass===a.pass){sessionStorage.setItem('ls_admin_ok','1');sessionStorage.setItem('ls_admin_email',email);audit('login',email);openPanel()}else{document.getElementById('pinErr').textContent='Galat email ya password'}};
+window.adminLogout=function(){audit('logout',sessionStorage.getItem('ls_admin_email')||'');sessionStorage.removeItem('ls_admin_ok');location.reload()};
+function openPanel(){document.getElementById('gate').classList.add('hide');document.getElementById('panel').classList.remove('hide');document.getElementById('admWho').textContent=sessionStorage.getItem('ls_admin_email')||'Admin';loadPay();renderAll()}
+window.showTab=function(id){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-t')===id)});var el=document.getElementById('tab-'+id);if(el)el.classList.add('on');renderAll()};
+function usersMap(){return read('joker_users',{})}
+function allHistory(){var h=read('joker_history',[]);return Array.isArray(h)?h:[]}
+function renderOverview(){
+var users=usersMap();var phones=Object.keys(users);
+var totalBalance=0,totalBonus=0;
+phones.forEach(function(ph){totalBalance+=Number(users[ph].chips)||0;totalBonus+=Number(users[ph].bonus)||0});
+var hist=allHistory();var totalWin=0,winCount=0;
+hist.forEach(function(g){var a=Number(g.amount)||0;if(g.result==='win'||a>0){totalWin+=Math.abs(a);winCount++}});
+var deps=read('joker_deposits',[]);if(!Array.isArray(deps))deps=[];
+var totalDeposit=0,approvedDep=0;
+deps.forEach(function(d){var amt=Number(d.amount)||0;totalDeposit+=amt;if(d.status==='approved')approvedDep+=amt});
+document.getElementById('ovStats').innerHTML=
+'<div class="stat"><div class="n">'+phones.length+'</div><div class="l">Total users</div></div>'+
+'<div class="stat"><div class="n">'+totalBalance.toLocaleString()+'</div><div class="l">Total balance</div></div>'+
+'<div class="stat"><div class="n">'+totalBonus.toLocaleString()+'</div><div class="l">Total bonus</div></div>'+
+'<div class="stat"><div class="n">'+totalWin.toLocaleString()+'</div><div class="l">Total win amount</div></div>'+
+'<div class="stat"><div class="n">'+approvedDep.toLocaleString()+'</div><div class="l">Approved deposits</div></div>'+
+'<div class="stat"><div class="n">'+totalDeposit.toLocaleString()+'</div><div class="l">All deposit requests</div></div>'+
+'<div class="stat"><div class="n">'+hist.length+'</div><div class="l">Total games</div></div>'+
+'<div class="stat"><div class="n">'+winCount+'</div><div class="l">Win count</div></div>';
+}
+window.renderUsers=function(){
+var q=(document.getElementById('userQ').value||'').trim().toLowerCase();
+var users=usersMap();var list=document.getElementById('userList');list.innerHTML='';
+var phones=Object.keys(users).sort();var shown=0;
+phones.forEach(function(ph){
+var u=users[ph];var name=u.name||'';
+if(q&&name.toLowerCase().indexOf(q)===-1&&ph.indexOf(q)===-1)return;
+shown++;
+var row=document.createElement('div');row.className='row';
+var meta=document.createElement('div');meta.className='meta';
+var title=document.createElement('b');title.textContent=name||'No name';meta.appendChild(title);
+if(u.blocked){var sp=document.createElement('span');sp.className='badge b-red';sp.textContent=' BLOCKED';meta.appendChild(sp)}
+meta.appendChild(document.createElement('br'));
+meta.appendChild(document.createTextNode(ph+' • '+(Number(u.chips)||0)+' chips'));
+row.appendChild(meta);
+var acts=document.createElement('div');acts.className='acts';
+var b4=document.createElement('button');b4.className='gray';b4.textContent='Set chips';
+b4.onclick=function(){setUserChips(ph)};acts.appendChild(b4);
+var b3=document.createElement('button');b3.className=u.blocked?'ok':'no';b3.textContent=u.blocked?'Unblock':'Block';
+b3.onclick=function(){toggleBlock(ph)};acts.appendChild(b3);
+row.appendChild(acts);list.appendChild(row);
+});
+if(!shown)list.innerHTML='<div class="empty">Koi user nahi</div>';
+};
+window.toggleBlock=function(ph){var users=usersMap();if(!users[ph])return;users[ph].blocked=!users[ph].blocked;write('joker_users',users);audit(users[ph].blocked?'block':'unblock',ph);renderUsers()};
+window.setUserChips=function(ph){var users=usersMap();if(!users[ph])return;var v=prompt('Chips:',String(Number(users[ph].chips)||0));if(v==null)return;var n=parseInt(v,10);if(isNaN(n)||n<0){alert('Invalid');return}users[ph].chips=n;write('joker_users',users);try{var cur=JSON.parse(localStorage.getItem('joker_user')||'null');if(cur&&cur.phone===ph){cur.chips=n;localStorage.setItem('joker_user',JSON.stringify(cur))}}catch(e){}audit('set_chips',ph+' = '+n);renderUsers()};
+function renderMoney(){
+var deps=read('joker_deposits',[]);var wds=read('joker_withdrawals',[]);
+var depsEl=document.getElementById('deps');var wdsEl=document.getElementById('wds');
+if(!Array.isArray(deps)||!deps.length)depsEl.innerHTML='<div class="empty">Koi deposit nahi</div>';
+else{depsEl.innerHTML='';deps.slice(0,30).forEach(function(d){
+var row=document.createElement('div');row.className='row';
+row.innerHTML='<div class="meta"><b>'+(d.phone||'')+'</b> • '+(d.amount||0)+' • '+(d.status||'pending')+'</div>';
+if(d.status==='pending'){var acts=document.createElement('div');acts.className='acts';
+var ok=document.createElement('button');ok.className='ok';ok.textContent='Approve';ok.onclick=function(){approveDep(d)};
+var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectDep(d)};
+acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts)}
+depsEl.appendChild(row)})}
+if(!Array.isArray(wds)||!wds.length)wdsEl.innerHTML='<div class="empty">Koi withdraw nahi</div>';
+else{wdsEl.innerHTML='';wds.slice(0,30).forEach(function(d){
+var row=document.createElement('div');row.className='row';
+row.innerHTML='<div class="meta"><b>'+(d.phone||'')+'</b> • '+(d.amount||0)+' • '+(d.status||'pending')+'</div>';
+wdsEl.appendChild(row)})}
+}
+function approveDep(d){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id||(x.phone===d.phone&&x.amount===d.amount&&x.time===d.time)});if(!item)return;item.status='approved';var users=usersMap();if(users[item.phone]){users[item.phone].chips=(Number(users[item.phone].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_deposits',list);audit('deposit_approve',item.phone);renderMoney();renderOverview()}
+function rejectDep(d){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='rejected';write('joker_deposits',list);audit('deposit_reject',item.phone);renderMoney()}
+function loadPay(){var p=read('ls_payment',{});document.getElementById('upi').value=p.upi||'';document.getElementById('payName').value=p.name||''}
+window.savePay=function(){write('ls_payment',{upi:document.getElementById('upi').value.trim(),name:document.getElementById('payName').value.trim()});alert('Saved');audit('save_pay','')};
+function renderAll(){renderOverview();renderUsers();renderMoney()}
+if(sessionStorage.getItem('ls_admin_ok')==='1')openPanel();
+})();
+</script>
+</body>
+</html>
