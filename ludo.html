@@ -96,7 +96,72 @@ body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9}
 <div class="sec"><h3>Live rooms</h3><span style="font-size:11px;color:#64748b" id="roomCount">0</span></div>
 <div class="feed" id="feed"></div>
 </div>
-<p style="text-align:center;color:#64748b;font-size:12px;padding:20px">Loading lobby script from full page… Refresh if needed.</p>
+<div class="screen" id="waitRoom">
+<div class="wcard">
+<div class="spin"></div>
+<div class="codebig" id="waitCode">----</div>
+<div class="sub">Room code share karein</div>
+<div class="plist" id="plist"></div>
+<div class="timer" id="waitTimer">Players join ho rahe hain…</div>
+<button type="button" class="bgo" id="btnPlay" style="display:none" onclick="doStartPlay()">Start Game</button>
+<button type="button" class="bsm" style="margin-top:10px" onclick="cancelWait()">Cancel</button>
+</div>
+</div>
+<div class="screen" id="s3">
+<div class="spin"></div>
+<p id="matchNames">Matching…</p>
+</div>
+<div id="game">
+<div class="gi"><span>Bet: <b id="betShow">0</b></span><span>Chips: <b id="liveChips">0</b></span></div>
+<div class="arena">
+<div class="seat" id="seatTL"></div>
+<div class="seat" id="seatTR"></div>
+<div class="bwrap"><div class="board" id="board"></div></div>
+<div class="seat seat-dice"><div id="seatBL"></div><div class="dice" id="dice" onclick="roll()"></div></div>
+<div class="seat" id="seatBR"></div>
+</div>
+<div class="ctrl"><button class="brl" id="btnRoll" onclick="roll()">Roll</button></div>
+<div class="st" id="status">Ready</div>
+<div class="res" id="result"></div>
+<a class="dash" href="dashboard.html">← Dashboard</a>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var BETS=[50,100,200,500],pc=2,bet=100,waitT=null;
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2200)}
+function loadChips(){try{var u=JSON.parse(localStorage.getItem('joker_user')||'{}');document.getElementById('hdrChips').textContent=u.chips||0}catch(e){}}
+loadChips();
+function setPCUI(n){pc=n;document.querySelectorAll('#pcRow .obtn').forEach(function(b){b.classList.toggle('on',Number(b.getAttribute('data-pc'))===n)})}
+window.setPCUI=setPCUI;
+function paintBets(){var row=document.getElementById('betRow');row.innerHTML='';BETS.forEach(function(b){var btn=document.createElement('button');btn.type='button';btn.className='obtn'+(b===bet?' on':'');btn.textContent='₹'+b;btn.onclick=function(){bet=b;paintBets()};row.appendChild(btn)})}
+paintBets();
+function codeGen(){return 'LS'+Math.random().toString(36).slice(2,6).toUpperCase()}
+function seed(){var rooms=[];try{rooms=JSON.parse(localStorage.getItem('joker_rooms')||'[]')}catch(e){}if(!Array.isArray(rooms))rooms=[];if(rooms.length<3){[['LSAB12',100,2],['LSXY99',200,4],['LS77KK',50,2]].forEach(function(r){rooms.push({code:r[0],bet:r[1],pc:r[2],seats:1,status:'open',ts:Date.now()})});localStorage.setItem('joker_rooms',JSON.stringify(rooms))}}
+function getRooms(){try{return JSON.parse(localStorage.getItem('joker_rooms')||'[]')}catch(e){return []}}
+function saveRooms(r){localStorage.setItem('joker_rooms',JSON.stringify(r))}
+function renderFeed(){var rooms=getRooms().filter(function(r){return r.status!=='done'&&Date.now()-(r.ts||0)<15*60*1000});document.getElementById('roomCount').textContent=rooms.length;var feed=document.getElementById('feed');feed.innerHTML='';if(!rooms.length){feed.innerHTML='<div style="color:#64748b;font-size:13px;padding:12px 0">No live rooms — create one</div>';return}
+rooms.slice(0,12).forEach(function(r){var el=document.createElement('div');el.className='room'+(r.status==='open'?' joinable':' running');el.innerHTML='<div class="left"><div class="code">'+r.code+'</div><div class="meta">'+(r.pc||2)+'P · seats '+(r.seats||1)+'/'+(r.pc||2)+'</div></div><div class="bet">₹'+(r.bet||0)+'</div><div class="act">'+(r.status==='open'?'Join':'Running')+'</div>';if(r.status==='open')el.onclick=function(){joinRoom(r)};feed.appendChild(el)})}
+function tickRooms(){var rooms=getRooms();rooms.forEach(function(r){if(r.status==='open'&&Math.random()<.3)r.seats=Math.min((r.seats||1)+1,r.pc||2);if(r.seats>=(r.pc||2))r.status='running'});saveRooms(rooms);renderFeed()}
+window.createRoom=function(){var code=codeGen();var meta={code:code,bet:bet,pc:pc,seats:1,status:'open',ts:Date.now()};var rooms=getRooms();rooms.unshift(meta);saveRooms(rooms);startWait(meta)};
+function joinRoom(r){startWait(Object.assign({},r,{seats:(r.seats||1)+1}))}
+function publishLive(meta){var rooms=getRooms();var i=rooms.findIndex(function(x){return x.code===meta.code});if(i>=0){rooms[i].status='running';rooms[i].seats=meta.pc}saveRooms(rooms)}
+function uniqueName(){var F=['Rahul','Priya','Amit','Neha','Vikram','Anjali','Rohan','Sneha'];return F[Math.floor(Math.random()*F.length)]}
+function startWait(meta){document.getElementById('lobby').classList.remove('on');document.getElementById('waitRoom').classList.add('on');document.getElementById('waitCode').textContent=meta.code;var seats=[{name:'You',you:true}];var plist=document.getElementById('plist');function paint(){plist.innerHTML='';seats.forEach(function(s){var d=document.createElement('div');d.textContent=(s.you?'🟢 ':'⚪ ')+s.name;plist.appendChild(d)})}paint();
+var joinAt=5+Math.floor(Math.random()*4),elapsed=0,btnPlay=document.getElementById('btnPlay');btnPlay.style.display='none';clearInterval(waitT);
+var timerEl=document.getElementById('waitTimer');
+waitT=setInterval(function(){elapsed++;
+var joined=seats.length>=meta.pc;
+if(joined){clearInterval(waitT);timerEl.textContent='Ready!';timerEl.style.color='#4ade80';btnPlay.style.display='block';try{if(navigator.vibrate)navigator.vibrate(80)}catch(e){}}
+else if(!joined){timerEl.textContent='Players join ho rahe hain…';if(meta.pc>2&&seats.length<meta.pc&&(elapsed===4||elapsed===7||elapsed===joinAt-1)){seats.push({name:uniqueName(),you:false});paint()}
+if(elapsed>=joinAt&&seats.length<meta.pc){while(seats.length<meta.pc)seats.push({name:uniqueName(),you:false});paint()}}
+},1000);
+window._waitMeta=meta}
+window.doStartPlay=function(){var meta=window._waitMeta;if(!meta)return;clearInterval(waitT);document.getElementById('btnPlay').style.display='none';publishLive(meta);document.getElementById('waitRoom').classList.remove('on');if(typeof window.startFromLobby==='function')window.startFromLobby(meta.bet,meta.pc,meta);else toast('Game load error')};
+window.cancelWait=function(){clearInterval(waitT);document.getElementById('btnPlay').style.display='none';document.getElementById('waitRoom').classList.remove('on');document.getElementById('lobby').classList.add('on')};
+seed();setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))tickRooms()},12000);setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))renderFeed()},3000);renderFeed();
+})();
+</script>
 <script src="ludo-game.js?v=classic1"></script>
 </body>
 </html>
