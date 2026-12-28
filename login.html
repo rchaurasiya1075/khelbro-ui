@@ -56,19 +56,25 @@ function showErr(m){document.getElementById('err').textContent=m||''}
 function setBusy(on){busy=!!on;document.getElementById('go').disabled=busy;document.getElementById('go').textContent=busy?'Please wait…':'Continue'}
 window.setMode=function(s){isSignup=!!s;document.getElementById('tabL').classList.toggle('on',!s);document.getElementById('tabS').classList.toggle('on',s);document.getElementById('title').textContent=s?'Sign up':'Login';document.getElementById('sub').textContent=s?'Naya account banaye':'Apne account me login karein';document.getElementById('nameBox').style.display=s?'block':'none';showErr('')}
 function phoneEmail(p){return p+'@ludosikka.local'}
+function makeUsername(name,phone){
+  var base=(name||'Player').replace(/[^a-zA-Z0-9]/g,'').slice(0,8)||'Player';
+  var tail=(phone||'').slice(-4)||String(Math.floor(Math.random()*9000)+1000);
+  return base+'_'+tail;
+}
 function saveLocal(phone,name,chips,uid,email,provider){
   var users={};try{users=JSON.parse(localStorage.getItem('joker_users')||'{}')}catch(e){}
-  if(!users[phone])users[phone]={phone:phone,name:name||'Player',chips:chips!=null?chips:100,createdAt:new Date().toISOString(),blocked:false,uid:uid||'',email:email||'',provider:provider||'phone'};
-  else{if(name)users[phone].name=name;if(uid)users[phone].uid=uid;if(email)users[phone].email=email;if(chips!=null)users[phone].chips=chips}
+  var uname=makeUsername(name,phone);
+  if(!users[phone])users[phone]={phone:phone,name:name||'Player',username:uname,chips:chips!=null?chips:100,createdAt:new Date().toISOString(),blocked:false,uid:uid||'',email:email||'',provider:provider||'phone'};
+  else{if(name)users[phone].name=name;if(uid)users[phone].uid=uid;if(email)users[phone].email=email;if(chips!=null)users[phone].chips=chips;if(!users[phone].username)users[phone].username=uname;uname=users[phone].username}
   localStorage.setItem('joker_users',JSON.stringify(users));
-  localStorage.setItem('joker_user',JSON.stringify({phone:phone,name:users[phone].name,chips:Number(users[phone].chips)||0,uid:uid||'',email:email||'',loggedAt:new Date().toISOString()}));
+  localStorage.setItem('joker_user',JSON.stringify({phone:phone,name:users[phone].name,username:users[phone].username||uname,chips:Number(users[phone].chips)||0,uid:uid||'',email:email||'',loggedAt:new Date().toISOString()}));
 }
 function afterLogin(fbUser,phone,name,isNew){
   var p=phone||(fbUser.email||'').split('@')[0].replace(/\D/g,'').slice(-10)||('g'+String(fbUser.uid||'').slice(0,8));
   var n=name||fbUser.displayName||'Player';
   saveLocal(p,n,isNew?100:undefined,fbUser.uid,fbUser.email||'','phone');
   try{
-    if(firebase.firestore){var fs=firebase.firestore();fs.collection('ludosikka_users').doc(fbUser.uid).set({uid:fbUser.uid,phone:p,name:n,email:fbUser.email||'',provider:'phone',updatedAt:new Date().toISOString()},{merge:true}).catch(function(){})}
+    if(firebase.firestore){var fs=firebase.firestore();fs.collection('ludosikka_users').doc(fbUser.uid).set({uid:fbUser.uid,phone:p,name:n,username:makeUsername(n,p),email:fbUser.email||'',provider:'phone',updatedAt:new Date().toISOString()},{merge:true}).catch(function(){})}
   }catch(e){}
   location.href='dashboard.html';
 }
