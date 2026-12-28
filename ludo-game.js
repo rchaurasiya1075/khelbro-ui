@@ -16,10 +16,12 @@
     var h=getHist(), last10=h.slice(-10);
     var wins=last10.filter(function(x){return x==='w'}).length;
     var streak=0; for(var i=h.length-1;i>=0&&h[i]==='l';i--) streak++;
+    // 3 continuous losses -> small relief win
     if(streak>=3) return 'user';
-    if(last10.length>=5 && wins/last10.length < 0.35) return 'user';
-    if(last10.length>=5 && wins/last10.length > 0.45) return 'bot';
-    return Math.random()<0.38 ? 'user' : 'bot';
+    // keep overall ~30-35% wins so house stays ahead
+    if(last10.length>=4 && wins/last10.length < 0.28) return 'user';
+    if(last10.length>=4 && wins/last10.length > 0.38) return 'bot';
+    return Math.random()<0.32 ? 'user' : 'bot';
   }
   function recordOutcome(userWon){var h=getHist(); h.push(userWon?'w':'l'); saveHist(h)}
   function updatePhase(){
@@ -42,18 +44,18 @@
         if(phase==='mid'){ if(r<0.22)return 6; if(r<0.40)return 5; return 1+Math.floor(Math.random()*4); }
         if(r<0.18)return 6; return 1+Math.floor(Math.random()*5);
       } else {
-        if(phase==='early'){ if(r<0.32)return 6; if(r<0.50)return 5; if(r<0.68)return 4; return 1+Math.floor(Math.random()*3); }
-        if(phase==='mid'){ if(r<0.14)return 6; if(r<0.28)return 5; return 1+Math.floor(Math.random()*4); }
-        if(r<0.08)return 6; if(r<0.25)return 1; if(r<0.45)return 2; return 1+Math.floor(Math.random()*4);
+        if(phase==='early'){ if(r<0.30)return 6; if(r<0.48)return 5; if(r<0.65)return 4; return 1+Math.floor(Math.random()*3); }
+        if(phase==='mid'){ if(r<0.12)return 6; if(r<0.25)return 5; return 1+Math.floor(Math.random()*4); }
+        if(r<0.07)return 6; if(r<0.28)return 1; if(r<0.48)return 2; return 1+Math.floor(Math.random()*4);
       }
     } else {
       if(targetWin==='bot'){
         if(phase==='early'){ if(r<0.12)return 6; return 1+Math.floor(Math.random()*5); }
-        if(phase==='mid'){ if(r<0.22)return 6; if(r<0.40)return 5; return 1+Math.floor(Math.random()*4); }
-        if(r<0.30)return 6; if(r<0.50)return 5; return 1+Math.floor(Math.random()*4);
+        if(phase==='mid'){ if(r<0.24)return 6; if(r<0.42)return 5; return 1+Math.floor(Math.random()*4); }
+        if(r<0.32)return 6; if(r<0.52)return 5; return 1+Math.floor(Math.random()*4);
       } else {
-        if(phase==='late'){ if(r<0.10)return 6; return 1+Math.floor(Math.random()*4); }
-        if(r<0.16)return 6; return 1+Math.floor(Math.random()*5);
+        if(phase==='late'){ if(r<0.09)return 6; return 1+Math.floor(Math.random()*4); }
+        if(r<0.15)return 6; return 1+Math.floor(Math.random()*5);
       }
     }
   }
@@ -71,7 +73,9 @@
 
   window.setPC=function(n){pc=n;document.getElementById('b2').classList.toggle('on',n===2);document.getElementById('b4').classList.toggle('on',n===4)};
   window.goStep2=function(){
-    bet=parseInt(document.getElementById('betSel').value,10)||100;
+    var custom=document.getElementById('betCustom');
+    bet=parseInt(custom?custom.value:100,10)||100;
+    if(bet<50){alert('Minimum bet 50 chips');return}
     try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
     var chips=Number(user&&user.chips)||0;
     if(chips<bet){alert('Itne chips nahi hain!');return}
@@ -312,6 +316,7 @@
     var el=document.getElementById('result');
     var u;try{u=JSON.parse(localStorage.getItem('joker_user'))}catch(e){u=user}
     var chips=Number(u&&u.chips)||0;
+    var bonus=Number(u&&u.bonus)||0;
     if(userWon){
       var gross=bet*2, fee=Math.floor(gross*0.05), net=gross-fee;
       chips=chips-bet+net;
@@ -319,12 +324,16 @@
       sndWin();
     } else {
       chips=Math.max(0,chips-bet);
+      // bonus shrinks if balance falls below bonus lock
+      if(bonus>chips) bonus=chips;
       el.className='res lose';el.innerHTML='💀 '+w.name.split(' ')[0]+' jeet gaya<br>-'+bet+' chips';
       sndLose();
     }
-    if(u){u.chips=chips;localStorage.setItem('joker_user',JSON.stringify(u));
+    if(u){
+      u.chips=chips;u.bonus=bonus;
+      localStorage.setItem('joker_user',JSON.stringify(u));
       var users={};try{users=JSON.parse(localStorage.getItem('joker_users')||'{}')}catch(e){}
-      if(users[u.phone]){users[u.phone].chips=chips;localStorage.setItem('joker_users',JSON.stringify(users))}
+      if(users[u.phone]){users[u.phone].chips=chips;users[u.phone].bonus=bonus;localStorage.setItem('joker_users',JSON.stringify(users))}
     }
     document.getElementById('liveChips').textContent=chips;
     try{
