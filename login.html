@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Login – Ludo Sikka</title>
+  <title>Login / Sign up – Ludo Sikka</title>
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
     body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1120;color:#f1f5f9;min-height:100vh}
@@ -14,8 +14,11 @@
     .btn-header{background:#1f2937;border:1px solid #374151;color:#fff;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
     .login-wrapper{min-height:calc(100vh - 100px);display:flex;align-items:center;justify-content:center;padding:24px 16px;background:radial-gradient(ellipse at center,#1e1b4b 0%,#0b1120 70%)}
     .login-card{background:#111827;border-radius:20px;padding:28px 22px;width:100%;max-width:360px;border:1px solid #1f2937;box-shadow:0 20px 40px rgba(0,0,0,.4)}
-    .login-card h2{text-align:center;font-size:22px;margin-bottom:6px}
-    .login-card .subtitle{text-align:center;font-size:13px;color:#64748b;margin-bottom:20px}
+    .mode-tabs{display:flex;gap:8px;margin-bottom:18px}
+    .mode-tabs button{flex:1;padding:12px;border-radius:12px;border:2px solid #1f2937;background:#0b1120;color:#94a3b8;font-weight:800;font-size:14px;cursor:pointer}
+    .mode-tabs button.on{border-color:#8b5cf6;background:rgba(139,92,246,.2);color:#fff}
+    .login-card h2{text-align:center;font-size:20px;margin-bottom:6px}
+    .login-card .subtitle{text-align:center;font-size:13px;color:#64748b;margin-bottom:18px}
     .form-group{margin-bottom:14px}
     .form-group label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px}
     .form-group input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #1f2937;background:#0b1120;color:#fff;font-size:15px;outline:none}
@@ -25,11 +28,8 @@
     .phone-row input{flex:1;border:none;background:transparent;padding:13px 12px;color:#fff;font-size:15px;outline:none}
     .btn-main{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
     .btn-main:disabled{opacity:.55;cursor:not-allowed}
-    .btn-google{width:100%;padding:12px;border:1px solid #374151;border-radius:12px;background:#fff;color:#111827;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px}
-    .btn-google:disabled{opacity:.55}
+    .btn-google{width:100%;padding:12px;border:1px solid #374151;border-radius:12px;background:#fff;color:#111827;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px}
     .or{text-align:center;color:#64748b;font-size:12px;margin:14px 0 4px}
-    .toggle{text-align:center;margin-top:18px;font-size:14px;color:#64748b}
-    .toggle a{color:#a78bfa;font-weight:600;text-decoration:none}
     .terms{text-align:center;font-size:11px;color:#475569;margin-top:16px;line-height:1.5}
     .maint{background:#7f1d1d;color:#fecaca;padding:12px;border-radius:12px;font-size:13px;margin-bottom:14px;text-align:center;display:none}
     .err{color:#fca5a5;font-size:12px;text-align:center;margin-top:10px;min-height:18px}
@@ -48,8 +48,12 @@
   <div class="login-wrapper">
     <div class="login-card">
       <div class="maint" id="maintBox"></div>
+      <div class="mode-tabs">
+        <button type="button" class="on" id="tabLogin" onclick="setMode(false)">Login</button>
+        <button type="button" id="tabSignup" onclick="setMode(true)">Sign up</button>
+      </div>
       <h2 id="formTitle">Login</h2>
-      <p class="subtitle" id="formSub">Firebase Auth se secure login</p>
+      <p class="subtitle" id="formSub">Apne account me login karein</p>
       <div class="form-group" id="nameBox" style="display:none">
         <label>Apna Name</label>
         <input type="text" id="name" placeholder="Jaise: Rohit" autocomplete="name">
@@ -63,20 +67,14 @@
       </div>
       <div class="form-group">
         <label>Password</label>
-        <input type="password" id="password" placeholder="Minimum 6 characters (Firebase)" autocomplete="current-password">
+        <input type="password" id="password" placeholder="Minimum 6 characters" autocomplete="current-password">
       </div>
       <button class="btn-main" id="btnAction" onclick="handleAuth()">LOGIN</button>
       <div class="or">— ya —</div>
-      <button class="btn-google" id="btnGoogle" type="button" onclick="googleLogin()">
-        <span>G</span> Google se continue
-      </button>
+      <button class="btn-google" id="btnGoogle" type="button" onclick="googleLogin()">Google se continue</button>
       <p class="err" id="errMsg"></p>
-      <p class="fb-status" id="fbStatus">Firebase connect ho raha hai…</p>
-      <p class="toggle">
-        <span id="toggleText">Naya account banana hai?</span>
-        <a href="#" id="toggleLink" onclick="toggleMode();return false">Sign up</a>
-      </p>
-      <p class="terms">By continuing you agree to Terms & Privacy.<br>You must be 18 years or older.<br>Login Firebase Authentication me record hota hai.</p>
+      <p class="fb-status" id="fbStatus">Firebase connect…</p>
+      <p class="terms">By continuing you agree to Terms & Privacy.<br>18+ only. Firebase Auth me user save hota hai.</p>
     </div>
   </div>
 
@@ -90,202 +88,105 @@
   var authReady = false;
   var auth = null;
   var db = null;
-
   function showErr(m){ document.getElementById('errMsg').textContent = m || ''; }
   function setBusy(b){
     document.getElementById('btnAction').disabled = !!b;
     document.getElementById('btnGoogle').disabled = !!b;
   }
-
-  // Phone → synthetic email for Email/Password provider
-  function phoneEmail(phone){
-    return '91' + phone + '@khelbro.app';
-  }
-
+  function phoneEmail(phone){ return '91' + phone + '@khelbro.app'; }
+  window.setMode = function(signup){
+    isSignup = !!signup;
+    document.getElementById('tabLogin').classList.toggle('on', !isSignup);
+    document.getElementById('tabSignup').classList.toggle('on', isSignup);
+    document.getElementById('nameBox').style.display = isSignup ? 'block' : 'none';
+    document.getElementById('formTitle').textContent = isSignup ? 'Sign up' : 'Login';
+    document.getElementById('formSub').textContent = isSignup ? 'Naya account banaye (100 bonus chips)' : 'Apne account me login karein';
+    document.getElementById('btnAction').textContent = isSignup ? 'SIGN UP' : 'LOGIN';
+    showErr('');
+  };
   function initFirebase(){
     try {
-      if (!window.FIREBASE_CONFIG) {
-        document.getElementById('fbStatus').textContent = 'Firebase config missing';
-        return;
-      }
+      if (!window.FIREBASE_CONFIG) { document.getElementById('fbStatus').textContent = 'Firebase config missing'; return; }
       if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
       auth = firebase.auth();
       try { db = firebase.firestore(); } catch(e) { db = null; }
       authReady = true;
-      document.getElementById('fbStatus').textContent = 'Firebase Auth ready • users console me dikhenge';
-
-      // already signed in?
-      auth.onAuthStateChanged(function(fbUser){
-        if (fbUser && localStorage.getItem('joker_user')) {
-          // keep session
-        }
-      });
+      document.getElementById('fbStatus').textContent = 'Firebase Auth ready';
     } catch (e) {
       document.getElementById('fbStatus').textContent = 'Firebase init fail: ' + (e.message||e);
     }
   }
   initFirebase();
-
   try {
     var s = JSON.parse(localStorage.getItem('ls_settings')||'{}');
     if (s.maint === 'on') {
       var box = document.getElementById('maintBox');
       box.style.display = 'block';
-      box.textContent = s.maintMsg || 'Site maintenance me hai. Thodi der baad try karein.';
+      box.textContent = s.maintMsg || 'Site maintenance me hai.';
     }
   } catch(e){}
-
   if (localStorage.getItem('joker_user')) {
     try {
       var u = JSON.parse(localStorage.getItem('joker_user'));
       var users = JSON.parse(localStorage.getItem('joker_users')||'{}');
-      if (u && users[u.phone] && users[u.phone].blocked) {
-        localStorage.removeItem('joker_user');
-      } else location.href = 'dashboard.html';
+      if (u && users[u.phone] && users[u.phone].blocked) localStorage.removeItem('joker_user');
+      else location.href = 'dashboard.html';
     } catch(e){ location.href = 'dashboard.html'; }
   }
-
-  window.toggleMode = function(){
-    isSignup = !isSignup;
-    document.getElementById('nameBox').style.display = isSignup ? 'block' : 'none';
-    document.getElementById('formTitle').textContent = isSignup ? 'Create Account' : 'Login';
-    document.getElementById('formSub').textContent = isSignup ? 'Naya account (Firebase me save)' : 'Firebase Auth se login';
-    document.getElementById('btnAction').textContent = isSignup ? 'SIGN UP' : 'LOGIN';
-    document.getElementById('toggleText').textContent = isSignup ? 'Already have account?' : 'Naya account banana hai?';
-    document.getElementById('toggleLink').textContent = isSignup ? 'Login' : 'Sign up';
-    showErr('');
-  };
-
   function saveLocalProfile(profile){
     var users = {};
     try { users = JSON.parse(localStorage.getItem('joker_users') || '{}'); } catch(e){}
     var phone = profile.phone;
     if (!users[phone]) {
-      users[phone] = {
-        phone: phone,
-        name: profile.name || 'Player',
-        chips: profile.chips != null ? profile.chips : 100,
-        bonus: profile.bonus != null ? profile.bonus : 100,
-        createdAt: new Date().toISOString(),
-        blocked: false,
-        uid: profile.uid || ''
-      };
+      users[phone] = { phone: phone, name: profile.name || 'Player', chips: profile.chips != null ? profile.chips : 100, bonus: profile.bonus != null ? profile.bonus : 100, createdAt: new Date().toISOString(), blocked: false, uid: profile.uid || '' };
     } else {
       users[phone].name = profile.name || users[phone].name;
       users[phone].uid = profile.uid || users[phone].uid || '';
     }
     localStorage.setItem('joker_users', JSON.stringify(users));
-    localStorage.setItem('joker_user', JSON.stringify({
-      phone: phone,
-      name: users[phone].name,
-      chips: Number(users[phone].chips) || 0,
-      bonus: Number(users[phone].bonus) || 0,
-      uid: profile.uid || '',
-      loggedAt: new Date().toISOString()
-    }));
+    localStorage.setItem('joker_user', JSON.stringify({ phone: phone, name: users[phone].name, chips: Number(users[phone].chips) || 0, bonus: Number(users[phone].bonus) || 0, uid: profile.uid || '', loggedAt: new Date().toISOString() }));
   }
-
   function syncFirestoreProfile(fbUser, phone, name){
     if (!db || !fbUser) return Promise.resolve();
-    return db.collection('ludosikka_users').doc(fbUser.uid).set({
-      uid: fbUser.uid,
-      phone: phone || '',
-      name: name || fbUser.displayName || '',
-      email: fbUser.email || '',
-      provider: (fbUser.providerData[0] && fbUser.providerData[0].providerId) || 'password',
-      updatedAt: new Date().toISOString()
-    }, { merge: true }).catch(function(){});
+    return db.collection('ludosikka_users').doc(fbUser.uid).set({ uid: fbUser.uid, phone: phone || '', name: name || fbUser.displayName || '', email: fbUser.email || '', provider: (fbUser.providerData[0] && fbUser.providerData[0].providerId) || 'password', updatedAt: new Date().toISOString() }, { merge: true }).catch(function(){});
   }
-
   function afterFirebaseLogin(fbUser, phone, name, isNew){
     var p = phone || '';
-    if (!p && fbUser.email && fbUser.email.indexOf('@khelbro.app') > 0) {
-      p = fbUser.email.replace('@khelbro.app','').replace(/^91/,'');
-    }
+    if (!p && fbUser.email && fbUser.email.indexOf('@khelbro.app') > 0) p = fbUser.email.replace('@khelbro.app','').replace(/^91/,'');
     if (!p) p = 'g' + String(fbUser.uid).slice(0, 9);
     var n = name || fbUser.displayName || 'Player';
     saveLocalProfile({ phone: p, name: n, uid: fbUser.uid, chips: isNew ? 100 : undefined, bonus: isNew ? 100 : undefined });
-    return syncFirestoreProfile(fbUser, p, n).then(function(){
-      location.href = 'dashboard.html';
-    });
+    return syncFirestoreProfile(fbUser, p, n).then(function(){ location.href = 'dashboard.html'; });
   }
-
   window.handleAuth = function(){
     showErr('');
-    try {
-      var s = JSON.parse(localStorage.getItem('ls_settings')||'{}');
-      if (s.maint === 'on') { alert(s.maintMsg || 'Site maintenance me hai'); return; }
-    } catch(e){}
-
     var phone = document.getElementById('phone').value.trim();
     var password = document.getElementById('password').value.trim();
     var name = document.getElementById('name').value.trim();
-
     if (phone.length !== 10 || !/^\d+$/.test(phone)) { showErr('Sahi 10 digit mobile number daalein'); return; }
-    if (password.length < 6) { showErr('Firebase ke liye password kam se kam 6 characters'); return; }
+    if (password.length < 6) { showErr('Password kam se kam 6 characters'); return; }
     if (isSignup && !name) { showErr('Apna name daalein'); return; }
-
-    if (!authReady || !auth) {
-      showErr('Firebase ready nahi. Refresh karke try karo.');
-      return;
-    }
-
+    if (!authReady || !auth) { showErr('Firebase ready nahi'); return; }
     var email = phoneEmail(phone);
     setBusy(true);
-
     if (isSignup) {
       auth.createUserWithEmailAndPassword(email, password)
-        .then(function(cred){
-          var u = cred.user;
-          return u.updateProfile({ displayName: name }).then(function(){
-            return afterFirebaseLogin(u, phone, name, true);
-          });
-        })
-        .catch(function(err){
-          setBusy(false);
-          var code = err && err.code;
-          if (code === 'auth/email-already-in-use') {
-            showErr('Ye number pehle se registered hai. Login karein.');
-            isSignup = false; toggleMode();
-          } else if (code === 'auth/weak-password') {
-            showErr('Password weak hai — kam se kam 6 characters');
-          } else {
-            showErr((err && err.message) || 'Sign up fail');
-          }
-        });
+        .then(function(cred){ return cred.user.updateProfile({ displayName: name }).then(function(){ return afterFirebaseLogin(cred.user, phone, name, true); }); })
+        .catch(function(err){ setBusy(false); if (err.code === 'auth/email-already-in-use') { showErr('Ye number pehle se registered. Login karein.'); setMode(false); } else showErr((err && err.message) || 'Sign up fail'); });
     } else {
       auth.signInWithEmailAndPassword(email, password)
-        .then(function(cred){
-          return afterFirebaseLogin(cred.user, phone, name || (cred.user.displayName||''), false);
-        })
-        .catch(function(err){
-          setBusy(false);
-          var code = err && err.code;
-          if (code === 'auth/user-not-found' || code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
-            showErr('Galat number/password ya account nahi mila. Sign up karein.');
-          } else {
-            showErr((err && err.message) || 'Login fail');
-          }
-        });
+        .then(function(cred){ return afterFirebaseLogin(cred.user, phone, name || cred.user.displayName || '', false); })
+        .catch(function(err){ setBusy(false); showErr('Galat number/password. Sign up tab try karein.'); });
     }
   };
-
   window.googleLogin = function(){
     showErr('');
     if (!authReady || !auth) { showErr('Firebase ready nahi'); return; }
     setBusy(true);
     var provider = new firebase.auth.GoogleAuthProvider();
     auth.signInWithPopup(provider)
-      .then(function(result){
-        var u = result.user;
-        var isNew = result.additionalUserInfo && result.additionalUserInfo.isNewUser;
-        return afterFirebaseLogin(u, '', u.displayName || 'Player', !!isNew);
-      })
-      .catch(function(err){
-        setBusy(false);
-        if (err && err.code === 'auth/popup-closed-by-user') showErr('Google popup band ho gaya');
-        else showErr((err && err.message) || 'Google login fail');
-      });
+      .then(function(result){ var isNew = result.additionalUserInfo && result.additionalUserInfo.isNewUser; return afterFirebaseLogin(result.user, '', result.user.displayName || 'Player', !!isNew); })
+      .catch(function(err){ setBusy(false); showErr((err && err.message) || 'Google login fail'); });
   };
 })();
 </script>
