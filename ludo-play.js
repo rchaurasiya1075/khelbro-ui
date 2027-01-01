@@ -120,39 +120,61 @@
     if(txt) txt.textContent=turnLeft+'s';
     if(miss) miss.textContent='Auto left: '+(5-missed)+'/5';
   }
-  function hideTimerUI(){
-    var bar=document.getElementById('turnTimer');
-    if(bar) bar.style.display='none';
-  }
+  function hideTimerUI(){var bar=document.getElementById('turnTimer');if(bar) bar.style.display='none';}
   function autoUserTurn(){if(over||!players[cur]||players[cur].bot)return;autoThis=true;if(!canRoll){var mov=movable(players[cur],dice);if(mov.length){doMove(cur,smartChoice(players[cur],mov,dice),dice);return;}}canRoll=false;status('Time over — auto chal '+missed+'/5',true);updateTimerUI();animateRoll(afterRoll);}
   function forfeit(){clearTurnTimer();var wi=0;for(var i=0;i<players.length;i++)if(players[i].bot){wi=i;break;}status('5 auto moves khatam — aap haar gaye',true);hideTimerUI();endGame(wi);}
   function botTurn(){if(over||!players[cur]||!players[cur].bot)return;status(seatName(players[cur])+' dice roll…',true);animateRoll(function(){canRoll=false;setTimeout(afterRoll,250);});}
-  function saveLive(extra){if(over||!players.length)return;try{var left=Math.max(0,5-missed);var data={phone:user&&user.phone,bet:bet,pc:pc,players:players,cur:cur,sixCount:sixCount,missed:missed,v:2,saved:Date.now(),active:true,over:false,afk:!!(extra&&extra.afk)||missed>0,deadline:Date.now()+(left>0?left*25000:30*60*1000),room:roomCode,autoMs:25000};if(extra){for(var k in extra)data[k]=extra[k];}localStorage.setItem('joker_live',JSON.stringify(data));}catch(e){}}
+  function saveLive(extra){if(over||!players.length)return;try{var left=Math.max(0,5-missed);var data={phone:user&&user.phone,bet:bet,pc:pc,players:players,cur:cur,sixCount:sixCount,missed:missed,v:2,saved:Date.now(),active:true,over:false,afk:!!(extra&&extra.afk)||false,deadline:Date.now()+(left>0?left*20000:30*60*1000),room:roomCode,autoMs:20000};if(extra){for(var k in extra)data[k]=extra[k];}localStorage.setItem('joker_live',JSON.stringify(data));}catch(e){}}
   function endGame(wi){over=true;clearTurnTimer();localStorage.removeItem('joker_live');updBtn();var w=players[wi];var el=document.getElementById('result');refreshUser();var pot=bet*players.length,fee=Math.floor(pot*0.05),winAmt=pot-fee;if(w.bot){var chips=Math.max(0,(Number(user.chips)||0)-bet);user.chips=chips;localStorage.setItem('joker_user',JSON.stringify(user));try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){users[user.phone].chips=chips;localStorage.setItem('joker_users',JSON.stringify(users));}}catch(e){}var hc=document.getElementById('hdrChips');if(hc)hc.textContent=chips;el.className='res lose';el.textContent='Haar gaye — '+seatName(w)+' jeeta (-'+bet+')';sndLose();var h=[];try{h=JSON.parse(localStorage.getItem('joker_history')||'[]');}catch(e){}h.unshift({time:new Date().toISOString(),phone:user&&user.phone,players:pc,bet:bet,result:'lose',amount:-bet,room:roomCode});localStorage.setItem('joker_history',JSON.stringify(h.slice(0,500)));}else{var profit=winAmt-bet;var chips=(Number(user.chips)||0)+profit;user.chips=chips;localStorage.setItem('joker_user',JSON.stringify(user));try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){users[user.phone].chips=chips;localStorage.setItem('joker_users',JSON.stringify(users));}}catch(e){}var hc=document.getElementById('hdrChips');if(hc)hc.textContent=chips;el.className='res win';el.textContent='Aap jeet gaye! +'+profit+' chips (5% fee)';sndWin();var h=[];try{h=JSON.parse(localStorage.getItem('joker_history')||'[]');}catch(e){}h.unshift({time:new Date().toISOString(),phone:user&&user.phone,players:pc,bet:bet,result:'win',amount:profit,room:roomCode});localStorage.setItem('joker_history',JSON.stringify(h.slice(0,500)));}status('Game Over');}
-  window.addEventListener('pagehide',function(){try{if(!over&&players.length){var left=Math.max(0,5-missed);saveLive({afk:true,afkAt:Date.now(),afkLeft:left,autoMs:25000,deadline:Date.now()+(left>0?left*25000:3000)});}}catch(e){}});
-  try{
-    var saved=JSON.parse(localStorage.getItem('joker_live')||'null');
-    if(saved&&saved.v===2&&user&&saved.phone===user.phone&&saved.players&&saved.players.length&&!saved.over&&!saved.settled){
-      bet=saved.bet;pc=saved.pc;players=saved.players;cur=saved.cur||0;sixCount=saved.sixCount||0;missed=saved.missed||0;roomCode=saved.room||'';
+
+  window.doRejoin=function(){
+    try{
+      var saved=JSON.parse(localStorage.getItem('joker_live')||'null');
+      if(!saved||!saved.active||saved.over||saved.settled) return false;
+      if(user&&saved.phone&&saved.phone!==user.phone) return false;
+      if(!saved.players||!saved.players.length) return false;
+      bet=saved.bet;pc=saved.pc;players=saved.players;
+      cur=saved.cur||0;sixCount=saved.sixCount||0;roomCode=saved.room||'';
+      missed=Number(saved.missed)||0;
       if(saved.afk){
-        var autoMs=saved.autoMs||25000;
+        var autoMs=saved.autoMs||20000;
         var base=saved.afkAt||saved.saved||Date.now();
         var extra=Math.floor((Date.now()-base)/autoMs);
-        missed=Math.min(5,(Number(saved.missed)||0)+extra);
+        missed=Math.min(5,missed+Math.max(0,extra));
       }
-      document.getElementById('s2').classList.remove('on');
-      document.getElementById('game').style.display='block';
+      var s2=document.getElementById('s2');if(s2)s2.classList.remove('on');
+      var s3=document.getElementById('s3');if(s3)s3.classList.remove('on');
+      var game=document.getElementById('game');if(game)game.style.display='block';
       buildBoard();renderToks();renderBar();
       if(missed>=5){
         status('5 auto moves (AFK) — aap haar gaye',true);
         var wi=0;for(var i=0;i<players.length;i++)if(players[i].bot){wi=i;break;}
-        endGame(wi);
-      } else {
-        canRoll=true;
-        status('Wapas aa gaye — Auto left '+(5-missed)+'/5 — aapki baari');
-        updBtn();
-        if(players[cur]&&players[cur].bot)setTimeout(botTurn,600);else armTurnTimer();
+        endGame(wi);return true;
       }
+      over=false;canRoll=true;autoThis=false;
+      saveLive({afk:false,afkAt:null,rejoin:true});
+      status('Wapas aa gaye — Auto left '+(5-missed)+'/5 — aapki baari');
+      updBtn();
+      if(players[cur]&&players[cur].bot)setTimeout(botTurn,600);else armTurnTimer();
+      return true;
+    }catch(e){console.error(e);return false;}
+  };
+
+  function markAfkLeave(){
+    if(over||!players.length) return;
+    var left=Math.max(0,5-missed);
+    saveLive({afk:true,afkAt:Date.now(),afkLeft:left,autoMs:20000,deadline:Date.now()+(left>0?left*20000:3000)});
+  }
+  window.markAfkLeave=markAfkLeave;
+  window.addEventListener('pagehide',function(){try{markAfkLeave();}catch(e){}});
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden'){try{markAfkLeave();}catch(e){}}
+  });
+
+  try{
+    var saved0=JSON.parse(localStorage.getItem('joker_live')||'null');
+    if(saved0&&saved0.active&&!saved0.over&&!saved0.settled&&user&&saved0.phone===user.phone){
+      setTimeout(function(){window.doRejoin();},80);
     }
   }catch(e){}
 })();
