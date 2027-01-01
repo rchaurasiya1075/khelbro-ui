@@ -1,107 +1,125 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Dashboard – Ludo Sikka</title>
-  <style>
-    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0e17;color:#f1f5f9;min-height:100vh}
-    .shell{max-width:480px;margin:0 auto;padding-bottom:88px}
-    .top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(13,18,32,.95);border-bottom:1px solid #1e2740;position:sticky;top:0;z-index:20}
-    .brand{display:flex;align-items:center;gap:8px;cursor:pointer}
-    .brand-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:grid;place-items:center;font-size:18px}
-    .brand-name{font-weight:800;font-size:16px}.brand-name span{color:#a5b4fc}
-    .top-right{display:flex;align-items:center;gap:8px}
-    .chip-pill{display:flex;align-items:center;gap:6px;background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 8px 6px 12px;font-weight:700;font-size:13px}
-    .chip-add{width:26px;height:26px;border-radius:50%;border:none;background:#6366f1;color:#fff;font-weight:800;cursor:pointer}
-    .avatar{width:36px;height:36px;border-radius:50%;border:none;background:#1e2740;color:#c4b5fd;font-weight:800;cursor:pointer}
-    .announce{display:none;margin:10px 16px 0;padding:10px 12px;background:#1e1b4b;border:1px solid #4338ca;border-radius:12px;font-size:12px;color:#c7d2fe}
-    .money-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px}
-    .money-btn{padding:12px;border:none;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer}
-    .money-btn.dep{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
-    .money-btn.wd{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
-    .resume{display:none;margin:0 16px 12px;padding:12px 14px;background:#1e1b4b;border:1px solid #6366f1;border-radius:14px;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
-    .resume.on{display:flex}
-    .resume b{font-size:13px}.resume span{font-size:12px;color:#a5b4fc}
-    .resume button{background:#6366f1;color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
-    .section{display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px}
-    .section span{font-size:13px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
-    .section small{font-size:11px;color:#64748b}
-    .games{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
-    .gcard{position:relative;background:#12182a;border:1px solid #1e2740;border-radius:16px;padding:14px;text-align:left;cursor:pointer;color:#e2e8f0}
-    .gcard.wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
-    .gcard h3{font-size:15px;margin-bottom:4px}.gcard .tag{font-size:11px;color:#94a3b8}
-    .gcard .emoji{font-size:28px}.gcard .soon-badge{position:absolute;top:8px;right:8px;font-size:10px;background:#334155;padding:2px 6px;border-radius:6px;color:#94a3b8}
-    .c-ludo{background:linear-gradient(135deg,#1e1b4b,#0f172a);border-color:#4338ca}
-    .hist{padding:12px 16px}.hist-item{background:#12182a;border:1px solid #1e2740;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between}
-    .hist-item .win{color:#4ade80}.hist-item .lose{color:#f87171}
-    .empty{text-align:center;color:#64748b;padding:16px;font-size:13px}
-    .fab{position:fixed;right:18px;bottom:24px;width:56px;height:56px;border-radius:50%;border:none;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:24px;box-shadow:0 8px 24px rgba(99,102,241,.45);cursor:pointer;z-index:30}
-    .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:40;align-items:flex-end;justify-content:center}
-    .modal.on{display:flex}
-    .modal-box{background:#12182a;border-radius:18px 18px 0 0;padding:18px 16px 28px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
-    .modal-box h2{font-size:17px;margin-bottom:12px;text-align:center}
-    .modal-box label{display:block;font-size:12px;color:#94a3b8;margin:8px 0 4px}
-    .modal-box input{width:100%;padding:12px;border-radius:12px;border:1px solid #243049;background:#0a0e17;color:#fff;font-size:15px;margin-bottom:8px}
-    .modal-btns{display:flex;gap:10px;margin-top:10px}
-    .modal-btns button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
-    .btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
-    .btn-secondary{background:#1e2740;color:#fff;border:1px solid #334155}
-    #payBox{text-align:center;margin:10px 0}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Home – Ludo Sikka</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1020;color:#f1f5f9;min-height:100vh}
+.shell{max-width:480px;margin:0 auto;padding-bottom:96px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;position:sticky;top:0;z-index:30;background:rgba(11,16,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1a2238}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.logo-i{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#6366f1,#8b5cf6);display:grid;place-items:center;font-size:17px}
+.logo span{color:#a5b4fc}
+.chips{display:flex;align-items:center;gap:6px;background:#151b2e;border:1px solid #2a334d;border-radius:999px;padding:6px 10px;font-weight:700;font-size:13px}
+.chips b{color:#fbbf24}
+.money{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.mbtn{border:none;border-radius:14px;padding:14px 12px;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.mbtn.dep{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+.mbtn.wd{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
+.resume{display:none;margin:0 16px 12px;padding:12px 14px;background:#1e1b4b;border:1px solid #6366f1;border-radius:14px;align-items:center;justify-content:space-between;gap:10px}
+.resume.on{display:flex}
+.resume b{font-size:13px}.resume span{font-size:12px;color:#a5b4fc;display:block}
+.resume button{background:#6366f1;color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+.sec{padding:4px 16px 10px;font-size:13px;color:#94a3b8;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.games{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gcard{position:relative;border:none;border-radius:18px;padding:16px;text-align:left;cursor:pointer;color:#fff;min-height:110px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.gcard.wide{grid-column:1/-1;min-height:92px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#3b82f6,#2563eb 55%,#1d4ed8)}
+.gcard h3{font-size:17px;font-weight:800;margin-bottom:4px}
+.gcard .tag{font-size:12px;opacity:.9}
+.gcard .ico{font-size:42px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.gcard .soon{position:absolute;top:10px;right:10px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.4px}
+.g-snake{background:linear-gradient(160deg,#166534,#14532d)}
+.g-slots{background:linear-gradient(160deg,#b45309,#92400e)}
+.g-crash{background:linear-gradient(160deg,#6d28d9,#4c1d95)}
+.g-roulette{background:linear-gradient(160deg,#0e7490,#155e75)}
+.g-jackpot{background:linear-gradient(160deg,#7e22ce,#581c87)}
+.g-cases{background:linear-gradient(160deg,#0f766e,#115e59)}
+.g-color{background:linear-gradient(160deg,#db2777,#9d174d)}
+.hist-wrap{padding:18px 16px 8px}
+.hist-item{background:#12182a;border:1px solid #1e2740;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.hist-item .win{color:#4ade80;font-weight:700}.hist-item .lose{color:#f87171;font-weight:700}
+.empty{text-align:center;color:#64748b;padding:12px;font-size:13px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(12,16,30,.96);border-top:1px solid #1e2740;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 8px 12px;max-width:480px;margin:0 auto}
+.nav a,.nav button{background:none;border:none;color:#64748b;font-size:11px;font-weight:600;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:56px}
+.nav a.on,.nav button.on{color:#a5b4fc}
+.nav .ico{font-size:18px}
+.nav-fab{width:58px;height:58px;border-radius:50%;border:none;margin-top:-28px;background:linear-gradient(145deg,#6366f1,#8b5cf6);color:#fff;font-size:26px;box-shadow:0 10px 28px rgba(99,102,241,.45);cursor:pointer;display:grid;place-items:center}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.modal-box{background:#12182a;border-radius:18px 18px 0 0;padding:18px 16px 28px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.modal-box h2{font-size:17px;margin-bottom:12px;text-align:center}
+.modal-box label{display:block;font-size:12px;color:#94a3b8;margin:8px 0 4px}
+.modal-box input{width:100%;padding:12px;border-radius:12px;border:1px solid #243049;background:#0a0e17;color:#fff;font-size:15px;margin-bottom:8px}
+.modal-btns{display:flex;gap:10px;margin-top:10px}
+.modal-btns button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.btn-secondary{background:#1e2740;color:#fff;border:1px solid #334155}
+.profile-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.profile-av{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#6366f1,#8b5cf6);display:grid;place-items:center;font-size:22px;font-weight:800}
+.profile-meta b{display:block;font-size:16px}.profile-meta span{color:#94a3b8;font-size:12px}
+</style>
 </head>
 <body>
 <div class="shell">
   <div class="top">
-    <div class="brand" onclick="location.href='index.html'">
-      <div class="brand-logo">🎲</div>
-      <div class="brand-name">Ludo<span>Sikka</span></div>
-    </div>
-    <div class="top-right">
-      <div class="chip-pill">
-        <span>🟡</span>
-        <span id="userChips">0</span>
-        <button type="button" class="chip-add" onclick="openDeposit()">+</button>
-      </div>
-      <button type="button" class="avatar" id="avatarBtn" onclick="openProfile()">P</button>
-    </div>
+    <div class="logo"><div class="logo-i">🎲</div>Ludo <span>Sikka</span></div>
+    <div class="chips"><span>🟡</span><b id="userChips">0</b></div>
   </div>
-  <div class="announce" id="announce"></div>
-  <div class="money-row">
-    <button type="button" class="money-btn dep" onclick="openDeposit()">💰 Deposit</button>
-    <button type="button" class="money-btn wd" onclick="openWithdraw()">🏦 Withdraw</button>
+
+  <div class="money">
+    <button type="button" class="mbtn dep" onclick="openDeposit()">💰 Deposit</button>
+    <button type="button" class="mbtn wd" onclick="openWithdraw()">🏦 Withdraw</button>
   </div>
-  <div class="resume" id="resumeCard" onclick="location.href='ludo.html'">
-    <div><b>Running game</b><br><span>Wapas join karke continue karo</span></div>
-    <button type="button">Resume</button>
+
+  <div class="resume" id="resumeCard">
+    <div><b>Running game</b><span id="resumeText">5 min ke andar join karo</span></div>
+    <button type="button" onclick="location.href='ludo.html'">Resume</button>
   </div>
-  <div class="section"><span>Games</span><small id="userHint">Fair play • 5% fee</small></div>
+
+  <div class="sec">Games</div>
   <div class="games">
-    <button type="button" class="gcard wide c-ludo" onclick="location.href='ludo.html'">
-      <div><h3>Ludo Classic</h3><div class="tag" id="ludoSub">PvP • Min 50 chips • 2 / 4 players</div></div>
-      <span class="emoji">🎲</span>
+    <button type="button" class="gcard wide" onclick="location.href='ludo.html'">
+      <div>
+        <h3>Ludo Classic</h3>
+        <div class="tag">PvP • 2/4 players • Live</div>
+      </div>
+      <div class="ico">🎲</div>
     </button>
-    <button type="button" class="gcard" onclick="alert('Coming Soon')"><span class="soon-badge">Soon</span><div><h3>Snake</h3><div class="tag">Ladder</div></div><span class="emoji">🐍</span></button>
-    <button type="button" class="gcard" onclick="alert('Coming Soon')"><span class="soon-badge">Soon</span><div><h3>Carrom</h3><div class="tag">Board</div></div><span class="emoji">🟡</span></button>
+
+    <button type="button" class="gcard g-snake" onclick="soon()"><span class="soon">SOON</span><h3>Snake</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">🐍</div></button>
+    <button type="button" class="gcard g-slots" onclick="soon()"><span class="soon">SOON</span><h3>Slots</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">🎰</div></button>
+    <button type="button" class="gcard g-crash" onclick="soon()"><span class="soon">SOON</span><h3>Crash</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">🚀</div></button>
+    <button type="button" class="gcard g-roulette" onclick="soon()"><span class="soon">SOON</span><h3>Roulette</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">🎡</div></button>
+    <button type="button" class="gcard g-jackpot" onclick="soon()"><span class="soon">SOON</span><h3>Jackpot</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">💎</div></button>
+    <button type="button" class="gcard g-cases" onclick="soon()"><span class="soon">SOON</span><h3>Cases</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">📦</div></button>
+    <button type="button" class="gcard g-color" onclick="soon()" style="grid-column:1/-1;min-height:88px"><span class="soon">SOON</span><h3>Color</h3><div class="tag">Coming soon</div></button>
   </div>
-  <div class="section" style="margin-top:16px"><span>History</span></div>
-  <div class="hist" id="histBox"></div>
-  <div class="section"><span>Deposits</span></div>
-  <div class="hist" id="depList"></div>
+
+  <div class="hist-wrap">
+    <div class="sec" style="padding-left:0">Recent games</div>
+    <div id="histBox"></div>
+  </div>
 </div>
-<button type="button" class="fab" onclick="location.href='ludo.html'">🎲</button>
+
+<nav class="nav">
+  <a class="on" href="dashboard.html"><span class="ico">🏠</span>Home</a>
+  <a href="games.html"><span class="ico">🎮</span>Games</a>
+  <button type="button" class="nav-fab" onclick="location.href='ludo.html'" aria-label="Play">🎲</button>
+  <button type="button" onclick="soonChat()"><span class="ico">💬</span>Chat</button>
+  <button type="button" onclick="openProfile()"><span class="ico">👤</span>Profile</button>
+</nav>
 
 <div class="modal" id="modalDeposit">
   <div class="modal-box">
     <h2>💰 Deposit</h2>
     <p style="text-align:center;color:#94a3b8;font-size:12px;margin-bottom:10px">UPI pe pay karke screenshot upload karo</p>
-    <div id="payBox"></div>
-    <div id="payEmpty" style="display:none;color:#fbbf24;font-size:13px;text-align:center">Admin ne UPI set nahi kiya</div>
     <div style="text-align:center;margin-bottom:8px">
       <div id="payNameShow" style="font-weight:700"></div>
       <div id="payUpiShow" style="color:#a5b4fc;font-size:13px"></div>
       <img id="payQrImg" alt="QR" style="display:none;width:180px;height:180px;object-fit:contain;background:#fff;border-radius:12px;margin:8px auto">
+      <div id="payEmpty" style="display:none;color:#fbbf24;font-size:13px">Admin ne UPI set nahi kiya</div>
     </div>
     <label>Amount (min 50)</label>
     <input id="depAmt" type="number" placeholder="100">
@@ -131,13 +149,26 @@
 <div class="modal" id="modalProfile">
   <div class="modal-box">
     <h2>Profile</h2>
-    <label>Name</label><input id="editName">
-    <label>Chips (read-only)</label><input id="editChips" readonly>
+    <div class="profile-head">
+      <div class="profile-av" id="profAv">P</div>
+      <div class="profile-meta">
+        <b id="profNameShow">Player</b>
+        <span id="profPhoneShow"></span>
+      </div>
+    </div>
+    <label>Name / Username</label>
+    <input id="editName" placeholder="Apna name">
+    <label>Chips</label>
+    <input id="editChips" readonly>
     <div class="modal-btns">
       <button type="button" class="btn-secondary" onclick="closeModal('modalProfile')">Close</button>
       <button type="button" class="btn-primary" onclick="saveProfile()">Save</button>
     </div>
-    <button type="button" class="btn-secondary" style="width:100%;margin-top:10px" onclick="logout()">Logout</button>
+    <div style="margin-top:16px">
+      <div class="sec" style="padding-left:0">Your history</div>
+      <div id="profHist"></div>
+    </div>
+    <button type="button" class="btn-secondary" style="width:100%;margin-top:12px" onclick="logout()">Logout</button>
   </div>
 </div>
 
@@ -146,6 +177,8 @@ var user=null;
 try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
 if(!user||!user.phone){location.href='login.html'}
 var depProofData='';
+function soon(){alert('Coming soon')}
+function soonChat(){alert('Chat jaldi aa raha hai')}
 function compressImage(file, maxW, quality, cb){
   var reader=new FileReader();
   reader.onload=function(e){
@@ -170,12 +203,17 @@ function compressImage(file, maxW, quality, cb){
 }
 function paintUser(){
   document.getElementById('userChips').textContent=Number(user.chips)||0;
-  document.getElementById('avatarBtn').textContent=(user.name||'P').charAt(0).toUpperCase();
+  var av=(user.name||'P').charAt(0).toUpperCase();
+  var pa=document.getElementById('profAv'); if(pa) pa.textContent=av;
+  var pn=document.getElementById('profNameShow'); if(pn) pn.textContent=user.name||'Player';
+  var pp=document.getElementById('profPhoneShow'); if(pp) pp.textContent=user.phone||'';
 }
 function closeModal(id){document.getElementById(id).classList.remove('on')}
 function openProfile(){
   document.getElementById('editName').value=user.name||'';
   document.getElementById('editChips').value=Number(user.chips)||0;
+  paintUser();
+  paintProfHist();
   document.getElementById('modalProfile').classList.add('on');
 }
 function saveProfile(){
@@ -271,26 +309,24 @@ function checkLive(){
   if(!card)return;
   if(liveRaw&&liveRaw.active&&!liveRaw.over&&!liveRaw.settled){card.classList.add('on');} else card.classList.remove('on');
 }
-function paintHistory(){
-  var box=document.getElementById('histBox');
-  var history=[];try{history=JSON.parse(localStorage.getItem('joker_history')||'[]')}catch(e){}
-  if(!history.length){box.innerHTML='<div class="empty">No games yet</div>';return;}
-  box.innerHTML=history.slice(0,20).map(function(h){
+function histHtml(history){
+  if(!history||!history.length) return '<div class="empty">No games yet</div>';
+  return history.slice(0,20).map(function(h){
     var cls=h.result==='win'?'win':'lose';
     var sign=(h.chipsChange||0)>0?'+':'';
-    return '<div class="hist-item"><div>'+(h.time?new Date(h.time).toLocaleString('hi-IN'):'')+'<br><small>'+(h.players||2)+'P · Bet '+(h.bet||0)+'</small></div><div class="'+cls+'">'+sign+(h.chipsChange||0)+'</div></div>';
+    return '<div class="hist-item"><div>'+(h.time?new Date(h.time).toLocaleString('hi-IN'):'')+'<br><small style="color:#64748b">'+(h.players||2)+'P · Bet '+(h.bet||0)+'</small></div><div class="'+cls+'">'+sign+(h.chipsChange||0)+'</div></div>';
   }).join('');
 }
-function paintDeposits(){
-  var box=document.getElementById('depList');
-  var list=[];try{list=JSON.parse(localStorage.getItem('joker_deposits')||'[]')}catch(e){}
-  var mine=list.filter(function(d){return d.phone===user.phone}).slice(0,10);
-  if(!mine.length){box.innerHTML='<div class="empty">Koi deposit nahi</div>';return;}
-  box.innerHTML=mine.map(function(d){
-    return '<div class="hist-item"><div>'+(d.amount||0)+' chips<br><small>'+(d.time?new Date(d.time).toLocaleString('hi-IN'):'')+'</small></div><div>'+(d.status||'pending')+'</div></div>';
-  }).join('');
+function paintHistory(){
+  var history=[];try{history=JSON.parse(localStorage.getItem('joker_history')||'[]')}catch(e){}
+  document.getElementById('histBox').innerHTML=histHtml(history);
 }
-paintUser();paintHistory();paintDeposits();checkLive();setInterval(checkLive,3000);
+function paintProfHist(){
+  var history=[];try{history=JSON.parse(localStorage.getItem('joker_history')||'[]')}catch(e){}
+  var mine=history.filter(function(h){return !h.phone||String(h.phone)===String(user.phone)});
+  document.getElementById('profHist').innerHTML=histHtml(mine.length?mine:history);
+}
+paintUser();paintHistory();checkLive();setInterval(checkLive,3000);
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
