@@ -1,1 +1,92 @@
-SEE_LOCAL
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crash – Ludo Sikka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+  :root{--bg-dark:#0e0e0f;--card-bg:#1b1c1d;--aviator-red:#e50539;--aviator-green:#28a909}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:Inter,sans-serif;background:var(--bg-dark);color:#fff;margin:0;min-height:100vh;overflow-x:hidden}
+  .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+  .pill-blue{color:#38bdf8;background:#141824;border:1px solid rgba(56,189,248,.25)}
+  .pill-purple{color:#c084fc;background:#1d1429;border:1px solid rgba(192,132,252,.3)}
+  .pill-pink{color:#f472b6;background:#281320;border:1px solid rgba(244,114,182,.35)}
+  .stage-container{position:relative;width:100%;height:300px;background:#0b0b0c;border:1px solid #2b2c30;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.85)}
+  @media(min-width:768px){.stage-container{height:360px}}
+  #game-canvas{display:block;width:100%;height:100%}
+  .bet-panel{background:var(--card-bg);border:1px solid #2e2f33;border-radius:16px;padding:12px}
+  .bet-panel.state-flying{border-color:rgba(208,114,6,.75)}
+  .bet-panel.state-queued{border-color:rgba(229,5,57,.65)}
+  .action-btn{border-radius:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:78px;user-select:none}
+  .action-btn:active{transform:scale(.97)}
+  .btn-bet{background:linear-gradient(180deg,#32c40e,#249508);border:1.5px solid #6bf04c;color:#fff}
+  .btn-cancel{background:linear-gradient(180deg,#d9143d,#a50a2c);border:1.5px solid #ff5c7c;color:#fff}
+  .btn-cashout{background:linear-gradient(180deg,#f39a19,#c96e05);border:1.5px solid #fcd34d;color:#fff}
+  .preset-btn{background:#141517;border:1px solid #2c2d30;color:#9ca3af;border-radius:999px;padding:4px 0;font-size:11px;font-weight:600}
+  .toggle-switch{position:relative;width:38px;height:20px;background:#2d2f34;border-radius:999px;cursor:pointer;flex-shrink:0}
+  .toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#d1d5db;border-radius:50%;transition:transform .2s}
+  .toggle-switch.on{background:#28a909}.toggle-switch.on::after{transform:translateX(18px);background:#fff}
+  @keyframes toastSlide{0%{transform:translate(-50%,-18px) scale(.95);opacity:0}15%{transform:translate(-50%,0) scale(1);opacity:1}85%{opacity:1}100%{opacity:0}}
+  .toast-anim{animation:toastSlide 2.6s ease forwards}
+  </style>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:60;background:rgba(10,10,12,.92);border-bottom:1px solid #2c2d30;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+  <button type="button" onclick="location.href='dashboard.html'" style="background:#1e2740;border:1px solid #334155;color:#fff;padding:8px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer">← Dashboard</button>
+  <div style="font-weight:800;font-size:13px;color:#e2e8f0">🚀 Crash</div>
+  <div style="background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px">🟡 <span id="ls-hdr-chips">0</span></div>
+</div>
+<script>
+(function(){
+  function loadUser(){try{return JSON.parse(localStorage.getItem('joker_user')||'null')}catch(e){return null}}
+  function saveChips(chips){try{var u=loadUser();if(!u||!u.phone)return;u.chips=Math.max(0,Number(chips)||0);localStorage.setItem('joker_user',JSON.stringify(u));var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[u.phone]){users[u.phone].chips=u.chips;localStorage.setItem('joker_users',JSON.stringify(users))}}catch(e){}}
+  function getChips(){try{var u=loadUser();if(!u)return 0;var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[u.phone]&&users[u.phone].chips!=null)return Number(users[u.phone].chips)||0;return Number(u.chips)||0}catch(e){return 0}}
+  function pushHistory(rec){try{var h=JSON.parse(localStorage.getItem('joker_history')||'[]');h.unshift(Object.assign({time:new Date().toISOString()},rec));localStorage.setItem('joker_history',JSON.stringify(h.slice(0,500)))}catch(e){}}
+  function requireAuth(){var u=loadUser();if(!u||!u.phone){location.href='login.html';return null}try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');if(m.all){alert('Maintenance');location.href='dashboard.html';return null}}catch(e){}return u}
+  window.LSChips={loadUser:loadUser,saveChips:saveChips,getChips:getChips,pushHistory:pushHistory,requireAuth:requireAuth};
+})();
+</script>
+<div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[400px] pointer-events-none flex flex-col items-center gap-2"></div>
+<div class="max-w-[960px] mx-auto px-2.5 sm:px-4 py-2.5 space-y-2.5">
+  <div class="flex items-center gap-2">
+    <div id="history-strip" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+  </div>
+  <header class="bg-gradient-to-r from-[#b87b14] via-[#d4961e] to-[#b87b14] rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-lg border border-amber-300/40">
+    <div class="flex items-center gap-2.5">
+      <span class="font-black text-sm sm:text-base tracking-widest uppercase text-white drop-shadow">CRASH</span>
+      <span class="text-[10px] font-bold bg-black/30 text-amber-100 px-2 py-0.5 rounded-full">LIVE</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="bg-black/35 border border-white/20 rounded-full px-3 py-1 flex items-center gap-2">
+        <span id="balance-display" class="text-sm sm:text-base font-extrabold text-emerald-300 tabular-nums">0.00</span>
+        <span class="text-[10px] font-semibold text-amber-100/80">CHIPS</span>
+      </div>
+      <button id="recharge-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full shadow">Deposit</button>
+      <button id="sound-btn" class="bg-black/35 text-white p-1.5 rounded-full border border-white/20" title="Sound">🔊</button>
+    </div>
+  </header>
+  <section class="stage-container">
+    <canvas id="game-canvas"></canvas>
+    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-10 px-4">
+      <div id="waiting-overlay" class="hidden flex-col items-center gap-3">
+        <div class="w-12 h-12 rounded-full border-4 border-[#e50539]/30 border-t-[#e50539] animate-spin"></div>
+        <div class="text-sm font-extrabold tracking-widest uppercase">WAITING FOR NEXT ROUND</div>
+        <div class="w-52 h-1.5 bg-white/15 rounded-full overflow-hidden">
+          <div id="waiting-progress" class="h-full bg-[#e50539] rounded-full" style="width:100%"></div>
+        </div>
+      </div>
+      <div id="multiplier-overlay" class="flex flex-col items-center">
+        <div id="flew-away-label" class="hidden text-lg font-extrabold uppercase tracking-wider mb-0.5">FLEW AWAY!</div>
+        <div id="multiplier-text" class="text-5xl sm:text-7xl font-black tracking-tight tabular-nums">1.00x</div>
+      </div>
+    </div>
+  </section>
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-2.5" id="panels-container"></section>
+  <p class="text-[11px] text-center text-slate-500 pb-2">Virtual chips • Play responsibly • 18+</p>
+</div>
+<script src="crash-game.js?v=1"></script>
+</body>
+</html>
