@@ -36,12 +36,6 @@
       return ['Red'];
     }
 
-    const colorTextClass = {
-      Green: 'text-[#1e8e3e]',
-      Red: 'text-[#f4511e]',
-      Violet: 'text-[#6f42c1]'
-    };
-
     const balanceDisplay = document.getElementById('balance-display');
     const periodDisplay = document.getElementById('period-display');
     const countdownDisplay = document.getElementById('countdown-display');
@@ -146,33 +140,149 @@
       }, 3200);
     }
 
-    function resolveRound(cat) {
-      const catState = state[cat];
-      const winningNumber = Math.floor(Math.random() * 10);
-      const winningColors = getColorsForNumber(winningNumber);
-      const simulatedPrice = String(31000 + Math.floor(Math.random() * 999));
-      let totalWon = 0;
-      let totalBet = 0;
-      const hadBets = catState.bets.length > 0;
-      catState.bets.forEach(bet => {
-        totalBet += bet.total;
+    // ---- House edge ~10%: per-user win/loss control ----
+    var HOUSE_EDGE = 0.10;
+    var RTP = 1 - HOUSE_EDGE;
+
+    function colorStatsKey() {
+      try {
+        var u = JSON.parse(localStorage.getItem('joker_user') || 'null');
+        if (u && u.phone) return 'ls_color_stats_' + String(u.phone);
+      } catch (e) {}
+      return 'ls_color_stats_guest';
+    }
+
+    function loadColorStats() {
+      try {
+        var s = JSON.parse(localStorage.getItem(colorStatsKey()) || '{}');
+        return {
+          wagered: Number(s.wagered) || 0,
+          paid: Number(s.paid) || 0,
+          rounds: Number(s.rounds) || 0,
+          wins: Number(s.wins) || 0
+        };
+      } catch (e) {
+        return { wagered: 0, paid: 0, rounds: 0, wins: 0 };
+      }
+    }
+
+    function saveColorStats(st) {
+      try { localStorage.setItem(colorStatsKey(), JSON.stringify(st)); } catch (e) {}
+    }
+
+    function payoutForNumber(bets, winningNumber) {
+      var winningColors = getColorsForNumber(winningNumber);
+      var totalWon = 0;
+      bets.forEach(function (bet) {
         if (bet.type === 'number') {
           if (parseInt(bet.value, 10) === winningNumber) totalWon += bet.total * 9;
         } else if (bet.type === 'color') {
           if (bet.value === 'Green') {
             if (winningNumber === 5) totalWon += bet.total * 1.5;
-            else if (winningColors.includes('Green')) totalWon += bet.total * 2;
+            else if (winningColors.indexOf('Green') >= 0) totalWon += bet.total * 2;
           } else if (bet.value === 'Red') {
             if (winningNumber === 0) totalWon += bet.total * 1.5;
-            else if (winningColors.includes('Red')) totalWon += bet.total * 2;
+            else if (winningColors.indexOf('Red') >= 0) totalWon += bet.total * 2;
           } else if (bet.value === 'Violet') {
-            if (winningColors.includes('Violet')) totalWon += bet.total * 4.5;
+            if (winningColors.indexOf('Violet') >= 0) totalWon += bet.total * 4.5;
           }
         }
       });
+      return totalWon;
+    }
+
+    function pickControlledNumber(bets) {
+      if (!bets || !bets.length) return Math.floor(Math.random() * 10);
+
+      var periodBet = 0;
+      for (var i = 0; i < bets.length; i++) periodBet += bets[i].total;
+
+      var st = loadColorStats();
+      var wageredAfter = st.wagered + periodBet;
+      var targetPaid = wageredAfter * RTP;
+      var room = targetPaid - st.paid;
+      var userRtp = st.wagered > 50 ? (st.paid / st.wagered) : RTP;
+      var deepLoss = st.wagered >= 150 && userRtp < 0.60;
+      var mildLoss = st.wagered >= 80 && userRtp < 0.78;
+      var userAhead = st.wagered >= 80 && userRtp > (RTP + 0.04);
+      var bigBet = periodBet >= 200;
+      var midBet = periodBet >= 80 && periodBet < 200;
+
+      var candidates = [];
+      for (var n = 0; n <= 9; n++) {
+        var pay = payoutForNumber(bets, n);
+        var score = 0;
+
+        if (pay === 0) score += 28;
+        if (pay > 0 && pay <= periodBet * 1.15) score += 12;
+        if (pay > periodBet * 1.15 && pay <= periodBet * 2.2) score += 4;
+        if (pay > periodBet * 2.2) score -= 35;
+        if (pay > periodBet * 4) score -= 70;
+        if (pay > periodBet * 7) score -= 120;
+
+        if (pay <= Math.max(0, room) + periodBet * 0.08) score += 22;
+        if (pay > room + periodBet * 0.35) score -= 40;
+
+        if (bigBet) {
+          if (pay === 0) score += 40;
+          if (pay > periodBet * 0.5) score -= 50;
+        } else if (midBet) {
+          if (pay === 0) score += 18;
+          if (pay > periodBet * 2) score -= 30;
+        } else {
+          if (pay > 0 && pay <= periodBet * 2.1) score += 10;
+        }
+
+        if (deepLoss) {
+          if (pay > 0 && pay <= periodBet * 2.0) score += 28;
+          if (pay === 0) score -= 8;
+        } else if (mildLoss) {
+          if (pay > 0 && pay <= periodBet * 1.6) score += 12;
+        }
+
+        if (userAhead) {
+          if (pay === 0) score += 32;
+          if (pay > periodBet) score -= 40;
+        }
+
+        score += Math.random() * 14;
+        candidates.push({ n: n, pay: pay, score: score });
+      }
+
+      candidates.sort(function (a, b) { return b.score - a.score; });
+      var top = candidates.slice(0, 4);
+      var sum = 0;
+      for (var t = 0; t < top.length; t++) sum += Math.max(1, top[t].score + 8);
+      var r = Math.random() * sum;
+      var acc = 0;
+      for (var j = 0; j < top.length; j++) {
+        acc += Math.max(1, top[j].score + 8);
+        if (r <= acc) return top[j].n;
+      }
+      return top[0].n;
+    }
+
+    function resolveRound(cat) {
+      const catState = state[cat];
+      const winningNumber = pickControlledNumber(catState.bets);
+      const winningColors = getColorsForNumber(winningNumber);
+      const simulatedPrice = String(31000 + Math.floor(Math.random() * 999));
+      let totalWon = 0;
+      let totalBet = 0;
+      const hadBets = catState.bets.length > 0;
+      totalWon = payoutForNumber(catState.bets, winningNumber);
+      catState.bets.forEach(bet => { totalBet += bet.total; });
       if (totalWon > 0) {
         balance += totalWon;
         updateBalanceUI();
+      }
+      if (hadBets) {
+        var st = loadColorStats();
+        st.wagered = (Number(st.wagered) || 0) + totalBet;
+        st.paid = (Number(st.paid) || 0) + totalWon;
+        st.rounds = (Number(st.rounds) || 0) + 1;
+        if (totalWon > 0) st.wins = (Number(st.wins) || 0) + 1;
+        saveColorStats(st);
       }
       try {
         var u = JSON.parse(localStorage.getItem('joker_user')||'{}');
