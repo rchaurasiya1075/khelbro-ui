@@ -66,7 +66,9 @@
     var f = db();
     if (!f) return Promise.reject("no db");
     return f.collection("ludosikka").doc("pay").set({
-      upi: (p && p.upi) || "", name: (p && p.name) || "", qr: (p && p.qr) || "", updated: Date.now()
+      upi: (p && p.upi) || "", name: (p && p.name) || "", qr: (p && p.qr) || "",
+      supportEmail: (p && p.supportEmail) || "", supportPhone: (p && p.supportPhone) || "",
+      updated: Date.now()
     }, { merge: true });
   }
   function loadPay() {
