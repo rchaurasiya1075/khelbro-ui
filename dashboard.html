@@ -30,20 +30,11 @@
     .gcard h3{font-size:18px;font-weight:800;line-height:1.15;position:relative;z-index:2}
     .gcard .tag{font-size:11px;opacity:.85;margin-top:4px;position:relative;z-index:2}
     .gcard .emoji{position:absolute;right:8px;bottom:4px;font-size:64px;opacity:.9;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35));pointer-events:none;line-height:1}
-    .gcard .soon-badge{position:absolute;top:10px;right:10px;z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);font-size:10px;font-weight:700;padding:4px 8px;border-radius:999px;letter-spacing:.4px}
-    .c-ludo{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
-    .c-snake{background:linear-gradient(135deg,#22c55e,#15803d)}
-    .c-slots{background:linear-gradient(135deg,#f59e0b,#d97706)}
-    .c-crash{background:linear-gradient(135deg,#a855f7,#7e22ce)}
-    .c-roulette{background:linear-gradient(135deg,#f97316,#ea580c)}
-    .c-jackpot{background:linear-gradient(135deg,#ec4899,#be185d)}
-    .c-cases{background:linear-gradient(135deg,#14b8a6,#0f766e)}
-    .c-color{background:linear-gradient(135deg,#f43f5e,#e11d48)}
+    .gcard .soon-badge{position:absolute;top:10px;right:10px;z-index:3;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.15);font-size:10px;font-weight:700;padding:4px 8px;border-radius:999px}
+    .c-ludo{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}.c-snake{background:linear-gradient(135deg,#22c55e,#15803d)}.c-slots{background:linear-gradient(135deg,#f59e0b,#d97706)}.c-crash{background:linear-gradient(135deg,#a855f7,#7e22ce)}.c-roulette{background:linear-gradient(135deg,#f97316,#ea580c)}.c-jackpot{background:linear-gradient(135deg,#ec4899,#be185d)}.c-cases{background:linear-gradient(135deg,#14b8a6,#0f766e)}.c-color{background:linear-gradient(135deg,#f43f5e,#e11d48)}
     .gcard.dim{opacity:.92}
     .resume{display:none;margin:8px 16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#1e3a5f,#312e81);border:1px solid #6366f1;cursor:pointer;align-items:center;justify-content:space-between;gap:12px}
-    .resume.on{display:flex}
-    .resume b{color:#a5b4fc;font-size:14px}
-    .resume span{font-size:12px;color:#94a3b8}
+    .resume.on{display:flex}.resume b{color:#a5b4fc;font-size:14px}.resume span{font-size:12px;color:#94a3b8}
     .resume button{border:none;background:#22c55e;color:#fff;font-weight:800;padding:10px 14px;border-radius:12px;cursor:pointer}
     .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(13,18,32,.96);backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-around;align-items:flex-end;padding:8px 6px 10px;max-width:430px;margin:0 auto}
     .nav button{background:none;border:none;color:#94a3b8;font-size:10px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:56px}
@@ -54,7 +45,7 @@
     .modal-box{background:#111827;border:1px solid #1f2937;border-radius:18px;padding:20px;width:100%;max-width:360px;max-height:90vh;overflow:auto}
     .modal-box h3{font-size:17px;margin-bottom:14px;text-align:center}
     .modal-box label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px}
-    .modal-box input,.modal-box select{width:100%;padding:12px;border-radius:12px;border:1px solid #243049;background:#0a0e17;color:#fff;font-size:15px;margin-bottom:12px}
+    .modal-box input{width:100%;padding:12px;border-radius:12px;border:1px solid #243049;background:#0a0e17;color:#fff;font-size:15px;margin-bottom:12px}
     .modal-btns{display:flex;gap:8px}
     .modal-btns button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:700;cursor:pointer}
     .btn-primary{background:#8b5cf6;color:#fff}.btn-secondary{background:#374151;color:#fff}
@@ -64,14 +55,10 @@
 <body>
 <div class="shell">
   <div class="top">
-    <div class="brand" onclick="location.href='index.html'">
-      <div class="brand-logo">🎲</div>
-      <div class="brand-name">Ludo <span>Sikka</span></div>
-    </div>
+    <div class="brand" onclick="location.href='index.html'"><div class="brand-logo">🎲</div><div class="brand-name">Ludo <span>Sikka</span></div></div>
     <div class="top-right">
-      <div class="chip-pill"><span class="coin">🟡</span><span id="userChips">0</span>
-        <button type="button" class="chip-add" onclick="openDeposit()" title="Deposit">+</button>
-      </div>
+      <div class="chip-pill"><span>🟡</span><span id="userChips">0</span>
+        <button type="button" class="chip-add" onclick="openDeposit()">+</button></div>
       <button type="button" class="avatar" id="avatarBtn" onclick="openProfile()">P</button>
     </div>
   </div>
@@ -84,12 +71,9 @@
     <div><b>Running game</b><br><span>Wapas join karke continue karo</span></div>
     <button type="button">Resume</button>
   </div>
-  <div class="section"><span>Games</span><small id="userHint">Fair play • 5% fee</small></div>
+  <div class="section"><span>Games</span><small>Fair play • 5% fee</small></div>
   <div class="games">
-    <button type="button" class="gcard wide c-ludo" onclick="location.href='ludo.html'">
-      <div><h3>Ludo Classic</h3><div class="tag" id="ludoSub">PvP • 2/4 players • Live</div></div>
-      <span class="emoji">🎲</span>
-    </button>
+    <button type="button" class="gcard wide c-ludo" onclick="location.href='ludo.html'"><div><h3>Ludo Classic</h3><div class="tag" id="ludoSub">PvP • 2/4 players • Live</div></div><span class="emoji">🎲</span></button>
     <button type="button" class="gcard c-snake dim" onclick="soon('Snake')"><span class="soon-badge">SOON</span><div><h3>Snake</h3><div class="tag">Coming soon</div></div><span class="emoji">🐍</span></button>
     <button type="button" class="gcard c-slots dim" onclick="soon('Slots')"><span class="soon-badge">SOON</span><div><h3>Slots</h3><div class="tag">Coming soon</div></div><span class="emoji">🎰</span></button>
     <button type="button" class="gcard c-crash dim" onclick="soon('Crash')"><span class="soon-badge">SOON</span><div><h3>Crash</h3><div class="tag">Coming soon</div></div><span class="emoji">🚀</span></button>
@@ -102,7 +86,7 @@
   <nav class="nav">
     <button type="button" onclick="location.href='dashboard.html'"><span class="ico">🏠</span>Home</button>
     <button type="button" onclick="soon('Games')"><span class="ico">🎮</span>Games</button>
-    <button type="button" class="fab" onclick="location.href='ludo.html'" title="Play Ludo">🎲</button>
+    <button type="button" class="fab" onclick="location.href='ludo.html'">🎲</button>
     <button type="button" onclick="soon('Chat')"><span class="ico">💬</span>Chat</button>
     <button type="button" onclick="openProfile()"><span class="ico">☰</span>Profile</button>
   </nav>
@@ -157,7 +141,7 @@ function paintUser(){
   if(av) av.textContent=((user.name||'P').charAt(0)||'P').toUpperCase();
 }
 paintUser();
-function soon(n){alert((n||'Game')+' — Coming Soon. Abhi Ludo Classic khelo.');}
+function soon(n){alert((n||'Game')+' — Coming Soon.');}
 function closeModal(id){document.getElementById(id).classList.remove('on')}
 function openProfile(){
   document.getElementById('profileBody').innerHTML='Name: <b style="color:#fff">'+(user.name||'-')+'</b><br>Phone: <b style="color:#fff">'+(user.phone||'-')+'</b><br>Chips: <b style="color:#fbbf24">'+(Number(user.chips)||0)+'</b>';
@@ -171,16 +155,20 @@ function compressImage(file, maxW, quality, cb){
     var img=new Image();
     img.onload=function(){
       var w=img.width,h=img.height;
-      if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+      var max=maxW||480;
+      if(w>max){h=Math.round(h*max/w);w=max;}
+      if(h>max){w=Math.round(w*max/h);h=max;}
       var c=document.createElement('canvas');c.width=w;c.height=h;
       c.getContext('2d').drawImage(img,0,0,w,h);
-      var out=c.toDataURL('image/jpeg', quality||0.55);
-      var q=quality||0.55;
-      while(out.length>180000 && q>0.25){q-=0.08;out=c.toDataURL('image/jpeg',q);}
+      var q=quality||0.45;
+      var out=c.toDataURL('image/jpeg', q);
+      while(out.length>100000 && q>0.2){q-=0.07;out=c.toDataURL('image/jpeg',q);}
       cb(out);
     };
+    img.onerror=function(){cb('');};
     img.src=e.target.result;
   };
+  reader.onerror=function(){cb('');};
   reader.readAsDataURL(file);
 }
 function loadPayInfo(){
@@ -193,10 +181,7 @@ function loadPayInfo(){
     var empty=document.getElementById('payEmpty');
     if(nm) nm.textContent=p.name||'Ludo Sikka';
     if(up) up.textContent=p.upi||'';
-    if(qr){
-      if(p.qr){qr.src=p.qr;qr.style.display='block';}
-      else {qr.removeAttribute('src');qr.style.display='none';}
-    }
+    if(qr){ if(p.qr){qr.src=p.qr;qr.style.display='block';} else {qr.removeAttribute('src');qr.style.display='none';} }
     if(empty) empty.style.display=(p.upi||p.qr)?'none':'block';
   }
   paint(pay);
@@ -214,7 +199,7 @@ function openDeposit(){
 function openWithdraw(){document.getElementById('modalWithdraw').classList.add('on')}
 document.addEventListener('change',function(ev){
   if(ev.target&&ev.target.id==='depProof'&&ev.target.files&&ev.target.files[0]){
-    compressImage(ev.target.files[0], 720, 0.55, function(data){
+    compressImage(ev.target.files[0], 480, 0.42, function(data){
       depProofData=data;
       var prev=document.getElementById('depProofPrev');
       if(prev){prev.src=data;prev.style.display='block'}
@@ -225,23 +210,31 @@ function saveMoneyList(key, list){
   try{localStorage.setItem(key, JSON.stringify(list))}catch(e){}
   if(key==='joker_deposits') try{localStorage.setItem('ludosikka_deposits',JSON.stringify(list))}catch(e){}
   if(key==='joker_withdrawals') try{localStorage.setItem('ludosikka_withdrawals',JSON.stringify(list))}catch(e){}
-  if(key==='ludosikka_deposits') try{localStorage.setItem('joker_deposits',JSON.stringify(list))}catch(e){}
-  if(key==='ludosikka_withdrawals') try{localStorage.setItem('joker_withdrawals',JSON.stringify(list))}catch(e){}
 }
 function doDeposit(){
   var amt=Number(document.getElementById('depAmt').value)||0;
   if(amt<50){alert('Min 50');return}
   if(!depProofData){alert('Payment screenshot upload karo');return}
   var pay={};try{pay=JSON.parse(localStorage.getItem('ls_payment')||localStorage.getItem('joker_pay')||'{}')}catch(e){}
-  var rec={id:Date.now(),phone:user.phone,name:user.name||'',amount:amt,status:'pending',time:new Date().toISOString(),upi:pay.upi||'',proof:depProofData};
+  var rec={id:Date.now(),phone:user.phone,name:user.name||'',amount:amt,status:'pending',time:new Date().toISOString(),upi:pay.upi||'',proof:depProofData,hasProof:true};
   var list=[];try{list=JSON.parse(localStorage.getItem('joker_deposits')||localStorage.getItem('ludosikka_deposits')||'[]')}catch(e){}
   if(!Array.isArray(list))list=[];
   list.unshift(rec);
   saveMoneyList('joker_deposits', list);
-  if(window.LSCloud&&LSCloud.addDeposit) LSCloud.addDeposit(rec).catch(function(){});
+  if(window.LSCloud&&LSCloud.addDeposit){
+    LSCloud.addDeposit(rec).then(function(){
+      closeModal('modalDeposit');
+      alert('Deposit request admin ko bhej di (cloud OK)');
+    }).catch(function(err){
+      closeModal('modalDeposit');
+      alert('Local me save ho gaya. Cloud sync fail — admin refresh kare.');
+      console.error(err);
+    });
+  } else {
+    closeModal('modalDeposit');
+    alert('Deposit request save ho gayi (local)');
+  }
   depProofData='';
-  closeModal('modalDeposit');
-  alert('Deposit request admin ko bhej di');
 }
 function doWithdraw(){
   var amt=Number(document.getElementById('wdAmt').value)||0;
@@ -267,21 +260,14 @@ function checkLive(){
     card.classList.add('on');
     var left=Math.max(0,(liveRaw.deadline||Date.now())-Date.now());
     var mm=Math.floor(left/60000),ss=Math.floor((left%60000)/1000);
-    card.querySelector('span').textContent='AFK — auto chal (5 tak rejoin) · '+mm+':'+(ss<10?'0':'')+ss;
-    var sub=document.getElementById('ludoSub');if(sub)sub.textContent='Running game — resume';
-  } else if(liveRaw&&liveRaw.deadline&&Date.now()>=liveRaw.deadline&&!liveRaw.settled){
-    card.classList.add('on');
-    card.querySelector('span').textContent='5 auto window khatam — open karke loss settle';
-  } else {
-    card.classList.remove('on');
-  }
+    card.querySelector('span').textContent='AFK — auto chal · '+mm+':'+(ss<10?'0':'')+ss;
+  } else { card.classList.remove('on'); }
 }
-checkLive();
-setInterval(checkLive,3000);
+checkLive(); setInterval(checkLive,3000);
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="deposit-cloud.js?v=3"></script>
+<script src="deposit-cloud.js?v=4"></script>
 <script src="ludo-afk.js?v=2"></script>
 </body>
 </html>
