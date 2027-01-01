@@ -1,1 +1,110 @@
-SEE_LOCAL
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Roulette – Ludo Sikka</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+body{font-family:Inter,sans-serif;background:radial-gradient(circle at 40% 35%,#0d7a36 0%,#075222 55%,#043315 100%);color:#fff;min-height:100vh;margin:0}
+.font-casino{font-family:Cinzel,serif}
+.felt-panel{background:rgba(2,24,10,.55);border:1.5px solid rgba(229,185,76,.4)}
+.wheel-wrapper{position:relative;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;border-radius:50%;box-shadow:0 0 0 4px #1f0804,0 0 0 8px #a67c1f,0 18px 40px rgba(0,0,0,.75);background:#140402}
+#wheel-canvas{width:100%;height:100%;display:block;border-radius:50%}
+.bet-cell{position:relative;border:1px solid rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:36px;padding:2px}
+.num-pill{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#fff}
+.num-red{background:linear-gradient(145deg,#f43f5e,#b91c1c)}.num-black{background:linear-gradient(145deg,#374151,#09090b)}.num-green{background:linear-gradient(145deg,#22c55e,#15803d)}
+.table-chip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;color:#fff;border:2px dashed #fff;z-index:10;pointer-events:none}
+.chip-btn{width:40px;height:40px;border-radius:50%;border:3px dashed rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#fff;cursor:pointer}
+.chip-btn.selected{transform:translateY(-4px) scale(1.1);box-shadow:0 0 0 3px #fde047}
+.chip-1{background:#94a3b8;color:#0f172a}.chip-5{background:#dc2626}.chip-10{background:#2563eb}.chip-25{background:#16a34a}.chip-50{background:#ea580c}.chip-100{background:#0f172a;color:#fde047}
+</style>
+</head>
+<body>
+<div style="position:sticky;top:0;z-index:60;background:rgba(6,34,17,.95);border-bottom:1px solid rgba(229,185,76,.3);padding:8px 12px;display:flex;align-items:center;justify-content:space-between">
+<button type="button" onclick="location.href='dashboard.html'" style="background:#1e2740;border:1px solid #334155;color:#fff;padding:8px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer">← Dashboard</button>
+<div style="font-weight:800;font-size:13px">🎡 Roulette</div>
+<div style="background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px">🟡 <span id="ls-hdr-chips">0</span></div>
+</div>
+<script>
+(function(){
+  function loadUser(){try{return JSON.parse(localStorage.getItem('joker_user')||'null')}catch(e){return null}}
+  function saveChips(chips){try{var u=loadUser();if(!u||!u.phone)return;u.chips=Math.max(0,Number(chips)||0);localStorage.setItem('joker_user',JSON.stringify(u));var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[u.phone]){users[u.phone].chips=u.chips;localStorage.setItem('joker_users',JSON.stringify(users))}}catch(e){}}
+  function getChips(){try{var u=loadUser();if(!u)return 0;var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[u.phone]&&users[u.phone].chips!=null)return Number(users[u.phone].chips)||0;return Number(u.chips)||0}catch(e){return 0}}
+  function pushHistory(rec){try{var h=JSON.parse(localStorage.getItem('joker_history')||'[]');h.unshift(Object.assign({time:new Date().toISOString()},rec));localStorage.setItem('joker_history',JSON.stringify(h.slice(0,500)))}catch(e){}}
+  function requireAuth(){var u=loadUser();if(!u||!u.phone){location.href='login.html';return null}try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');if(m.all){alert('Maintenance');location.href='dashboard.html';return null}}catch(e){}return u}
+  window.LSChips={loadUser:loadUser,saveChips:saveChips,getChips:getChips,pushHistory:pushHistory,requireAuth:requireAuth};
+})();
+</script>
+<div class="max-w-[900px] mx-auto px-2 py-2 space-y-2">
+<header class="felt-panel rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+<div><h1 class="font-casino text-lg text-amber-300">European Roulette</h1><p class="text-[10px] text-emerald-200/80">Chips • Live</p></div>
+<div class="flex items-center gap-2">
+<div class="bg-black/45 border border-amber-400/50 rounded-xl px-3 py-1"><div class="text-[9px] text-amber-300">Balance</div><div id="balance-display" class="font-extrabold">0.00</div></div>
+<button id="recharge-btn" class="bg-emerald-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg">Deposit</button>
+<div class="bg-black/45 border border-white/20 rounded-xl px-3 py-1 text-center"><div class="text-[9px]">Total Bet</div><div id="total-bet-display" class="font-extrabold text-amber-300">0</div></div>
+<button id="sound-btn" class="p-2 rounded-xl bg-black/45 border border-white/20">🔊</button>
+</div>
+</header>
+<main class="flex flex-col lg:flex-row items-center gap-3">
+<section class="w-full lg:w-[320px] shrink-0 flex flex-col items-center">
+<div class="wheel-wrapper"><canvas id="wheel-canvas" width="400" height="400"></canvas></div>
+<div id="wheel-status" class="mt-2 text-xs text-amber-200/90 bg-black/40 px-3 py-1 rounded-full">Place chips & SPIN</div>
+</section>
+<aside class="w-full lg:w-[60px] flex lg:flex-col items-center gap-1 p-1 bg-black/40 rounded-xl">
+<div id="history-list" class="flex lg:flex-col gap-1 overflow-auto max-h-[200px]"></div>
+<button id="stats-btn" class="text-[10px] font-bold px-2 py-1 rounded bg-slate-800 border border-amber-400/50">STATS</button>
+</aside>
+<section class="flex-1 w-full overflow-x-auto">
+<div class="min-w-[480px] border-2 border-white/80 rounded-lg bg-green-900/50 p-1">
+<div class="grid" style="grid-template-columns:40px repeat(12,1fr) 40px;grid-template-rows:repeat(3,1fr)">
+<div class="bet-cell row-span-3" data-bet="straight:0"><span class="num-pill num-green">0</span></div>
+<div id="grid-numbers-placeholder" class="contents"></div>
+</div>
+<div class="grid mt-0.5" style="grid-template-columns:40px repeat(3,1fr) 40px">
+<div></div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="dozen:1">1st 12</div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="dozen:2">2nd 12</div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="dozen:3">3rd 12</div>
+<div></div>
+</div>
+<div class="grid mt-0.5" style="grid-template-columns:40px repeat(6,1fr) 40px">
+<div></div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="low:1">1-18</div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="even:1">EVEN</div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="red:1"><span class="w-4 h-3 bg-red-600 inline-block rounded-sm"></span></div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="black:1"><span class="w-4 h-3 bg-slate-950 inline-block rounded-sm"></span></div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="odd:1">ODD</div>
+<div class="bet-cell font-casino text-xs py-2" data-bet="high:1">19-36</div>
+<div></div>
+</div>
+</div>
+</section>
+</main>
+<footer class="felt-panel rounded-2xl p-3 flex flex-col md:flex-row items-center justify-between gap-3">
+<div class="flex gap-2 flex-wrap justify-center">
+<button class="chip-btn chip-1" data-chip="1">1</button>
+<button class="chip-btn chip-5 selected" data-chip="5">5</button>
+<button class="chip-btn chip-10" data-chip="10">10</button>
+<button class="chip-btn chip-25" data-chip="25">25</button>
+<button class="chip-btn chip-50" data-chip="50">50</button>
+<button class="chip-btn chip-100" data-chip="100">100</button>
+</div>
+<div class="flex gap-2 flex-wrap justify-center">
+<button id="undo-btn" class="px-3 py-2 rounded-xl bg-slate-700 text-xs font-bold uppercase">Undo</button>
+<button id="clear-btn" class="px-3 py-2 rounded-xl bg-rose-700 text-xs font-bold uppercase">Clear</button>
+<button id="rebet-btn" class="px-3 py-2 rounded-xl bg-sky-700 text-xs font-bold uppercase">Rebet</button>
+<button id="spin-btn" class="px-6 py-2 rounded-xl bg-gradient-to-b from-amber-300 to-amber-700 text-slate-950 font-casino font-extrabold">SPIN</button>
+</div>
+</footer>
+</div>
+<div id="stats-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-4">
+<div class="bg-[#062211] border-2 border-amber-400 rounded-2xl w-full max-w-[360px] p-4">
+<div class="flex justify-between mb-2"><h2 class="font-casino text-amber-300">Stats</h2><button id="close-stats" class="text-2xl">&times;</button></div>
+<div id="stats-content" class="text-xs"></div>
+</div>
+</div>
+<script src="roulette-game.js?v=1"></script>
+</body>
+</html>
