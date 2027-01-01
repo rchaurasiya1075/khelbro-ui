@@ -3,324 +3,222 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Home – Ludo Sikka</title>
+<title>Games – Ludo Sikka</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1020;color:#f1f5f9;min-height:100vh}
-.shell{max-width:480px;margin:0 auto;padding-bottom:96px}
-.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;position:sticky;top:0;z-index:30;background:rgba(11,16,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1a2238}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
-.logo-i{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#6366f1,#8b5cf6);display:grid;place-items:center;font-size:17px}
-.logo span{color:#a5b4fc}
-.chips{display:flex;align-items:center;gap:6px;background:#151b2e;border:1px solid #2a334d;border-radius:999px;padding:6px 10px;font-weight:700;font-size:13px}
-.chips b{color:#fbbf24}
-.money{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
-.mbtn{border:none;border-radius:14px;padding:14px 12px;font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
-.mbtn.dep{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
-.mbtn.wd{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff}
-.resume{display:none;margin:0 16px 12px;padding:12px 14px;background:#1e1b4b;border:1px solid #6366f1;border-radius:14px;align-items:center;justify-content:space-between;gap:10px}
-.resume.on{display:flex}
-.resume b{font-size:13px}.resume span{font-size:12px;color:#a5b4fc;display:block}
-.resume button{background:#6366f1;color:#fff;border:none;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
-.sec{padding:4px 16px 10px;font-size:13px;color:#94a3b8;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
-.games{padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9;min-height:100vh;padding-bottom:88px}
+.shell{max-width:430px;margin:0 auto;min-height:100vh;background:#0d1220}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;position:sticky;top:0;z-index:40;background:rgba(13,18,32,.92);border-bottom:1px solid rgba(255,255,255,.05)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.brand span{color:#818cf8}
+.chip-pill{display:flex;align-items:center;gap:6px;background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 10px;font-weight:700;font-size:14px}
+.money-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px}
+.money-btn{border:none;border-radius:14px;padding:12px;font-weight:800;font-size:13px;cursor:pointer;color:#fff}
+.money-btn.dep{background:linear-gradient(135deg,#10b981,#059669)}
+.money-btn.wd{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.section{padding:14px 16px 8px;font-size:13px;font-weight:700;color:#94a3b8}
+.games{padding:0 16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gcard{position:relative;border:none;border-radius:18px;padding:16px;text-align:left;cursor:pointer;color:#fff;min-height:110px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.22)}
 .gcard.wide{grid-column:1/-1;min-height:92px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#3b82f6,#2563eb 55%,#1d4ed8)}
 .gcard h3{font-size:17px;font-weight:800;margin-bottom:4px}
 .gcard .tag{font-size:12px;opacity:.9}
 .gcard .ico{font-size:42px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .gcard .soon{position:absolute;top:10px;right:10px;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.4px}
-.g-snake{background:linear-gradient(160deg,#166534,#14532d)}
-.g-slots{background:linear-gradient(160deg,#b45309,#92400e)}
-.g-crash{background:linear-gradient(160deg,#6d28d9,#4c1d95)}
-.g-roulette{background:linear-gradient(160deg,#0e7490,#155e75)}
-.g-jackpot{background:linear-gradient(160deg,#7e22ce,#581c87)}
-.g-cases{background:linear-gradient(160deg,#0f766e,#115e59)}
-.g-color{background:linear-gradient(160deg,#db2777,#9d174d)}
-.hist-wrap{padding:18px 16px 8px}
-.hist-item{background:#12182a;border:1px solid #1e2740;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.hist-item .win{color:#4ade80;font-weight:700}.hist-item .lose{color:#f87171;font-weight:700}
-.empty{text-align:center;color:#64748b;padding:12px;font-size:13px}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(12,16,30,.96);border-top:1px solid #1e2740;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 8px 12px;max-width:480px;margin:0 auto}
-.nav a,.nav button{background:none;border:none;color:#64748b;font-size:11px;font-weight:600;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:56px}
-.nav a.on,.nav button.on{color:#a5b4fc}
-.nav .ico{font-size:18px}
-.nav-fab{width:58px;height:58px;border-radius:50%;border:none;margin-top:-28px;background:linear-gradient(145deg,#6366f1,#8b5cf6);color:#fff;font-size:26px;box-shadow:0 10px 28px rgba(99,102,241,.45);cursor:pointer;display:grid;place-items:center}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;align-items:flex-end;justify-content:center}
+.g-snake{background:linear-gradient(135deg,#22c55e,#15803d)}
+.g-slots{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+.g-crash{background:linear-gradient(135deg,#6366f1,#4f46e5)}
+.g-roulette{background:linear-gradient(135deg,#1e293b,#0f172a);border:1px solid #334155}
+.g-jackpot{background:linear-gradient(135deg,#a855f7,#7c3aed)}
+.g-cases{background:linear-gradient(135deg,#14b8a6,#0d9488)}
+.g-color{background:linear-gradient(135deg,#ec4899,#db2777)}
+.bnav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;display:flex;background:#12182a;border-top:1px solid #1e2740;padding:8px 4px;z-index:50}
+.bnav a,.bnav button{flex:1;background:none;border:none;color:#64748b;font-size:11px;padding:8px 4px;cursor:pointer;text-decoration:none;text-align:center}
+.bnav a.active,.bnav button:hover{color:#a5b4fc}
+.bnav .fab{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;margin-top:-20px;box-shadow:0 4px 14px rgba(99,102,241,.45)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center;padding:20px}
 .modal.on{display:flex}
-.modal-box{background:#12182a;border-radius:18px 18px 0 0;padding:18px 16px 28px;width:100%;max-width:480px;max-height:90vh;overflow:auto}
-.modal-box h2{font-size:17px;margin-bottom:12px;text-align:center}
-.modal-box label{display:block;font-size:12px;color:#94a3b8;margin:8px 0 4px}
-.modal-box input{width:100%;padding:12px;border-radius:12px;border:1px solid #243049;background:#0a0e17;color:#fff;font-size:15px;margin-bottom:8px}
-.modal-btns{display:flex;gap:10px;margin-top:10px}
-.modal-btns button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
-.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
-.btn-secondary{background:#1e2740;color:#fff;border:1px solid #334155}
-.profile-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.profile-av{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#6366f1,#8b5cf6);display:grid;place-items:center;font-size:22px;font-weight:800}
-.profile-meta b{display:block;font-size:16px}.profile-meta span{color:#94a3b8;font-size:12px}
-.chat-panel{display:flex;flex-direction:column;height:min(72vh,560px)}
-.chat-status{font-size:11px;color:#94a3b8;text-align:center;margin-bottom:8px}
-.chat-list{flex:1;overflow-y:auto;padding:8px 4px;background:#0a0e17;border:1px solid #1e2740;border-radius:14px;margin-bottom:10px}
-.chat-row{display:flex;margin:6px 0}
-.chat-row.mine{justify-content:flex-end}
-.chat-bubble{max-width:82%;background:#1e2740;border-radius:14px 14px 14px 4px;padding:8px 11px}
-.chat-row.mine .chat-bubble{background:#312e81;border-radius:14px 14px 4px 14px}
-.chat-name{font-size:11px;font-weight:700;color:#a5b4fc;margin-bottom:2px}
-.chat-text{font-size:14px;line-height:1.35;word-break:break-word}
-.chat-opts{display:flex;flex-direction:column;gap:8px;margin:10px 4px}
-.chat-opt{border:1px solid #334155;background:#1e2740;color:#e2e8f0;border-radius:12px;padding:11px 12px;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
-.nav-fab svg{display:block}
+.modal-box{background:#12182a;border-radius:20px;padding:22px;width:100%;max-width:360px;border:1px solid #243049;max-height:80vh;overflow-y:auto}
+.modal-box h3{font-size:17px;margin-bottom:14px;text-align:center}
+.modal-box label{display:block;font-size:12px;color:#94a3b8;margin-bottom:6px}
+.modal-box input{width:100%;padding:12px;border-radius:12px;border:1px solid #243049;background:#0a0e17;color:#fff;font-size:15px;margin-bottom:12px}
+.modal-btns{display:flex;gap:10px}.modal-btns button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:700;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}.btn-secondary{background:#1e2740;color:#fff}
+.live-banner{margin:12px 16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#1e3a5f,#312e81);border:1px solid #6366f1;display:none;cursor:pointer}
+.live-banner.on{display:block}
+.live-banner .t{font-weight:800;font-size:14px;color:#a5b4fc}
+.live-banner .s{font-size:12px;color:#94a3b8;margin-top:4px}
+.live-banner .go{margin-top:10px;display:inline-block;background:#22c55e;color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;font-size:13px}
+.maint-banner{margin:12px 16px;padding:12px;border-radius:14px;background:#7f1d1d;color:#fecaca;font-size:13px;text-align:center;display:none}
+.maint-banner.on{display:block}
+.footer-note{text-align:center;padding:8px 16px 20px;font-size:11px;color:#475569}
 </style>
 </head>
 <body>
 <div class="shell">
   <div class="top">
-    <div class="logo"><div class="logo-i">🎲</div>Ludo <span>Sikka</span></div>
-    <div class="chips"><span>🟡</span><b id="userChips">0</b></div>
+    <div class="brand" onclick="location.href='index.html'">🎲 Ludo<span>Sikka</span></div>
+    <div class="chip-pill">🟡 <span id="userChips">0</span></div>
   </div>
-  <div class="money">
-    <button type="button" class="mbtn dep" onclick="openDeposit()">💰 Deposit</button>
-    <button type="button" class="mbtn wd" onclick="openWithdraw()">🏦 Withdraw</button>
+  <div class="money-row">
+    <button type="button" class="money-btn dep" onclick="openDeposit()">💰 Deposit</button>
+    <button type="button" class="money-btn wd" onclick="openWithdraw()">🏦 Withdraw</button>
   </div>
-  <div class="resume" id="resumeCard">
-    <div><b>Running game</b><span id="resumeText">5 min ke andar join karo</span></div>
-    <button type="button" onclick="location.href='ludo.html'">Resume</button>
+  <div class="maint-banner" id="maintBanner">⚠️ Server Maintenance</div>
+  <div class="live-banner" id="liveBanner" onclick="rejoinLive()">
+    <div class="t">🎮 Running Game</div>
+    <div class="s" id="liveInfo">Bet • players</div>
+    <span class="go">Rejoin & Play →</span>
   </div>
-  <div class="sec">Games</div>
+  <div class="section">Games</div>
   <div class="games">
     <button type="button" class="gcard wide" onclick="location.href='ludo.html'">
       <div><h3>Ludo Classic</h3><div class="tag">PvP • 2/4 players • Live</div></div>
       <div class="ico">🎲</div>
     </button>
     <button type="button" class="gcard g-snake" onclick="soon()"><span class="soon">SOON</span><h3>Snake</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">🐍</div></button>
-    <button type="button" class="gcard g-slots" onclick="soon()"><span class="soon">SOON</span><h3>Slots</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">🎰</div></button>
-    <button type="button" class="gcard g-crash" onclick="soon()"><span class="soon">SOON</span><h3>Crash</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">🚀</div></button>
-    <button type="button" class="gcard g-roulette" onclick="soon()"><span class="soon">SOON</span><h3>Roulette</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">🎡</div></button>
+    <button type="button" class="gcard g-slots" onclick="location.href='slots.html'"><h3>Slots</h3><div class="tag">Rolling 777 · Live</div><div class="ico" style="font-size:34px;margin-top:8px">🎰</div></button>
+    <button type="button" class="gcard g-crash" onclick="location.href='crash.html'"><h3>Crash</h3><div class="tag">Aviator · Live</div><div class="ico" style="font-size:34px;margin-top:8px">🚀</div></button>
+    <button type="button" class="gcard g-roulette" onclick="location.href='roulette.html'"><h3>Roulette</h3><div class="tag">European · Live</div><div class="ico" style="font-size:34px;margin-top:8px">🎡</div></button>
     <button type="button" class="gcard g-jackpot" onclick="soon()"><span class="soon">SOON</span><h3>Jackpot</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">💎</div></button>
     <button type="button" class="gcard g-cases" onclick="soon()"><span class="soon">SOON</span><h3>Cases</h3><div class="tag">Coming soon</div><div class="ico" style="font-size:34px;margin-top:8px">📦</div></button>
     <button type="button" class="gcard g-color" onclick="location.href='color.html'" style="grid-column:1/-1;min-height:88px"><h3>Color Prediction</h3><div class="tag">Live · Green / Violet / Red</div></button>
   </div>
-  <div class="hist-wrap">
-    <div class="sec" style="padding-left:0">Recent games</div>
-    <div id="histBox"></div>
-  </div>
+  <div class="footer-note">Virtual chips • 18+ • Play responsibly</div>
+  <nav class="bnav">
+    <a class="active" href="#">🏠 Home</a>
+    <button type="button" onclick="soon()">🎮 Games</button>
+    <button type="button" class="fab" onclick="location.href='ludo.html'">🎲</button>
+    <button type="button" onclick="openSupport()">💬 Chat</button>
+    <button type="button" onclick="openProfile()">☰ Profile</button>
+  </nav>
 </div>
-<nav class="nav">
-  <a class="on" href="dashboard.html"><span class="ico">🏠</span>Home</a>
-  <a href="games.html"><span class="ico">🎮</span>Games</a>
-  <button type="button" class="nav-fab" onclick="location.href='ludo.html'" aria-label="Play Ludo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><circle cx="8.5" cy="8.5" r="1.6" fill="#4f46e5"/><circle cx="15.5" cy="8.5" r="1.6" fill="#4f46e5"/><circle cx="12" cy="12" r="1.6" fill="#4f46e5"/><circle cx="8.5" cy="15.5" r="1.6" fill="#4f46e5"/><circle cx="15.5" cy="15.5" r="1.6" fill="#4f46e5"/></svg></button>
-  <button type="button" onclick="openChat()"><span class="ico">💬</span>Chat</button>
-  <button type="button" onclick="openProfile()"><span class="ico">👤</span>Profile</button>
-</nav>
-<div class="modal" id="modalDeposit">
-  <div class="modal-box">
-    <h2>💰 Deposit</h2>
-    <p style="text-align:center;color:#94a3b8;font-size:12px;margin-bottom:10px">UPI pe pay karke screenshot upload karo</p>
-    <div style="text-align:center;margin-bottom:8px">
-      <div id="payNameShow" style="font-weight:700"></div>
-      <div id="payUpiShow" style="color:#a5b4fc;font-size:13px"></div>
-      <img id="payQrImg" alt="QR" style="display:none;width:180px;height:180px;object-fit:contain;background:#fff;border-radius:12px;margin:8px auto">
-      <div id="payEmpty" style="display:none;color:#fbbf24;font-size:13px">Admin ne UPI set nahi kiya</div>
-    </div>
-    <label>Amount (min 50)</label>
-    <input id="depAmt" type="number" placeholder="100">
-    <label>Payment screenshot</label>
-    <input id="depProof" type="file" accept="image/*" style="margin-bottom:8px;font-size:13px;color:#94a3b8">
-    <img id="depProofPrev" alt="" style="display:none;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:10px"/>
-    <div class="modal-btns">
-      <button type="button" class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button>
-      <button type="button" class="btn-primary" onclick="doDeposit()">Submit</button>
-    </div>
-  </div>
+<div class="modal" id="modalDeposit"><div class="modal-box">
+<h3>Deposit Chips</h3>
+<div id="payBox" style="text-align:center;margin-bottom:12px;color:#94a3b8;font-size:13px">Loading…</div>
+<label>Amount (min 100)</label><input id="depAmount" type="number" placeholder="100">
+<label>Payment screenshot</label><input id="depShot" type="file" accept="image/*">
+<div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button><button class="btn-primary" onclick="doDeposit()">Submit</button></div>
+</div></div>
+<div class="modal" id="modalWithdraw"><div class="modal-box">
+<h3>Withdraw</h3>
+<label>Amount (min 100)</label><input id="wdAmount" type="number" placeholder="100">
+<label>UPI ID</label><input id="wdUpi" placeholder="name@upi">
+<label>Account name</label><input id="wdName" placeholder="Name">
+<div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalWithdraw')">Cancel</button><button class="btn-primary" onclick="doWithdraw()">Withdraw</button></div>
+</div></div>
+<div class="modal" id="modalProfile"><div class="modal-box">
+<h3>My Profile</h3>
+<div id="profBody" style="font-size:14px;line-height:1.7;margin-bottom:14px"></div>
+<div class="modal-btns">
+<button class="btn-secondary" onclick="closeModal('modalProfile')">Close</button>
+<button class="btn-primary" style="background:linear-gradient(135deg,#ef4444,#dc2626)" onclick="logout()">Logout</button>
 </div>
-<div class="modal" id="modalWithdraw">
-  <div class="modal-box">
-    <h2>🏦 Withdraw</h2>
-    <p id="wdNote" style="text-align:center;color:#94a3b8;font-size:12px;margin-bottom:10px"></p>
-    <label>Amount</label>
-    <input id="wdAmt" type="number" placeholder="100">
-    <div class="modal-btns">
-      <button type="button" class="btn-secondary" onclick="closeModal('modalWithdraw')">Cancel</button>
-      <button type="button" class="btn-primary" onclick="doWithdraw()">Submit</button>
-    </div>
-  </div>
-</div>
-<div class="modal" id="modalProfile">
-  <div class="modal-box">
-    <h2>Profile</h2>
-    <div class="profile-head">
-      <div class="profile-av" id="profAv">P</div>
-      <div class="profile-meta"><b id="profNameShow">Player</b><span id="profPhoneShow"></span></div>
-    </div>
-    <label>Name / Username</label>
-    <input id="editName" placeholder="Apna name">
-    <label>Chips</label>
-    <input id="editChips" readonly>
-    <div class="modal-btns">
-      <button type="button" class="btn-secondary" onclick="closeModal('modalProfile')">Close</button>
-      <button type="button" class="btn-primary" onclick="saveProfile()">Save</button>
-    </div>
-    <div style="margin-top:16px"><div class="sec" style="padding-left:0">Your history</div><div id="profHist"></div></div>
-    <button type="button" class="btn-secondary" style="width:100%;margin-top:12px" onclick="logout()">Logout</button>
-  </div>
-</div>
-<div class="modal" id="modalChat">
-  <div class="modal-box chat-panel">
-    <h2>💬 Support Chat</h2>
-    <div class="chat-status" id="chatStatus">Support Bot · Admin only</div>
-    <div class="chat-list" id="chatList"></div>
-    <button type="button" class="btn-secondary" style="width:100%;margin-top:10px" onclick="closeChat()">Close</button>
-  </div>
-</div>
+</div></div>
+<script src="js/deposit-cloud.js"></script>
 <script>
 var user=null;
 try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
-if(!user||!user.phone){location.href='login.html'}
-var depProofData='';
-function soon(){alert('Coming soon')}
-function soonChat(){if(window.openChat)openChat();}
-function compressImage(file, maxW, quality, cb){
-  var reader=new FileReader();
-  reader.onload=function(e){
-    var img=new Image();
-    img.onload=function(){
-      var w=img.width,h=img.height,max=maxW||960;
-      if(w>max){h=Math.round(h*max/w);w=max;}
-      if(h>1400){w=Math.round(w*1400/h);h=1400;}
-      var c=document.createElement('canvas');c.width=w;c.height=h;
-      var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
-      var q=quality||0.75, out=c.toDataURL('image/jpeg',q);
-      while(out.length>450000 && q>0.55){q-=0.04;out=c.toDataURL('image/jpeg',q);}
-      cb(out);
-    };
-    img.onerror=function(){cb('');};
-    img.src=e.target.result;
-  };
-  reader.onerror=function(){cb('');};
-  reader.readAsDataURL(file);
-}
-function paintUser(){
+if(!user)location.href='login.html';
+else{
+  try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){user.chips=Number(users[user.phone].chips)||0;if(users[user.phone].username)user.username=users[user.phone].username;if(users[user.phone].name)user.name=users[user.phone].name;localStorage.setItem('joker_user',JSON.stringify(user))}}catch(e){}
   document.getElementById('userChips').textContent=Number(user.chips)||0;
-  var av=(user.name||'P').charAt(0).toUpperCase();
-  var pa=document.getElementById('profAv'); if(pa) pa.textContent=av;
-  var pn=document.getElementById('profNameShow'); if(pn) pn.textContent=user.name||'Player';
-  var pp=document.getElementById('profPhoneShow'); if(pp) pp.textContent=user.phone||'';
+  if(typeof ensureUsername==='function')user=ensureUsername(user);
+  else if(!user.username){
+    var base=(user.name||'Player').replace(/[^a-zA-Z0-9]/g,'').slice(0,8)||'Player';
+    var tail=(user.phone||'').slice(-4)||'0000';
+    user.username=base+'_'+tail;
+    try{localStorage.setItem('joker_user',JSON.stringify(user));var us=JSON.parse(localStorage.getItem('joker_users')||'{}');if(us[user.phone]){us[user.phone].username=user.username;localStorage.setItem('joker_users',JSON.stringify(us))}}catch(e){}
+  }
 }
+function soon(){alert('Coming soon')}
 function closeModal(id){document.getElementById(id).classList.remove('on')}
-function openProfile(){
-  document.getElementById('editName').value=user.name||'';
-  document.getElementById('editChips').value=Number(user.chips)||0;
-  paintUser();paintProfHist();
-  document.getElementById('modalProfile').classList.add('on');
-}
-function saveProfile(){
-  user.name=(document.getElementById('editName').value||'').trim()||user.name;
-  localStorage.setItem('joker_user',JSON.stringify(user));
-  try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){users[user.phone].name=user.name;localStorage.setItem('joker_users',JSON.stringify(users))}}catch(e){}
-  paintUser();closeModal('modalProfile');
-}
-function logout(){localStorage.removeItem('joker_user');location.href='index.html'}
-function loadPayInfo(){
+function openDeposit(){
+  document.getElementById('modalDeposit').classList.add('on');
+  var box=document.getElementById('payBox');
   var pay={};try{pay=JSON.parse(localStorage.getItem('ls_payment')||localStorage.getItem('joker_pay')||'{}')}catch(e){}
   function paint(p){
-    p=p||{};
-    var nm=document.getElementById('payNameShow');var up=document.getElementById('payUpiShow');
-    var qr=document.getElementById('payQrImg');var empty=document.getElementById('payEmpty');
-    if(nm)nm.textContent=p.name||'Ludo Sikka';
-    if(up)up.textContent=p.upi||'';
-    if(qr){if(p.qr){qr.src=p.qr;qr.style.display='block';}else{qr.removeAttribute('src');qr.style.display='none';}}
-    if(empty)empty.style.display=(p.upi||p.qr)?'none':'block';
+    if(!p||(!p.upi&&!p.qr)){box.innerHTML='Admin ne UPI/QR set nahi kiya';return}
+    var h='';if(p.qr)h+='<img src="'+p.qr+'" style="width:160px;height:160px;object-fit:contain;background:#fff;border-radius:12px">';
+    h+='<div style="margin-top:8px"><b>'+(p.name||'')+'</b><br>'+(p.upi||'')+'</div>';
+    box.innerHTML=h;
   }
   paint(pay);
-  if(window.LSCloud&&LSCloud.loadPay){LSCloud.loadPay().then(function(p){if(p){try{localStorage.setItem('ls_payment',JSON.stringify(p));localStorage.setItem('joker_pay',JSON.stringify(p))}catch(e){}paint(p)}}).catch(function(){});}
+  if(window.LSCloud&&LSCloud.loadPay)LSCloud.loadPay().then(function(p){if(p){try{localStorage.setItem('ls_payment',JSON.stringify(p))}catch(e){}paint(p)}});
 }
-function openDeposit(){
-  depProofData='';
-  var prev=document.getElementById('depProofPrev');if(prev){prev.style.display='none';prev.removeAttribute('src')}
-  var inp=document.getElementById('depProof');if(inp)inp.value='';
-  loadPayInfo();document.getElementById('modalDeposit').classList.add('on');
-}
-function openWithdraw(){
-  var chips=Number(user.chips)||0,bonus=Number(user.bonus)||0;
-  document.getElementById('wdNote').textContent='Max: '+Math.max(0,chips-bonus)+' (bonus lock)';
-  document.getElementById('modalWithdraw').classList.add('on');
-}
-document.addEventListener('change',function(ev){
-  if(ev.target&&ev.target.id==='depProof'&&ev.target.files&&ev.target.files[0]){
-    compressImage(ev.target.files[0], 960, 0.78, function(data){
-      depProofData=data;
-      var prev=document.getElementById('depProofPrev');
-      if(prev){prev.src=data;prev.style.display='block'}
-    });
-  }
-});
-function saveMoneyList(key, list){
-  try{localStorage.setItem(key, JSON.stringify(list))}catch(e){}
-  if(key==='joker_deposits') try{localStorage.setItem('ludosikka_deposits',JSON.stringify(list))}catch(e){}
-  if(key==='joker_withdrawals') try{localStorage.setItem('ludosikka_withdrawals',JSON.stringify(list))}catch(e){}
-}
+function shrinkImage(file,cb){var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var c=document.createElement('canvas'),max=800,w=img.width,h=img.height;if(w>max||h>max){var s=Math.min(max/w,max/h);w=Math.round(w*s);h=Math.round(h*s)}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.7))};img.src=r.result};r.readAsDataURL(file)}
 function doDeposit(){
-  var amt=Number(document.getElementById('depAmt').value)||0;
-  if(amt<50){alert('Min 50');return}
-  if(!depProofData){alert('Payment screenshot upload karo');return}
-  var pay={};try{pay=JSON.parse(localStorage.getItem('ls_payment')||localStorage.getItem('joker_pay')||'{}')}catch(e){}
-  var rec={id:Date.now(),phone:user.phone,name:user.name||'',amount:amt,status:'pending',time:new Date().toISOString(),upi:pay.upi||'',proof:depProofData,hasProof:true};
-  var list=[];try{list=JSON.parse(localStorage.getItem('joker_deposits')||localStorage.getItem('ludosikka_deposits')||'[]')}catch(e){}
-  if(!Array.isArray(list))list=[];
-  list.unshift(rec);
-  saveMoneyList('joker_deposits', list);
-  depProofData='';
-  if(window.LSCloud&&LSCloud.addDeposit){
-    LSCloud.addDeposit(rec).then(function(){closeModal('modalDeposit');alert('Deposit + screenshot admin ko bhej diya');
-    }).catch(function(e){closeModal('modalDeposit');alert('Request save. Cloud screenshot fail — Firebase rules check karo');});
-  } else {closeModal('modalDeposit');alert('Deposit local save');}
+  var amt=parseInt(document.getElementById('depAmount').value,10)||0;
+  var file=document.getElementById('depShot').files[0];
+  if(amt<100){alert('Min 100');return}if(!file){alert('Screenshot daalo');return}
+  shrinkImage(file,function(shot){
+    var rec={id:'d'+Date.now(),phone:user.phone,name:user.name||'Player',amount:amt,status:'pending',shot:shot,time:new Date().toISOString()};
+    var list=[];try{list=JSON.parse(localStorage.getItem('joker_deposits')||'[]')}catch(e){}
+    list.unshift(rec);localStorage.setItem('joker_deposits',JSON.stringify(list));
+    if(window.LSCloud&&LSCloud.addDeposit)LSCloud.addDeposit(rec).catch(function(){});
+    closeModal('modalDeposit');alert('Request bhej di');
+  });
 }
+function openWithdraw(){document.getElementById('modalWithdraw').classList.add('on')}
 function doWithdraw(){
-  var amt=Number(document.getElementById('wdAmt').value)||0;
-  if(amt<50){alert('Min 50');return}
+  var amt=parseInt(document.getElementById('wdAmount').value,10)||0;
+  var upi=document.getElementById('wdUpi').value.trim();
+  var name=document.getElementById('wdName').value.trim();
+  if(amt<100||!upi){alert('Amount + UPI required');return}
   if((Number(user.chips)||0)<amt){alert('Chips kam');return}
   user.chips=(Number(user.chips)||0)-amt;
   try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone])users[user.phone].chips=user.chips;localStorage.setItem('joker_users',JSON.stringify(users));localStorage.setItem('joker_user',JSON.stringify(user))}catch(e){}
-  paintUser();
-  var rec={id:Date.now(),phone:user.phone,name:user.name||'',amount:amt,status:'pending',time:new Date().toISOString()};
+  document.getElementById('userChips').textContent=user.chips;
   var list=[];try{list=JSON.parse(localStorage.getItem('joker_withdrawals')||'[]')}catch(e){}
-  if(!Array.isArray(list))list=[];
-  list.unshift(rec);
-  saveMoneyList('joker_withdrawals', list);
-  if(window.LSCloud&&LSCloud.addWithdraw) LSCloud.addWithdraw(rec).catch(function(){});
-  closeModal('modalWithdraw');
-  alert('Withdraw request admin ko bhej di');
+  list.unshift({id:'w'+Date.now(),phone:user.phone,amount:amt,upi:upi,name:name,status:'pending',time:new Date().toISOString()});
+  localStorage.setItem('joker_withdrawals',JSON.stringify(list));
+  closeModal('modalWithdraw');alert('Withdraw request sent');
 }
-function checkLive(){
-  var liveRaw=null;try{liveRaw=JSON.parse(localStorage.getItem('joker_live')||'null')}catch(e){}
-  var card=document.getElementById('resumeCard');
-  if(!card)return;
-  if(liveRaw&&liveRaw.active&&!liveRaw.over&&!liveRaw.settled){card.classList.add('on');} else card.classList.remove('on');
+function openSupport(){var s={};try{s=JSON.parse(localStorage.getItem('ls_support')||'{}')}catch(e){}if(s.wa)window.open('https://wa.me/'+String(s.wa).replace(/\D/g,'')+'?text='+encodeURIComponent(s.msg||'Hello'),'_blank');else alert('Support number set nahi')}
+function ensureUsername(u){
+  if(!u)return u;
+  if(u.username)return u;
+  var base=(u.name||'Player').replace(/[^a-zA-Z0-9]/g,'').slice(0,8)||'Player';
+  var tail=(u.phone||'').slice(-4)||String(Math.floor(Math.random()*9000)+1000);
+  u.username=base+'_'+tail;
+  try{
+    localStorage.setItem('joker_user',JSON.stringify(u));
+    var users=JSON.parse(localStorage.getItem('joker_users')||'{}');
+    if(users[u.phone]){users[u.phone].username=u.username;localStorage.setItem('joker_users',JSON.stringify(users))}
+    else if(u.phone){users[u.phone]={phone:u.phone,name:u.name||'Player',username:u.username,chips:Number(u.chips)||0,createdAt:new Date().toISOString()};localStorage.setItem('joker_users',JSON.stringify(users))}
+  }catch(e){}
+  return u;
 }
-function histHtml(history){
-  if(!history||!history.length) return '<div class="empty">No games yet</div>';
-  return history.slice(0,20).map(function(h){
-    var cls=h.result==='win'?'win':'lose';
-    var sign=(h.chipsChange||0)>0?'+':'';
-    return '<div class="hist-item"><div>'+(h.time?new Date(h.time).toLocaleString('hi-IN'):'')+'<br><small style="color:#64748b">'+(h.game||'Ludo')+' · '+(h.players||2)+'P · Bet '+(h.bet||0)+'</small></div><div class="'+cls+'">'+sign+(h.chipsChange||0)+'</div></div>';
-  }).join('');
+function openProfile(){
+  try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
+  if(!user){location.href='login.html';return}
+  user=ensureUsername(user);
+  try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){user.chips=Number(users[user.phone].chips)||0;if(users[user.phone].username)user.username=users[user.phone].username;if(users[user.phone].name)user.name=users[user.phone].name}}catch(e){}
+  document.getElementById('profBody').innerHTML=
+    '<div style="background:#0a0e17;border-radius:12px;padding:14px;border:1px solid #243049">'+
+    '<div style="color:#94a3b8;font-size:12px">User ID</div><div style="font-weight:800;font-size:16px;color:#a5b4fc">@'+(user.username||'-')+'</div>'+
+    '<div style="margin-top:10px;color:#94a3b8;font-size:12px">Name</div><div style="font-weight:700">'+(user.name||'Player')+'</div>'+
+    '<div style="margin-top:10px;color:#94a3b8;font-size:12px">Mobile</div><div style="font-weight:700">'+(user.phone||'-')+'</div>'+
+    '<div style="margin-top:10px;color:#94a3b8;font-size:12px">Chips</div><div style="font-weight:800;color:#fbbf24">🟡 '+(Number(user.chips)||0)+'</div></div>';
+  document.getElementById('modalProfile').classList.add('on');
 }
-function paintHistory(){
-  var history=[];try{history=JSON.parse(localStorage.getItem('joker_history')||'[]')}catch(e){}
-  document.getElementById('histBox').innerHTML=histHtml(history);
+function logout(){localStorage.removeItem('joker_user');location.href='login.html'}
+function checkMaintenance(){
+  var m={};try{m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}')}catch(e){}
+  var banner=document.getElementById('maintBanner');
+  if(m.all||m.ludo){banner.classList.add('on');banner.textContent='⚠️ Maintenance: '+(m.msg||'Games temporarily closed.');}
+  else banner.classList.remove('on');
+  return !!(m.all||m.ludo);
 }
-function paintProfHist(){
-  var history=[];try{history=JSON.parse(localStorage.getItem('joker_history')||'[]')}catch(e){}
-  var mine=history.filter(function(h){return !h.phone||String(h.phone)===String(user.phone)});
-  document.getElementById('profHist').innerHTML=histHtml(mine.length?mine:history);
+function checkLiveGame(){
+  var live=null;try{live=JSON.parse(localStorage.getItem('joker_live')||'null')}catch(e){}
+  var b=document.getElementById('liveBanner');
+  if(live&&live.active&&!live.over&&live.deadline&&Date.now()<live.deadline){
+    b.classList.add('on');
+    document.getElementById('liveInfo').textContent='Bet ₹'+(live.bet||0)+' · '+(live.pc||2)+'P · '+(live.afk?'AFK bot playing…':'In progress');
+  } else b.classList.remove('on');
 }
-paintUser();paintHistory();checkLive();setInterval(checkLive,3000);
+function rejoinLive(){location.href='ludo.html?rejoin=1'}
+checkMaintenance();checkLiveGame();setInterval(checkLiveGame,3000);
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="deposit-cloud.js?v=6"></script>
-<script src="chat.js?v=2"></script>
-<script src="ludo-afk.js?v=2"></script>
 </body>
 </html>
