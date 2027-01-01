@@ -1,36 +1,55 @@
-/* Custom bet limits for Crash — load after crash-game.js */
+/* Custom bet limits for Crash — integer only */
 (function(){
   var MAX=9999999, MIN=1;
+  function toInt(v){var n=parseInt(v,10);if(isNaN(n))n=100;return Math.max(MIN,Math.min(MAX,n));}
   function patch(){
     if(typeof window._manAmt!=='function')return false;
     if(window._manAmt._custom)return true;
-    var origMan=window._manAmt, origAdj=window._adjAmt;
+    var origMan=window._manAmt, origAdj=window._adjAmt, origSet=window._setAmt;
     window._manAmt=function(id,v){
-      origMan(id,v);
+      var n=toInt(v);
       try{
         if(typeof panels!=='undefined'&&panels[id]){
-          var n=parseFloat(v);
-          if(isNaN(n))n=100;
-          n=Math.max(MIN,Math.min(MAX,n));
           panels[id].amount=n;
           var el=document.getElementById('amount-input-'+id);
-          if(el){el.max=MAX;el.min=MIN;el.step=1;el.value=n.toFixed(2);}
+          if(el){el.max=MAX;el.min=MIN;el.step=1;el.value=String(n);}
+          if(typeof updatePanelUI==='function')updatePanelUI(id);
+          return;
         }
       }catch(e){}
+      origMan(id,n);
     };
     window._manAmt._custom=true;
     window._adjAmt=function(id,d){
-      origAdj(id,d);
       try{
         if(typeof panels!=='undefined'&&panels[id]){
-          panels[id].amount=Math.max(MIN,Math.min(MAX,panels[id].amount));
+          panels[id].amount=toInt((panels[id].amount||0)+d);
           var el=document.getElementById('amount-input-'+id);
-          if(el){el.max=MAX;el.min=MIN;el.step=1;el.value=panels[id].amount.toFixed(2);}
+          if(el){el.max=MAX;el.min=MIN;el.step=1;el.value=String(panels[id].amount);}
+          if(typeof updatePanelUI==='function')updatePanelUI(id);
+          return;
         }
       }catch(e){}
+      origAdj(id,d);
     };
+    if(typeof origSet==='function'){
+      window._setAmt=function(id,v){
+        var n=toInt(v);
+        try{
+          if(typeof panels!=='undefined'&&panels[id]){
+            panels[id].amount=n;
+            var el=document.getElementById('amount-input-'+id);
+            if(el){el.value=String(n);}
+            if(typeof updatePanelUI==='function')updatePanelUI(id);
+            return;
+          }
+        }catch(e){}
+        origSet(id,n);
+      };
+    }
     document.querySelectorAll('input[id^="amount-input-"]').forEach(function(el){
       el.min=MIN;el.max=MAX;el.step=1;
+      el.value=String(toInt(el.value));
     });
     return true;
   }

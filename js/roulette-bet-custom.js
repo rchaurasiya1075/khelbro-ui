@@ -1,4 +1,4 @@
-/* Custom chip amount for Roulette */
+/* Custom chip amount for Roulette — integer only */
 (function(){
   function wire(){
     var row=null;
@@ -15,7 +15,7 @@
         row.appendChild(b);
       });
       var inp=document.createElement('input');
-      inp.id='custom-chip';inp.type='number';inp.min='1';inp.max='9999999';inp.placeholder='Custom';
+      inp.id='custom-chip';inp.type='number';inp.min='1';inp.max='9999999';inp.step='1';inp.inputMode='numeric';inp.placeholder='Custom';
       inp.style.cssText='width:64px;height:40px;border-radius:12px;border:2px solid #475569;background:#0f172a;color:#fff;font-weight:800;font-size:12px;text-align:center';
       row.appendChild(inp);
     }
@@ -23,23 +23,23 @@
     if(!custom||custom.dataset.wired)return true;
     custom.dataset.wired='1';
     function setChip(n){
+      n=Math.floor(Math.max(1,Math.min(9999999,Number(n)||1)));
       try{selectedChip=n}catch(e){window.selectedChip=n}
+      return n;
     }
     custom.addEventListener('change',function(){
-      var n=parseInt(this.value,10);if(isNaN(n)||n<1)n=1;if(n>9999999)n=9999999;
-      setChip(n);this.value=n;
+      var n=setChip(parseInt(this.value,10));this.value=String(n);
       document.querySelectorAll('.chip-btn').forEach(function(b){b.classList.remove('selected')});
     });
     custom.addEventListener('input',function(){
       var n=parseInt(this.value,10);
-      if(!isNaN(n)&&n>=1)setChip(Math.min(9999999,n));
+      if(!isNaN(n)&&n>=1)setChip(n);
     });
     document.querySelectorAll('.chip-btn').forEach(function(btn){
       if(btn.dataset.customWired)return;
       btn.dataset.customWired='1';
       btn.addEventListener('click',function(){
-        var v=Number(btn.getAttribute('data-chip'));
-        setChip(v);
+        var v=setChip(Number(btn.getAttribute('data-chip')));
         document.querySelectorAll('.chip-btn').forEach(function(b){b.classList.remove('selected')});
         btn.classList.add('selected');
         var ci=document.getElementById('custom-chip');if(ci)ci.value='';
