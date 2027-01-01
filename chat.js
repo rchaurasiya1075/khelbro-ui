@@ -76,73 +76,60 @@
     ],
     withdraw: [
       "Classification: Withdraw",
-      "1) Bonus chips withdraw nahi hote — sirf winning/deposit balance.",
+      "1) Winning/deposit balance se withdraw hota hai.",
       "2) Withdraw request pending me admin approval wait karein.",
-      "3) UPI ID profile/payment sahi hai check karein.",
-      "4) Reject hone par chips wapas account me aa jate hain."
+      "3) UPI ID sahi hona chahiye.",
+      "4) Reject hone pe chips refund ho jate hain."
     ],
     game: [
-      "Classification: Game / loss",
-      "1) Internet cut hone par 5 min ke andar Resume se join karein.",
-      "2) 5 min baad auto-loss ho sakta hai (rules ke hisaab se).",
-      "3) Game fair dice use karti hai — 3 six continuous nahi.",
-      "4) History me result check karein (Home → Recent games)."
+      "Classification: Game",
+      "1) Room create pe chips deduct nahi hote — full game ke baad loss.",
+      "2) AFK pe bot 5 moves chalega; rejoin se aap control le sakte ho.",
+      "3) Running game dashboard pe Rejoin banner se wapas jao."
     ],
     chips: [
-      "Classification: Chips / balance",
-      "1) Hard refresh (Ctrl+Shift+R) karke balance dekhein.",
-      "2) Pending deposit approve hone ke baad chips add hote hain.",
-      "3) Withdraw pending par chips lock ho sakte hain.",
-      "4) Bonus chips alag dikh sakte hain — withdraw limit me kam ho sakte hain."
+      "Classification: Chips",
+      "1) Profile / dashboard pe balance check karein.",
+      "2) Deposit pending ho to admin approval wait karein.",
+      "3) Galat balance dikhe to support contact karein."
     ],
     other: [
       "Classification: Other",
-      "1) App hard refresh karein.",
-      "2) Login phone number sahi hai confirm karein.",
-      "3) Problem short me likhein aur Customer Support choose karein."
+      "Issue clearly likhein. Customer Support se contact kar sakte ho."
     ]
   };
 
   function bubble(who, html) {
-    var box = document.getElementById("chatList");
+    var box = document.getElementById("chatBody");
     if (!box) return;
-    var mine = who === "user";
-    var row = document.createElement("div");
-    row.className = "chat-row" + (mine ? " mine" : "");
-    row.innerHTML =
-      '<div class="chat-bubble">' +
-      (mine ? "" : '<div class="chat-name">Support Bot</div>') +
-      '<div class="chat-text">' + html + "</div>" +
-      "</div>";
-    box.appendChild(row);
+    var d = document.createElement("div");
+    d.style.cssText = "margin:8px 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;max-width:92%;" +
+      (who === "user"
+        ? "background:#312e81;color:#e0e7ff;margin-left:auto;text-align:right;"
+        : "background:#1e2740;color:#e2e8f0;margin-right:auto;");
+    d.innerHTML = html;
+    box.appendChild(d);
     box.scrollTop = box.scrollHeight;
   }
 
-  function clearChat() {
-    var box = document.getElementById("chatList");
-    if (box) box.innerHTML = "";
-  }
-
-  function opts(buttons) {
-    var box = document.getElementById("chatList");
+  function opts(items) {
+    var box = document.getElementById("chatOpts");
     if (!box) return;
-    var wrap = document.createElement("div");
-    wrap.className = "chat-opts";
-    buttons.forEach(function (b) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "chat-opt";
-      btn.textContent = b.label;
-      btn.onclick = b.onClick;
-      wrap.appendChild(btn);
+    box.innerHTML = "";
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = it.label;
+      b.style.cssText = "display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#0b1120;color:#e2e8f0;font-size:13px;cursor:pointer;";
+      b.onclick = it.onClick;
+      box.appendChild(b);
     });
-    box.appendChild(wrap);
-    box.scrollTop = box.scrollHeight;
   }
 
   function showIssues() {
-    clearChat();
-    bubble("bot", "Namaste 👋 Main <b>Support Bot</b> hoon.<br>Yeh chat <b>sirf admin support</b> ke liye hai — dusre users se chat nahi hota.<br><br>Apna issue choose karein:");
+    var body = document.getElementById("chatBody");
+    if (body) body.innerHTML = "";
+    bubble("bot", "Namaste! Issue choose karein — main help karunga.");
     opts(ISSUES.map(function (it) {
       return {
         label: it.label,
@@ -176,10 +163,26 @@
 
   function needHuman(it) {
     bubble("user", "Customer Support chahiye");
+    try {
+      var u = {};
+      try { u = JSON.parse(localStorage.getItem("joker_user") || "{}"); } catch (e) {}
+      var tickets = [];
+      try { tickets = JSON.parse(localStorage.getItem("joker_support_tickets") || "[]"); } catch (e) {}
+      tickets.unshift({
+        id: "t" + Date.now(),
+        phone: u.phone || "",
+        name: u.name || u.username || "User",
+        issue: it.label || it.id,
+        status: "open",
+        time: new Date().toISOString(),
+        reply: ""
+      });
+      localStorage.setItem("joker_support_tickets", JSON.stringify(tickets.slice(0, 100)));
+    } catch (e) {}
     loadSupportCloud(function (sup) {
       var mail = sup.email || "";
       var phone = sup.phone || "";
-      var html = "Classification: <b>" + esc(it.label) + "</b><br>Aapko human support chahiye. Admin contact:";
+      var html = "Classification: <b>" + esc(it.label) + "</b><br>Ticket admin panel me bhej diya gaya. Admin contact:";
       if (mail || phone) {
         html += "<br><br>";
         if (mail) html += "📧 Email: <a href=\"mailto:" + esc(mail) + "\" style=\"color:#a5b4fc\">" + esc(mail) + "</a><br>";
