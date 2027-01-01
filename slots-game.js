@@ -12,22 +12,22 @@
   const POOL=[];SYMBOLS.forEach(function(s){for(var i=0;i<s.weight;i++)POOL.push(s)});
   const PAYLINES=[[0,0,0,0,0],[1,1,1,1,1],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0]];
   const BET_STEPS=[1,2,5,10,25,50];
-  let betIdx=2,balance=0,lastWin=0,isSpinning=false,autoSpin=false,soundOn=true,grid=[[],[],[],[],[]];
-  let jackpots={grand:200,major:100,minor:30,mini:10};
-  let audioCtx=null;
-  function getCtx(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(function(){});return audioCtx}
-  function tone(f,d,t,v){if(!soundOn)return;t=t||'sine';v=v||0.1;const c=getCtx();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}
-  const sfx={spin:function(){tone(320+Math.random()*140,0.04,'square',0.03)},stop:function(){tone(140,0.08,'triangle',0.12)},win:function(){[523,659,784].forEach(function(f,i){setTimeout(function(){tone(f,0.16,'triangle',0.12)},i*80)})}};
+  var betIdx=2,balance=0,lastWin=0,isSpinning=false,autoSpin=false,soundOn=true,grid=[[],[],[],[],[]];
+  var jackpots={grand:200,major:100,minor:30,mini:10};
+  var audioCtx=null;
+  function getCtx(){if(!audioCtx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(function(){});return audioCtx}
+  function tone(f,d,t,v){if(!soundOn)return;t=t||'sine';v=v||0.1;var c=getCtx();if(!c)return;var o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}
+  var sfx={spin:function(){tone(320+Math.random()*140,0.04,'square',0.03)},stop:function(){tone(140,0.08,'triangle',0.12)},win:function(){[523,659,784].forEach(function(f,i){setTimeout(function(){tone(f,0.16,'triangle',0.12)},i*80)})}};
   function randSym(){return POOL[Math.floor(Math.random()*POOL.length)]}
-  function initReels(){const frame=document.getElementById('reels-frame');frame.innerHTML='';for(var c=0;c<5;c++){const col=document.createElement('div');col.className='reel-col';col.id='reel-'+c;grid[c]=[];for(var r=0;r<3;r++){const s=randSym();grid[c][r]=s;const cell=document.createElement('div');cell.className='symbol-cell';cell.id='cell-'+c+'-'+r;cell.innerHTML=s.html;col.appendChild(cell)}frame.appendChild(col)}}
-  function updateUI(){document.getElementById('balance-val').textContent=balance.toFixed(2);document.getElementById('win-val').textContent=lastWin.toFixed(2);document.getElementById('bet-val').textContent=BET_STEPS[betIdx];document.getElementById('jp-grand').textContent=jackpots.grand.toFixed(2);document.getElementById('jp-major').textContent=jackpots.major.toFixed(2);document.getElementById('jp-minor').textContent=jackpots.minor.toFixed(2);document.getElementById('jp-mini').textContent=jackpots.mini.toFixed(2);try{if(window.LSChips){LSChips.saveChips(balance);const hc=document.getElementById('ls-hdr-chips');if(hc)hc.textContent=Math.floor(balance)}}catch(e){}}
-  const sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+  function initReels(){var frame=document.getElementById('reels-frame');frame.innerHTML='';for(var c=0;c<5;c++){var col=document.createElement('div');col.className='reel-col';col.id='reel-'+c;grid[c]=[];for(var r=0;r<3;r++){var s=randSym();grid[c][r]=s;var cell=document.createElement('div');cell.className='symbol-cell';cell.id='cell-'+c+'-'+r;cell.innerHTML=s.html;col.appendChild(cell)}frame.appendChild(col)}}
+  function updateUI(){document.getElementById('balance-val').textContent=balance.toFixed(2);document.getElementById('win-val').textContent=lastWin.toFixed(2);document.getElementById('bet-val').textContent=BET_STEPS[betIdx];document.getElementById('jp-grand').textContent=jackpots.grand.toFixed(2);document.getElementById('jp-major').textContent=jackpots.major.toFixed(2);document.getElementById('jp-minor').textContent=jackpots.minor.toFixed(2);document.getElementById('jp-mini').textContent=jackpots.mini.toFixed(2);try{if(window.LSChips){LSChips.saveChips(balance);var hc=document.getElementById('ls-hdr-chips');if(hc)hc.textContent=Math.floor(balance)}}catch(e){}}
+  function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
   async function spin(){
-    if(isSpinning)return;const bet=BET_STEPS[betIdx];if(balance<bet){document.getElementById('status-bar').textContent='Chips kam hain';autoSpin=false;return}
+    if(isSpinning)return;var bet=BET_STEPS[betIdx];if(balance<bet){document.getElementById('status-bar').textContent='Chips kam hain';autoSpin=false;return}
     isSpinning=true;document.getElementById('spin-btn').disabled=true;document.querySelectorAll('.symbol-cell').forEach(function(e){e.classList.remove('win-highlight')});
     balance-=bet;lastWin=0;jackpots.grand+=bet*0.05;jackpots.major+=bet*0.02;updateUI();document.getElementById('status-bar').textContent='Spinning...';
     for(var c=0;c<5;c++)document.getElementById('reel-'+c).classList.add('spinning');
-    const outcome=[];for(var i=0;i<5;i++)outcome.push([randSym(),randSym(),randSym()]);
+    var outcome=[];for(var i=0;i<5;i++)outcome.push([randSym(),randSym(),randSym()]);
     await sleep(400);
     for(var c=0;c<5;c++){document.getElementById('reel-'+c).classList.remove('spinning');for(var r=0;r<3;r++){grid[c][r]=outcome[c][r];document.getElementById('cell-'+c+'-'+r).innerHTML=outcome[c][r].html}sfx.stop();await sleep(160)}
     var totalWin=0;var wins={};
