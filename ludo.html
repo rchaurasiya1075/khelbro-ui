@@ -1,1 +1,192 @@
-PLACEHOLDER_SEE_BELOW
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ludo Lobby</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0a0e17;color:#f1f5f9}
+.hdr{position:sticky;top:0;z-index:30;background:rgba(13,18,32,.94);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #1e2740}
+.logo{font-weight:800;font-size:15px;cursor:pointer}.chip{background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.bsm{background:#1e2740;border:1px solid #334155;color:#fff;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer}
+.screen{display:none;max-width:440px;margin:0 auto}.screen.on{display:block}#lobby{padding:12px 14px 28px}
+.create{background:#12182a;border:1px solid #2a3555;border-radius:18px;padding:14px;margin-bottom:14px}.create h2{font-size:16px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.obtn{flex:1;min-width:64px;padding:10px 8px;border-radius:12px;border:2px solid #243049;background:#0d1220;color:#e2e8f0;font-weight:700;font-size:13px;cursor:pointer}
+.obtn.on{border-color:#818cf8;background:rgba(99,102,241,.18);color:#fff}
+.bgo{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px}.sec h3{font-size:13px;color:#94a3b8}
+.feed{display:flex;flex-direction:column;gap:8px}
+.room{display:flex;align-items:center;gap:10px;background:#12182a;border:1px solid #1e2740;border-radius:14px;padding:10px 12px;cursor:pointer}
+.room.joinable{border-color:#22c55e}.room .left{flex:1;min-width:0}.room .code{font-weight:800;font-size:14px}.room .meta{font-size:11px;color:#94a3b8;margin-top:2px}
+.room .bet{font-weight:800;font-size:14px;color:#fbbf24}.room .act{font-size:11px;font-weight:800;padding:6px 10px;border-radius:999px;background:#1e2740;color:#cbd5e1}
+.room.joinable .act{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}.room.running .act{background:#334155;color:#94a3b8}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e293b;padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;display:none}.toast.on{display:block}
+#waitRoom{padding:24px 16px;text-align:center}
+.wcard{background:#12182a;border:1px solid #1e2740;border-radius:20px;padding:22px 16px;max-width:360px;margin:0 auto}
+.wcard .codebig{font-size:28px;font-weight:900;letter-spacing:2px;margin:8px 0 4px;color:#a5b4fc}
+.wcard .sub{color:#94a3b8;font-size:13px;margin-bottom:16px}
+.plist{text-align:left;margin:12px 0 16px}.plist div{padding:8px 10px;background:#0d1220;border-radius:10px;margin-bottom:6px;font-size:13px}
+.timer{font-size:13px;color:#94a3b8;margin-bottom:12px}
+.spin{width:40px;height:40px;border:3px solid #1e2740;border-top-color:#818cf8;border-radius:50%;margin:0 auto 12px;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#s3{padding:40px 16px;text-align:center}
+#game{display:none;max-width:420px;margin:0 auto;padding:8px}
+.gi{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 4px;font-size:13px}.gi .ch{font-weight:700;font-size:16px}
+.arena{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}.arena .bwrap{grid-column:1/-1}
+.seat{min-height:46px;display:flex;align-items:center}.seat-dice{justify-content:space-between;gap:8px}
+.pcard{display:flex;align-items:center;gap:8px;background:#111827;border:2px solid #1f2937;border-radius:999px;padding:4px 10px 4px 4px;max-width:100%}
+.pcard.act{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.35)}
+.pcard .av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex-shrink:0}
+.pcard .nm{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:88px}.pcard .sc{font-size:10px;color:#94a3b8}
+.bwrap{background:#12315f;border-radius:26px;padding:8px;border:4px solid #2563eb;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.board{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);aspect-ratio:1;gap:0;background:#f4efe2;border-radius:20px;overflow:hidden}
+.cell{position:relative;background:#f7f3e8;border:1px solid #e4dcc6}
+.cell.rh{background:#ef4444;border-color:#dc2626}.cell.gh{background:#22c55e;border-color:#16a34a}.cell.yh{background:#facc15;border-color:#eab308}.cell.bh{background:#3b82f6;border-color:#2563eb}
+.cell.sf{background:#fff}.cell.pr{background:#fecaca}.cell.pg{background:#bbf7d0}.cell.py{background:#fef08a}.cell.pb{background:#bfdbfe}
+.cell.star::after{content:'★';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b}
+.tok{position:absolute;width:70%;height:70%;top:15%;left:15%;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.45);z-index:5;cursor:pointer}
+.tok::after{content:'';position:absolute;top:22%;left:50%;transform:translateX(-50%);width:28%;height:28%;background:rgba(255,255,255,.85);border-radius:50%}
+.tok.red{background:#dc2626}.tok.green{background:#16a34a}.tok.yellow{background:#eab308}.tok.blue{background:#2563eb}
+.tok.sel{box-shadow:0 0 0 3px #fbbf24,0 0 16px #fbbf24;animation:pul .65s infinite;transform:scale(1.12);z-index:10}
+@keyframes pul{0%,100%{transform:scale(1.12)}50%{transform:scale(1.22)}}
+.ctrl{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:16px}
+.dice{width:74px;height:74px;background:linear-gradient(160deg,#fff,#dbe3ee);border-radius:16px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10px;cursor:pointer;box-shadow:0 8px 0 #94a3b8,0 12px 18px rgba(0,0,0,.35);border:1px solid #fff}
+.dice .pip{width:14px;height:14px;border-radius:50%;background:transparent;justify-self:center;align-self:center}.dice .pip.on{background:#0f172a}
+.dice.spin{animation:dspin .12s linear infinite}@keyframes dspin{50%{transform:rotate(18deg) scale(1.05)}}
+.brl{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:13px 26px;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer}.brl:disabled{opacity:.4;cursor:not-allowed}
+.st{text-align:center;margin-top:10px;font-size:14px;color:#94a3b8;min-height:22px}.st.highlight{color:#fbbf24;font-weight:600}
+.res{text-align:center;padding:16px;border-radius:14px;margin-top:12px;font-size:16px;font-weight:700;display:none}
+.res.win{display:block;background:rgba(34,197,94,.15);border:1px solid #22c55e;color:#4ade80}
+.res.lose{display:block;background:rgba(239,68,68,.12);border:1px solid #ef4444;color:#f87171}
+.dash{display:block;text-align:center;margin-top:16px;color:#64748b;font-size:13px;text-decoration:none}
+.slot{position:relative;border-radius:50%;background:#eee8d8}.slot .tok{width:78%;height:78%;top:11%;left:11%}.cell.ct{background:#fff}
+</style>
+</head>
+<body>
+<div class="hdr">
+<div class="logo" onclick="location.href='dashboard.html'">🎲 Ludo Lobby</div>
+<div style="display:flex;align-items:center;gap:8px"><div class="chip">🟡 <span id="hdrChips">0</span></div><button type="button" onclick="openDeposit()" style="border:none;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;cursor:pointer">💰 Deposit</button></div>
+<button class="bsm" type="button" onclick="location.href='dashboard.html'">Back</button>
+</div>
+<div class="screen on" id="lobby">
+<div class="create">
+<h2>Create Room</h2>
+<div class="row" id="betRow"></div>
+<div class="row" id="pcRow">
+<button type="button" class="obtn on" data-pc="2" onclick="setPCUI(2)">2P</button>
+<button type="button" class="obtn" data-pc="4" onclick="setPCUI(4)">4P</button>
+</div>
+<button type="button" class="bgo" onclick="createRoom()">Create & Play</button>
+</div>
+<div class="sec"><h3>Live rooms</h3><button type="button" class="bsm" onclick="seed();renderFeed()">Refresh</button></div>
+<div class="feed" id="feed"></div>
+</div>
+<div class="screen" id="waitRoom">
+<div class="wcard">
+<div class="spin"></div>
+<div class="codebig" id="waitCode">----</div>
+<div class="sub" id="waitMeta">Waiting…</div>
+<div class="plist" id="waitList"></div>
+<div class="timer" id="waitTimer">Players join ho rahe hain…</div>
+<button type="button" class="bgo" id="btnPlay" style="display:none;margin-bottom:10px" onclick="doStartPlay()">▶ Play Now</button>
+<button type="button" class="bsm" onclick="cancelWait()">Cancel</button>
+</div>
+</div>
+<div class="screen" id="s3"><div class="spin"></div><p style="margin-top:12px;color:#94a3b8">Match starting…</p><p id="matchNames" style="margin-top:8px;font-weight:700"></p></div>
+<div id="game">
+<div class="gi"><div>Bet <b id="betShow">0</b></div><div class="ch">🟡 <span id="liveChips">0</span></div></div>
+<div class="arena">
+<div class="seat" id="seatTL"></div><div class="seat" id="seatTR"></div>
+<div class="bwrap"><div class="board" id="board"></div></div>
+<div class="seat" id="seatBL"></div><div class="seat seat-dice" id="seatBR"></div>
+</div>
+<div class="ctrl">
+<div class="dice" id="dice" onclick="roll()"></div>
+<button class="brl" id="btnRoll" type="button" onclick="roll()">ROLL</button>
+</div>
+<div class="st" id="status">Roll dice</div>
+<div class="res" id="result"></div>
+<a class="dash" href="dashboard.html">← Dashboard</a>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+var user=null;try{user=JSON.parse(localStorage.getItem('joker_user')||'null')}catch(e){}
+if(!user||!user.phone){location.href='login.html';return}
+try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]&&users[user.phone].chips!=null){user.chips=Number(users[user.phone].chips)||0;localStorage.setItem('joker_user',JSON.stringify(user))}}catch(e){}
+document.getElementById('hdrChips').textContent=Number(user.chips)||0;
+var createBet=100,createPC=2,rooms=[],usedNames={},waitT=null;
+var NAMES=['Rahul','Priya','Amit','Neha','Vikram','Anjali','Rohan','Sneha','Karan','Pooja','Suresh','Divya','Arjun','Meera','Siddharth','Kavita','Rohit','Ananya','Deepak','Ishita'];
+var BETS=[50,100,200,350,500,1000];
+var STORE_KEY='ls_lobby_rooms_v2',WAIT_MS=45000,LIVE_MS=120000,LIVE_MS_MAX=300000;
+[50,100,200,350,500,1000].forEach(function(b){
+var btn=document.createElement('button');btn.type='button';btn.className='obtn'+(b===createBet?' on':'');btn.setAttribute('data-b',b);btn.textContent='₹'+b;
+btn.onclick=function(){createBet=b;document.querySelectorAll('#betRow .obtn').forEach(function(x){x.classList.toggle('on',parseInt(x.getAttribute('data-b'),10)===b)})};
+document.getElementById('betRow').appendChild(btn)});
+window.setPCUI=function(n){createPC=n;document.querySelectorAll('#pcRow .obtn').forEach(function(x){x.classList.toggle('on',parseInt(x.getAttribute('data-pc'),10)===n)})};
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2200)}
+function uniqueName(){var tries=0,name;do{name=NAMES[Math.floor(Math.random()*NAMES.length)];tries++}while(usedNames[name]&&tries<80);usedNames[name]=1;return name}
+function roomCode(){var chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='LS-';for(var i=0;i<5;i++)s+=chars[Math.floor(Math.random()*chars.length)];return s}
+function pickBet(){return BETS[Math.floor(Math.random()*BETS.length)]}
+function saveRooms(){try{var slim=rooms.map(function(r){return{id:r.id,code:r.code,bet:r.bet,pc:r.pc,filled:r.filled,host:r.host,status:r.status,born:r.born,ttl:r.ttl}});localStorage.setItem(STORE_KEY,JSON.stringify(slim))}catch(e){}}
+function loadRooms(){try{var raw=JSON.parse(localStorage.getItem(STORE_KEY)||'[]');if(!Array.isArray(raw)||!raw.length)return false;var now=Date.now();rooms=raw.filter(function(r){if(!r||!r.born)return false;var age=now-r.born;if(r.status==='waiting'&&age>WAIT_MS+30000)return false;if(r.status==='running'&&age>(r.ttl||LIVE_MS_MAX))return false;if(r.status==='done')return false;return true});rooms.forEach(function(r){if(r.host)usedNames[r.host]=1});return rooms.length>0}catch(e){return false}}
+function makeRoom(forceStatus){var need=forceStatus||(Math.random()<0.45?'waiting':'running');var pc=Math.random()<0.6?2:4;var filled=need==='running'?pc:(1+Math.floor(Math.random()*(pc-1)));var runTtl=LIVE_MS+Math.floor(Math.random()*(LIVE_MS_MAX-LIVE_MS));var r={id:'r'+Date.now()+Math.floor(Math.random()*9999),code:roomCode(),bet:pickBet(),pc:pc,filled:filled,host:uniqueName(),status:need,born:Date.now(),ttl:need==='waiting'?WAIT_MS:runTtl};rooms.unshift(r);if(rooms.length>28)rooms=rooms.slice(0,28);return r}
+function renderFeed(){var feed=document.getElementById('feed');var open=rooms.filter(function(r){return r.status==='waiting'});var live=rooms.filter(function(r){return r.status==='running'});var list=open.concat(live).slice(0,16);if(!list.length){feed.innerHTML='<div style="color:#64748b;text-align:center;padding:16px;font-size:13px">No rooms — Create Room dabao</div>';return}feed.innerHTML='';list.forEach(function(r){var el=document.createElement('div');el.className='room '+(r.status==='waiting'?'joinable':'running');el.innerHTML='<div class="left"><div class="code">'+r.code+'</div><div class="meta">'+r.host+' · '+r.filled+'/'+r.pc+'P</div></div><div class="bet">₹'+r.bet+'</div><div class="act">'+(r.status==='waiting'?'JOIN':'LIVE')+'</div>';if(r.status==='waiting')el.onclick=function(){joinRoom(r)};feed.appendChild(el)})}
+function seed(){if(loadRooms()&&rooms.length>4){renderFeed();return}rooms=[];usedNames={};for(var i=0;i<12;i++)makeRoom();saveRooms();renderFeed()}
+function tickRooms(){var now=Date.now();rooms=rooms.filter(function(r){if(r.status==='waiting'&&now-r.born>WAIT_MS){r.status='running';r.filled=r.pc;r.ttl=LIVE_MS}if(r.status==='running'&&now-r.born>(r.ttl||LIVE_MS_MAX))return false;return true});if(rooms.filter(function(r){return r.status==='waiting'}).length<3)makeRoom('waiting');saveRooms();renderFeed()}
+function publishLive(meta){try{localStorage.setItem('joker_live',JSON.stringify({active:true,bet:meta.bet,pc:meta.pc,code:meta.code,phone:user.phone,startedAt:Date.now(),deadline:Date.now()+LIVE_MS_MAX}))}catch(e){}}
+window.createRoom=function(){if(localStorage.getItem('joker_live')){toast('Running game hai');return}if((Number(user.chips)||0)<createBet){toast('Chips kam');return}startWait({code:roomCode(),bet:createBet,pc:createPC,host:user.name||'You',created:true,filled:1})};
+function joinRoom(r){if(localStorage.getItem('joker_live')){toast('Running game hai');return}if((Number(user.chips)||0)<r.bet){toast('Chips kam');return}startWait({code:r.code,bet:r.bet,pc:r.pc,host:r.host,created:false,filled:r.filled})}
+function startWait(meta){
+document.getElementById('lobby').classList.remove('on');
+document.getElementById('waitRoom').classList.add('on');
+document.getElementById('waitCode').textContent=meta.code;
+document.getElementById('waitMeta').textContent='Bet '+meta.bet+' · '+meta.pc+'P';
+var list=document.getElementById('waitList');
+var btnPlay=document.getElementById('btnPlay');
+btnPlay.style.display='none';
+var seats=[{name:user.name||'You',you:true}];
+var existing=Math.min(Math.max(0,(meta.filled||1)-1),meta.pc-1);
+for(var i=0;i<existing;i++)seats.push({name:uniqueName(),you:false});
+function paint(){list.innerHTML=seats.map(function(s){return '<div>👤 '+s.name+(s.you?' (You)':'')+'</div>'}).join('')}
+paint();
+var timerEl=document.getElementById('waitTimer');
+timerEl.textContent='Players join ho rahe hain…';
+timerEl.style.color='#94a3b8';
+clearInterval(waitT);
+var joined=false,joinAt=10+Math.floor(Math.random()*6),elapsed=0;
+waitT=setInterval(function(){
+elapsed++;
+if(!joined&&elapsed>=joinAt){
+joined=true;
+while(seats.length<meta.pc)seats.push({name:uniqueName(),you:false});
+paint();
+timerEl.textContent='Sab ready! Play dabao →';
+timerEl.style.color='#4ade80';
+btnPlay.style.display='block';
+}else if(!joined){
+if(meta.pc>2&&seats.length<meta.pc&&(elapsed===4||elapsed===7||elapsed===joinAt-1)){seats.push({name:uniqueName(),you:false});paint()}
+}
+},1000);
+window._waitMeta=meta;
+}
+window.doStartPlay=function(){
+var meta=window._waitMeta;if(!meta)return;
+clearInterval(waitT);
+document.getElementById('btnPlay').style.display='none';
+publishLive(meta);
+document.getElementById('waitRoom').classList.remove('on');
+if(typeof window.startFromLobby==='function')window.startFromLobby(meta.bet,meta.pc,meta);
+else toast('Game load error');
+};
+window.cancelWait=function(){clearInterval(waitT);document.getElementById('btnPlay').style.display='none';document.getElementById('waitRoom').classList.remove('on');document.getElementById('lobby').classList.add('on')};
+seed();
+setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))tickRooms()},12000);
+setInterval(function(){if(document.getElementById('lobby').classList.contains('on'))renderFeed()},3000);
+})();
+</script>
+<script src="ludo-game.js?v=fair8"></script>
+<script src="js/deposit-shared.js"></script>
+<script src="js/ludo-admin-force.js"></script>
+</body>
+</html>
