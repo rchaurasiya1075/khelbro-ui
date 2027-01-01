@@ -73,6 +73,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .chat-compose{display:flex;gap:8px}
 .chat-compose input{flex:1;margin:0}
 .chat-compose button{border:none;border-radius:12px;padding:0 16px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;cursor:pointer}
+.chat-opts{display:flex;flex-direction:column;gap:8px;margin:10px 4px}
+.chat-opt{border:1px solid #334155;background:#1e2740;color:#e2e8f0;border-radius:12px;padding:11px 12px;font-size:13px;font-weight:700;text-align:left;cursor:pointer}
+.chat-opt:active{transform:scale(.98)}
+.nav-fab svg{display:block}
 </style>
 </head>
 <body>
@@ -120,7 +124,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 <nav class="nav">
   <a class="on" href="dashboard.html"><span class="ico">🏠</span>Home</a>
   <a href="games.html"><span class="ico">🎮</span>Games</a>
-  <button type="button" class="nav-fab" onclick="location.href='ludo.html'" aria-label="Play">🎲</button>
+  <button type="button" class="nav-fab" onclick="location.href='ludo.html'" aria-label="Play Ludo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff"/><circle cx="8.5" cy="8.5" r="1.6" fill="#4f46e5"/><circle cx="15.5" cy="8.5" r="1.6" fill="#4f46e5"/><circle cx="12" cy="12" r="1.6" fill="#4f46e5"/><circle cx="8.5" cy="15.5" r="1.6" fill="#4f46e5"/><circle cx="15.5" cy="15.5" r="1.6" fill="#4f46e5"/></svg></button>
   <button type="button" onclick="openChat()"><span class="ico">💬</span>Chat</button>
   <button type="button" onclick="openProfile()"><span class="ico">👤</span>Profile</button>
 </nav>
@@ -188,13 +192,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 
 <div class="modal" id="modalChat">
   <div class="modal-box chat-panel">
-    <h2>💬 Live Chat</h2>
-    <div class="chat-status" id="chatStatus">Connecting…</div>
+    <h2>💬 Support Chat</h2>
+    <div class="chat-status" id="chatStatus">Support Bot · Admin only</div>
     <div class="chat-list" id="chatList"></div>
-    <div class="chat-compose">
-      <input id="chatInput" maxlength="200" placeholder="Message likho…" autocomplete="off">
-      <button type="button" onclick="sendChat()">Send</button>
-    </div>
     <button type="button" class="btn-secondary" style="width:100%;margin-top:10px" onclick="closeChat()">Close</button>
   </div>
 </div>
@@ -354,16 +354,11 @@ function paintProfHist(){
   document.getElementById('profHist').innerHTML=histHtml(mine.length?mine:history);
 }
 paintUser();paintHistory();checkLive();setInterval(checkLive,3000);
-document.addEventListener('keydown',function(e){
-  if(e.key==='Enter' && document.getElementById('modalChat') && document.getElementById('modalChat').classList.contains('on')){
-    if(document.activeElement && document.activeElement.id==='chatInput'){ e.preventDefault(); if(window.sendChat) sendChat(); }
-  }
-});
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="deposit-cloud.js?v=6"></script>
-<script src="chat.js?v=1"></script>
+<script src="chat.js?v=2"></script>
 <script src="ludo-afk.js?v=2"></script>
 </body>
 </html>
