@@ -3,111 +3,108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Dashboard – Ludo Sikka</title>
+<title>Games – Ludo Sikka</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1120;color:#f1f5f9;min-height:100vh}
-.top{background:linear-gradient(90deg,#6d28d9,#4c1d95);text-align:center;padding:8px;font-size:12px}
-.hdr{background:#111827;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #1f2937}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;cursor:pointer}
-.lico{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);display:flex;align-items:center;justify-content:center}
-.chips-card{margin:16px;padding:18px;border-radius:18px;background:linear-gradient(135deg,#1e1b4b,#312e81);border:1px solid #4c1d95}
-.chips-card .label{font-size:12px;color:#a5b4fc}
-.chips-card .val{font-size:28px;font-weight:800;color:#fbbf24;margin-top:4px}
-.actions{display:flex;gap:10px;margin:0 16px 12px}
-.actions button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
-.btn-dep{background:#22c55e;color:#fff}
-.btn-wd{background:#f59e0b;color:#111}
-.live-banner{margin:12px 16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#1e3a5f,#312e81);border:1px solid #6366f1;display:none;cursor:pointer}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0b1120;color:#f1f5f9;min-height:100vh;padding-bottom:80px}
+.top-bar{background:linear-gradient(90deg,#6d28d9,#4c1d95);text-align:center;padding:8px;font-size:12px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#111827;border-bottom:1px solid #1f2937}
+.brand{font-weight:800;font-size:18px;cursor:pointer}.brand span{color:#a78bfa}
+.chip-pill{background:#1f2937;border:1px solid #374151;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
+.money-row{display:flex;gap:10px;padding:12px 16px}
+.money-btn{flex:1;padding:12px;border:none;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
+.money-btn.dep{background:#22c55e;color:#fff}
+.money-btn.wd{background:#f59e0b;color:#111}
+.maint-banner{display:none;margin:8px 16px;padding:10px 14px;border-radius:12px;background:#7f1d1d;color:#fecaca;font-size:13px}
+.maint-banner.on{display:block}
+.live-banner{display:none;margin:8px 16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,#1e3a5f,#312e81);border:1px solid #6366f1;cursor:pointer}
 .live-banner.on{display:block}
-.live-banner .t{font-weight:800;font-size:14px;color:#a5b4fc}
+.live-banner .t{font-weight:800;color:#a5b4fc}
 .live-banner .s{font-size:12px;color:#94a3b8;margin-top:4px}
-.live-banner .go{margin-top:10px;display:inline-block;background:#22c55e;color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;font-size:13px}
-.section{margin:16px}
-.section h3{font-size:14px;color:#94a3b8;margin-bottom:10px}
-.game-card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.game-card .info h4{font-size:15px}
-.game-card .info p{font-size:12px;color:#64748b;margin-top:2px}
-.game-card button{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border:none;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer}
-.footer-note{text-align:center;color:#475569;font-size:11px;padding:24px 16px}
-.fab{position:fixed;right:16px;bottom:16px;background:#8b5cf6;color:#fff;border:none;border-radius:999px;padding:14px 18px;font-weight:800;box-shadow:0 8px 24px rgba(139,92,246,.4);cursor:pointer}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;align-items:center;justify-content:center;padding:16px}
+.live-banner .go{display:inline-block;margin-top:10px;background:#22c55e;color:#fff;padding:8px 14px;border-radius:10px;font-weight:800;font-size:13px}
+.section{padding:8px 16px;font-size:13px;color:#94a3b8;font-weight:600}
+.gcard{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px;margin:0 16px 10px;width:calc(100% - 32px);border:1px solid #1f2937;border-radius:16px;background:#111827;color:#fff;cursor:pointer;text-align:left}
+.gcard.wide{}.gcard h3{font-size:15px}.gcard .tag{font-size:12px;color:#64748b;margin-top:2px}.gcard .emoji{font-size:28px}
+.gcard.c-ludo{border-color:#7c3aed}
+.gcard.soon{opacity:.55}
+bottom-nav, .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#111827;border-top:1px solid #1f2937;display:flex;justify-content:space-around;padding:10px 8px;z-index:40}
+.bottom-nav button{background:none;border:none;color:#94a3b8;font-size:11px;cursor:pointer}
+.bottom-nav .fab{background:#8b5cf6;color:#fff;border-radius:50%;width:48px;height:48px;font-size:20px;margin-top:-20px;box-shadow:0 6px 20px rgba(139,92,246,.45)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;align-items:center;justify-content:center;padding:16px}
 .modal.on{display:flex}
-.modal .box{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:20px;width:100%;max-width:360px}
-.modal input,.modal select{width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1120;color:#fff;margin:8px 0 12px}
-.modal button{width:100%;padding:12px;border:none;border-radius:10px;background:#8b5cf6;color:#fff;font-weight:700;cursor:pointer}
+.modal-box{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:20px;width:100%;max-width:360px}
+.modal-box h3{margin-bottom:12px}
+.modal-box input,.modal-box select{width:100%;padding:12px;border-radius:10px;border:1px solid #374151;background:#0b1120;color:#fff;margin-bottom:10px}
+.modal-btns{display:flex;gap:8px}.modal-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-weight:700;cursor:pointer}
+.btn-primary{background:#8b5cf6;color:#fff}.btn-secondary{background:#374151;color:#fff}
+.footer-note{text-align:center;color:#475569;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
-<div class="top">Ludo Sikka · Play & Earn</div>
+<div class="top-bar">Ludo Sikka · Play &amp; Earn</div>
 <div class="hdr">
-  <div class="logo" onclick="location.href='index.html'"><div class="lico">🎲</div><span>Ludo Sikka</span></div>
-  <button onclick="logout()" style="background:#1f2937;border:1px solid #374151;color:#fff;padding:8px 12px;border-radius:8px;font-size:12px;cursor:pointer">Logout</button>
+<div class="brand" onclick="location.href='index.html'">🎲 Ludo<span>Sikka</span></div>
+<div class="chip-pill">🟡 <span id="userChips">0</span></div>
 </div>
-
-<div class="chips-card">
-  <div class="label">Your Chips</div>
-  <div class="val">🟡 <span id="userChips">0</span></div>
+<div class="money-row">
+<button type="button" class="money-btn dep" onclick="openDeposit()">💰 Deposit</button>
+<button type="button" class="money-btn wd" onclick="openWithdraw()">🏦 Withdraw</button>
 </div>
-
-<div class="actions">
-  <button class="btn-dep" onclick="openDep()">Deposit</button>
-  <button class="btn-wd" onclick="openWd()">Withdraw</button>
-</div>
-
+<div class="maint-banner" id="maintBanner">⚠️ Server Maintenance — Games temporarily closed</div>
 <div class="live-banner" id="liveBanner" onclick="rejoinLive()">
   <div class="t">Live game chal raha hai</div>
   <div class="s" id="liveInfo">Bet • players</div>
   <span class="go">Wapas join karo →</span>
 </div>
-
-<div class="section">
-  <h3>Games</h3>
-  <div class="game-card">
-    <div class="info">
-      <h4>Ludo Classic</h4>
-      <p>2 / 4 players · 5% fee</p>
-    </div>
-    <button id="btnLudo">Play</button>
-  </div>
-</div>
-
+<div class="section">Games</div>
+<button type="button" class="gcard wide c-ludo" id="btnLudo"><div><h3>Ludo Classic</h3><div class="tag">PvP • 2/4 players • Live</div></div><span class="emoji">🎲</span></button>
+<button type="button" class="gcard soon" onclick="soon()"><div><h3>Snake &amp; Ladder</h3><div class="tag">Coming Soon</div></div><span class="emoji">🐍</span></button>
+<button type="button" class="gcard soon" onclick="soon()"><div><h3>Carrom</h3><div class="tag">Coming Soon</div></div><span class="emoji">🪙</span></button>
+<button type="button" class="gcard soon" onclick="soon()"><div><h3>Rummy</h3><div class="tag">Coming Soon</div></div><span class="emoji">🃏</span></button>
 <div class="footer-note">Virtual chips • 18+ • Play responsibly</div>
-<button class="fab" id="fabLudo">🎲 Play Ludo</button>
-
-<div class="modal" id="depModal"><div class="box">
-  <h3>Deposit</h3>
-  <input id="depAmt" type="number" placeholder="Amount" min="50">
-  <button onclick="doDep()">Submit</button>
-  <button onclick="closeModals()" style="background:#374151;margin-top:8px">Cancel</button>
+<nav class="bottom-nav">
+<button type="button" onclick="location.href='index.html'">🏠 Home</button>
+<button type="button" onclick="soon()">🎮 Games</button>
+<button type="button" class="fab" id="fabLudo">🎲</button>
+<button type="button" onclick="soon()">📜 History</button>
+<button type="button" onclick="openProfile()">☰ Profile</button>
+</nav>
+<div class="modal" id="modalDeposit"><div class="modal-box">
+<h3>Deposit Chips</h3>
+<input id="depAmt" type="number" placeholder="Min 50" min="50">
+<div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalDeposit')">Cancel</button><button class="btn-primary" onclick="doDeposit()">Submit</button></div>
 </div></div>
-<div class="modal" id="wdModal"><div class="box">
-  <h3>Withdraw</h3>
-  <input id="wdAmt" type="number" placeholder="Amount" min="50">
-  <button onclick="doWd()">Request</button>
-  <button onclick="closeModals()" style="background:#374151;margin-top:8px">Cancel</button>
+<div class="modal" id="modalWithdraw"><div class="modal-box">
+<h3>Withdraw</h3>
+<input id="wdAmt" type="number" placeholder="Min 50" min="50">
+<div class="modal-btns"><button class="btn-secondary" onclick="closeModal('modalWithdraw')">Cancel</button><button class="btn-primary" onclick="doWithdraw()">Withdraw</button></div>
 </div></div>
-
+<div class="modal" id="modalProfile"><div class="modal-box">
+<h3>My Profile</h3>
+<div id="profileBody" style="font-size:13px;color:#94a3b8;line-height:1.6"></div>
+<button class="btn-secondary" onclick="closeModal('modalProfile')" style="width:100%;margin-top:12px">Close</button>
+<button class="btn-secondary" onclick="logout()" style="width:100%;margin-top:8px;background:#7f1d1d">Logout</button>
+</div></div>
 <script>
 var user=null;
 try{user=JSON.parse(localStorage.getItem('joker_user'))}catch(e){}
 if(!user||!user.phone){location.href='login.html'}
 try{var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[user.phone]){user.chips=Number(users[user.phone].chips)||0;if(users[user.phone].username)user.username=users[user.phone].username;if(users[user.phone].name)user.name=users[user.phone].name;localStorage.setItem('joker_user',JSON.stringify(user))}}catch(e){}
 document.getElementById('userChips').textContent=Number(user.chips)||0;
-function logout(){localStorage.removeItem('joker_user');location.href='login.html'}
-function openDep(){document.getElementById('depModal').classList.add('on')}
-function openWd(){document.getElementById('wdModal').classList.add('on')}
-function closeModals(){document.getElementById('depModal').classList.remove('on');document.getElementById('wdModal').classList.remove('on')}
-function doDep(){
+function soon(){alert('Coming Soon')}
+function closeModal(id){document.getElementById(id).classList.remove('on')}
+function openDeposit(){document.getElementById('modalDeposit').classList.add('on')}
+function doDeposit(){
   var amt=Number(document.getElementById('depAmt').value)||0;
   if(amt<50){alert('Min 50');return}
   var list=[];try{list=JSON.parse(localStorage.getItem('ludosikka_deposits')||'[]')}catch(e){}
-  list.unshift({id:Date.now(),phone:user.phone,amount:amt,status:'pending',time:new Date().toISOString()});
-  localStorage.setItem('ludosikka_deposits',JSON.stringify(list));
-  alert('Deposit request bhej diya');
-  closeModals();
+  var rec={id:Date.now(),phone:user.phone,amount:amt,status:'pending',time:new Date().toISOString()};
+  list.unshift(rec);localStorage.setItem('ludosikka_deposits',JSON.stringify(list));
+  try{if(window.LSCloud&&LSCloud.addDeposit)LSCloud.addDeposit(rec).catch(function(){})}catch(e){}
+  closeModal('modalDeposit');alert('Request bhej di');
 }
-function doWd(){
+function openWithdraw(){document.getElementById('modalWithdraw').classList.add('on')}
+function doWithdraw(){
   var amt=Number(document.getElementById('wdAmt').value)||0;
   if(amt<50){alert('Min 50');return}
   if((Number(user.chips)||0)<amt){alert('Chips kam');return}
@@ -117,18 +114,26 @@ function doWd(){
   var list=[];try{list=JSON.parse(localStorage.getItem('ludosikka_withdrawals')||'[]')}catch(e){}
   list.unshift({id:Date.now(),phone:user.phone,amount:amt,status:'pending',time:new Date().toISOString()});
   localStorage.setItem('ludosikka_withdrawals',JSON.stringify(list));
-  alert('Withdraw request bhej diya');
-  closeModals();
+  closeModal('modalWithdraw');alert('Withdraw request sent');
 }
+function openProfile(){
+  var el=document.getElementById('profileBody');
+  el.innerHTML='Name: <b style="color:#fff">'+(user.name||'-')+'</b><br>Phone: <b style="color:#fff">'+(user.phone||'-')+'</b><br>Chips: <b style="color:#fbbf24">'+(Number(user.chips)||0)+'</b>';
+  document.getElementById('modalProfile').classList.add('on');
+}
+function logout(){localStorage.removeItem('joker_user');location.href='login.html'}
 function checkMaintenance(){
-  try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');return !!(m.all||m.ludo)}catch(e){return false}
+  try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');
+  var banner=document.getElementById('maintBanner');
+  if(m.all||m.ludo){banner.classList.add('on');banner.textContent='⚠️ Maintenance: '+(m.msg||'Games temporarily closed. Please wait.');return true}
+  banner.classList.remove('on');return false}catch(e){return false}
 }
 function checkLiveGame(){
   var live=null;try{live=JSON.parse(localStorage.getItem('joker_live')||'null')}catch(e){}
   var b=document.getElementById('liveBanner');
   if(live&&live.active&&!live.over&&live.deadline&&Date.now()<live.deadline){
     b.classList.add('on');
-    document.getElementById('liveInfo').textContent='Bet ₹'+(live.bet||0)+' · '+(live.pc||2)+'P · '+(live.afk?'AFK — auto chal chal rahi hai…':'In progress');
+    document.getElementById('liveInfo').textContent='Bet ₹'+(live.bet||0)+' · '+(live.pc||2)+'P · '+(live.afk?'AFK — auto chal (5 tak rejoin possible)':'In progress');
   } else {
     b.classList.remove('on');
     if(live&&live.deadline&&Date.now()>=live.deadline&&!live.settled){
