@@ -1,1 +1,181 @@
-LOAD_FROM_FILE_FAILED_IF_YOU_SEE_THIS
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Prediction – Ludo Sikka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body{font-family:'Inter',sans-serif;background-color:#eef2f6;-webkit-tap-highlight-color:transparent}
+    ::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+    .dot-green{background-color:#198754}.dot-red{background-color:#f4511e}.dot-violet{background-color:#6f42c1}
+    @keyframes slideDown{from{transform:translate(-50%,-20px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+    .toast-animate{animation:slideDown .3s ease-out forwards}
+    .bet-disabled{opacity:.55;pointer-events:none;filter:grayscale(40%)}
+    .app-shell{max-width:480px;margin:0 auto;min-height:100vh;background-color:#f8fafc;box-shadow:0 10px 30px rgba(0,0,0,.08);position:relative;padding-bottom:74px}
+  </style>
+</head>
+<body class="text-slate-800">
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] pointer-events-none flex flex-col gap-2"></div>
+  <div class="app-shell">
+    <header class="bg-[#0d8cf0] text-white p-4 shadow-md rounded-b-xl">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <p class="text-xs text-blue-100 uppercase tracking-wider font-medium">Ludo Sikka Wallet</p>
+          <h1 class="text-xl font-bold flex items-center gap-1">Chips: <span id="balance-display">0</span></h1>
+        </div>
+        <button id="refresh-balance-btn" title="Refresh" class="p-2 rounded-full hover:bg-white/15 transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        </button>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="recharge-btn" class="bg-[#19a15f] hover:bg-[#158a51] text-white text-sm font-semibold px-4 py-2 rounded-lg shadow transition active:scale-95">Deposit</button>
+        <button type="button" onclick="location.href='dashboard.html'" class="bg-white/15 hover:bg-white/25 text-white text-sm font-semibold px-3 py-2 rounded-lg transition">Home</button>
+        <button id="rules-btn" class="bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold px-4 py-2 rounded-lg shadow transition">Read Rule</button>
+      </div>
+    </header>
+
+    <nav class="bg-white border-b border-slate-200 grid grid-cols-4 text-center sticky top-0 z-20">
+      <button data-tab="Parity" class="tab-btn py-3 text-sm font-semibold text-[#0d8cf0] border-b-2 border-[#0d8cf0] transition">Parity</button>
+      <button data-tab="Sapre" class="tab-btn py-3 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-700 transition">Sapre</button>
+      <button data-tab="Bcone" class="tab-btn py-3 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-700 transition">Bcone</button>
+      <button data-tab="Emerd" class="tab-btn py-3 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-700 transition">Emerd</button>
+    </nav>
+
+    <main id="win-view" class="p-3 space-y-4">
+      <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-slate-500 text-xs font-medium mb-1">Period</div>
+            <div id="period-display" class="text-xl font-bold tracking-wide text-slate-800">20270101001</div>
+          </div>
+          <div class="text-right">
+            <div class="text-slate-500 text-xs font-medium mb-1">Count Down</div>
+            <div id="countdown-display" class="text-2xl font-bold font-mono text-slate-800 tracking-wider">00 : 30</div>
+          </div>
+        </div>
+        <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+          <span id="status-text" class="text-emerald-600 font-medium flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Open for predictions</span>
+          <button id="instant-result-btn" class="text-[#0d8cf0] font-semibold bg-blue-50 px-2.5 py-1 rounded-md">⚡ Trigger Result Now</button>
+        </div>
+      </section>
+
+      <section id="betting-controls" class="bg-white rounded-xl p-4 shadow-sm border border-slate-100 space-y-4">
+        <div class="grid grid-cols-3 gap-2.5">
+          <button data-bet-type="color" data-bet-value="Green" class="bet-trigger bg-[#1e8e3e] text-white font-semibold py-2.5 rounded-lg text-sm">Join Green</button>
+          <button data-bet-type="color" data-bet-value="Violet" class="bet-trigger bg-[#6f42c1] text-white font-semibold py-2.5 rounded-lg text-sm">Join Violet</button>
+          <button data-bet-type="color" data-bet-value="Red" class="bet-trigger bg-[#f4511e] text-white font-semibold py-2.5 rounded-lg text-sm">Join Red</button>
+        </div>
+        <div class="grid grid-cols-5 gap-2">
+          <button data-bet-type="number" data-bet-value="0" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">0</button>
+          <button data-bet-type="number" data-bet-value="1" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">1</button>
+          <button data-bet-type="number" data-bet-value="2" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">2</button>
+          <button data-bet-type="number" data-bet-value="3" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">3</button>
+          <button data-bet-type="number" data-bet-value="4" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">4</button>
+          <button data-bet-type="number" data-bet-value="5" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">5</button>
+          <button data-bet-type="number" data-bet-value="6" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">6</button>
+          <button data-bet-type="number" data-bet-value="7" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">7</button>
+          <button data-bet-type="number" data-bet-value="8" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">8</button>
+          <button data-bet-type="number" data-bet-value="9" class="bet-trigger bg-[#0d8cf0] text-white font-bold py-2.5 rounded-lg">9</button>
+        </div>
+      </section>
+
+      <section id="active-bets-box" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs">
+        <div class="font-semibold text-amber-800 mb-1.5 flex items-center justify-between">
+          <span>Active Bets (This Period)</span>
+          <span id="active-bets-total" class="text-amber-900 font-bold"></span>
+        </div>
+        <div id="active-bets-list" class="flex flex-wrap gap-1.5"></div>
+      </section>
+
+      <section class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="py-3 px-4 border-b border-slate-200 flex flex-col items-center">
+          <h2 id="record-title" class="text-sm font-semibold text-slate-700">Parity Record</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-center text-sm">
+            <thead class="text-slate-500 text-xs bg-slate-50 border-b border-slate-100">
+              <tr><th class="py-2.5 px-2 font-medium">Period</th><th class="py-2.5 px-2 font-medium">Price</th><th class="py-2.5 px-2 font-medium">Number</th><th class="py-2.5 px-2 font-medium">Result</th></tr>
+            </thead>
+            <tbody id="record-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+          </table>
+        </div>
+      </section>
+      <p class="text-[11px] text-center text-slate-400 px-4">Color Prediction · Ludo Sikka chips · Fair random result each period.</p>
+    </main>
+
+    <div id="placeholder-view" class="hidden p-8 text-center space-y-3">
+      <div id="placeholder-icon" class="w-14 h-14 mx-auto bg-blue-100 text-[#0d8cf0] rounded-full flex items-center justify-center"></div>
+      <h2 id="placeholder-title" class="text-lg font-bold text-slate-700"></h2>
+      <button onclick="switchBottomTab('Win')" class="mt-2 bg-[#0d8cf0] text-white text-sm font-semibold px-5 py-2 rounded-lg">Go to Win Game</button>
+    </div>
+
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 grid grid-cols-4 py-1.5 z-30">
+      <button data-nav="Home" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-500"><span class="text-[11px] font-medium">Home</span></button>
+      <button data-nav="Search" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-500"><span class="text-[11px] font-medium">Games</span></button>
+      <button data-nav="Win" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-[#0d8cf0]"><span class="text-[11px] font-semibold">Win</span></button>
+      <button data-nav="My" class="nav-btn flex flex-col items-center gap-0.5 py-1 text-slate-500"><span class="text-[11px] font-medium">My</span></button>
+    </footer>
+  </div>
+
+  <div id="bet-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[460px] rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl">
+      <div id="bet-modal-header" class="bg-[#0d8cf0] text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 id="bet-modal-title" class="text-base font-bold">Join Green</h3>
+        <button id="close-bet-modal" class="text-white/80 text-xl font-bold">&times;</button>
+      </div>
+      <div class="p-5 space-y-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-2">Contract (chips)</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-amount="10" class="amount-btn py-2 rounded-lg border-2 border-[#0d8cf0] bg-blue-50 text-[#0d8cf0] font-bold text-sm">₹10</button>
+            <button data-amount="100" class="amount-btn py-2 rounded-lg border border-slate-200 text-slate-700 font-semibold text-sm">₹100</button>
+            <button data-amount="500" class="amount-btn py-2 rounded-lg border border-slate-200 text-slate-700 font-semibold text-sm">₹500</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-slate-500">Number (Quantity)</label>
+          <div class="flex items-center gap-3">
+            <button id="qty-minus" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-lg">-</button>
+            <span id="qty-display" class="w-8 text-center font-bold text-base">1</span>
+            <button id="qty-plus" class="w-8 h-8 rounded-lg bg-slate-100 font-bold text-lg">+</button>
+          </div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between border border-slate-100">
+          <span class="text-xs font-medium text-slate-500">Total chips</span>
+          <span id="total-bet-display" class="text-base font-bold text-slate-800">₹ 10.00</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button id="cancel-bet-btn" class="py-2.5 rounded-lg border border-slate-300 text-slate-600 font-semibold text-sm">Cancel</button>
+          <button id="confirm-bet-btn" class="py-2.5 rounded-lg bg-[#0d8cf0] text-white font-semibold text-sm">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rules-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[420px] rounded-2xl overflow-hidden shadow-2xl">
+      <div class="bg-[#0d8cf0] text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-bold">Color Prediction Rules</h3>
+        <button id="close-rules-modal" class="text-white/80 text-xl font-bold">&times;</button>
+      </div>
+      <div class="p-5 text-xs text-slate-600 space-y-3 max-h-[70vh] overflow-y-auto leading-relaxed">
+        <p><strong>30-second</strong> cycle. Betting locks in the last <strong>5 seconds</strong>.</p>
+        <ul class="space-y-2 list-disc pl-4">
+          <li><strong>GREEN (1,3,7,9):</strong> 2x · if 5 then 1.5x</li>
+          <li><strong>RED (2,4,6,8):</strong> 2x · if 0 then 1.5x</li>
+          <li><strong>VIOLET (0,5):</strong> 4.5x</li>
+          <li><strong>NUMBER 0–9:</strong> exact match 9x</li>
+        </ul>
+        <p class="text-[11px] text-slate-400 pt-2 border-t">Chips are from your Ludo Sikka wallet.</p>
+      </div>
+      <div class="px-5 pb-4">
+        <button id="close-rules-btn" class="w-full py-2.5 bg-[#0d8cf0] text-white font-semibold rounded-lg text-sm">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="color-app.js?v=1"></script>
+</body>
+</html>
