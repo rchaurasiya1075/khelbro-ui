@@ -1,4 +1,4 @@
-/* Shared deposit cloud: admin UPI/QR + user payment screenshots */
+/* Deposit/withdraw cloud + proof images */
 (function () {
   var CFG = {
     apiKey: "AIzaSyB5mwUuM2MFDZQfcviMqCgehmJfQ_BYMnA",
@@ -19,10 +19,7 @@
     var f = db();
     if (!f) return Promise.reject("no db");
     return f.collection("ludosikka").doc("pay").set({
-      upi: (p && p.upi) || "",
-      name: (p && p.name) || "",
-      qr: (p && p.qr) || "",
-      updated: Date.now()
+      upi: (p && p.upi) || "", name: (p && p.name) || "", qr: (p && p.qr) || "", updated: Date.now()
     }, { merge: true });
   }
   function loadPay() {
@@ -39,51 +36,50 @@
     var proof = rec.proof || "";
     var main = {
       id: rec.id,
-      phone: rec.phone || "",
-      name: rec.name || "",
-      amount: rec.amount || 0,
+      phone: String(rec.phone || ""),
+      name: String(rec.name || ""),
+      amount: Number(rec.amount) || 0,
       status: rec.status || "pending",
       time: rec.time || new Date().toISOString(),
-      upi: rec.upi || "",
+      upi: String(rec.upi || ""),
       hasProof: !!proof
     };
-    if (proof && proof.length < 900000) {
-      main.proof = proof;
-      return f.collection("ludosikka_deposits").doc(id).set(main);
-    }
     return f.collection("ludosikka_deposits").doc(id).set(main).then(function () {
-      if (!proof) return;
+      if (!proof) return main;
       return f.collection("ludosikka_deposit_proofs").doc(id).set({
-        id: id,
-        proof: proof,
-        phone: rec.phone || "",
-        time: rec.time || ""
-      });
+        id: id, proof: proof, phone: main.phone, time: main.time
+      }).then(function () { return main; });
     });
+  }
+  function fetchProof(id) {
+    var f = db();
+    if (!f) return Promise.resolve("");
+    return f.collection("ludosikka_deposit_proofs").doc(String(id)).get().then(function (s) {
+      if (!s.exists) return "";
+      return (s.data() || {}).proof || "";
+    }).catch(function () { return ""; });
   }
   function listDeposits() {
     var f = db();
     if (!f) return Promise.resolve([]);
     return f.collection("ludosikka_deposits").limit(50).get().then(function (qs) {
       var rows = [];
-      qs.forEach(function (d) { rows.push(d.data()); });
-      var need = rows.filter(function (r) { return r && r.hasProof && !r.proof; }).map(function (r) { return String(r.id); });
-      if (!need.length) {
-        rows.sort(function (a, b) { return (b.time || "").localeCompare(a.time || ""); });
-        return rows;
-      }
-      return Promise.all(need.map(function (id) {
-        return f.collection("ludosikka_deposit_proofs").doc(id).get().then(function (s) {
-          return s.exists ? { id: id, proof: (s.data() || {}).proof } : null;
-        }).catch(function () { return null; });
-      })).then(function (proofs) {
-        var map = {};
-        proofs.forEach(function (p) { if (p && p.id) map[p.id] = p.proof; });
-        rows.forEach(function (r) {
-          if (r && !r.proof && map[String(r.id)]) r.proof = map[String(r.id)];
+      qs.forEach(function (d) {
+        var data = d.data() || {};
+        if (!data.id) data.id = d.id;
+        rows.push(data);
+      });
+      return Promise.all(rows.map(function (r) {
+        if (r.proof) return r;
+        return fetchProof(r.id).then(function (p) {
+          if (p) { r.proof = p; r.hasProof = true; }
+          return r;
         });
-        rows.sort(function (a, b) { return (b.time || "").localeCompare(a.time || ""); });
-        return rows;
+      })).then(function (withProof) {
+        withProof.sort(function (a, b) {
+          return String(b.time || "").localeCompare(String(a.time || ""));
+        });
+        return withProof;
       });
     });
   }
@@ -96,9 +92,9 @@
     var f = db();
     if (!f || !rec || !rec.id) return Promise.reject("bad");
     return f.collection("ludosikka_withdrawals").doc(String(rec.id)).set({
-      id: rec.id, phone: rec.phone || "", name: rec.name || "",
-      amount: rec.amount || 0, status: rec.status || "pending",
-      time: rec.time || new Date().toISOString(), upi: rec.upi || ""
+      id: rec.id, phone: String(rec.phone || ""), name: String(rec.name || ""),
+      amount: Number(rec.amount) || 0, status: rec.status || "pending",
+      time: rec.time || new Date().toISOString(), upi: String(rec.upi || "")
     });
   }
   function listWithdrawals() {
@@ -106,8 +102,14 @@
     if (!f) return Promise.resolve([]);
     return f.collection("ludosikka_withdrawals").limit(50).get().then(function (qs) {
       var rows = [];
-      qs.forEach(function (d) { rows.push(d.data()); });
-      rows.sort(function (a, b) { return (b.time || "").localeCompare(a.time || ""); });
+      qs.forEach(function (d) {
+        var data = d.data() || {};
+        if (!data.id) data.id = d.id;
+        rows.push(data);
+      });
+      rows.sort(function (a, b) {
+        return String(b.time || "").localeCompare(String(a.time || ""));
+      });
       return rows;
     });
   }
@@ -116,41 +118,18 @@
     if (!f) return Promise.reject("no db");
     return f.collection("ludosikka_withdrawals").doc(String(id)).set({ status: status }, { merge: true });
   }
-  function saveSupport(s) {
-    var f = db();
-    if (!f) return Promise.reject("no db");
-    return f.collection("ludosikka").doc("support").set({ whatsapp: (s && s.whatsapp) || "", updated: Date.now() }, { merge: true });
-  }
-  function loadSupport() {
-    var f = db();
-    if (!f) return Promise.resolve(null);
-    return f.collection("ludosikka").doc("support").get().then(function (s) { return s.exists ? s.data() : null; });
-  }
-  function saveGameSettings(s) {
-    var f = db();
-    if (!f) return Promise.reject("no db");
-    return f.collection("ludosikka").doc("game_settings").set({ mode: (s && s.mode) || "fair", updated: Date.now() }, { merge: true });
-  }
-  function loadGameSettings() {
-    var f = db();
-    if (!f) return Promise.resolve(null);
-    return f.collection("ludosikka").doc("game_settings").get().then(function (s) { return s.exists ? s.data() : null; });
-  }
   window.LSCloud = {
-    addDeposit: addDeposit, listDeposits: listDeposits, setStatus: setStatus,
+    addDeposit: addDeposit, listDeposits: listDeposits, setStatus: setStatus, fetchProof: fetchProof,
     addWithdraw: addWithdraw, listWithdrawals: listWithdrawals, setWithdrawStatus: setWithdrawStatus,
-    savePay: savePay, loadPay: loadPay, saveSupport: saveSupport, loadSupport: loadSupport,
-    saveGameSettings: saveGameSettings, loadGameSettings: loadGameSettings
+    savePay: savePay, loadPay: loadPay
   };
-  function mergeLocalCloud(key, cloudRows) {
-    var local = [];
-    try { local = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) {}
+  function mergeArr(local, cloud) {
     if (!Array.isArray(local)) local = [];
-    if (!Array.isArray(cloudRows)) cloudRows = [];
+    if (!Array.isArray(cloud)) cloud = [];
     var m = {};
-    local.concat(cloudRows).forEach(function (it) {
+    local.concat(cloud).forEach(function (it) {
       if (!it) return;
-      var k = it.id || (String(it.phone) + "_" + String(it.amount) + "_" + String(it.time || ""));
+      var k = String(it.id || (String(it.phone) + "_" + String(it.amount) + "_" + String(it.time || "")));
       if (!m[k]) m[k] = it;
       else {
         if (it.proof && !m[k].proof) m[k].proof = it.proof;
@@ -162,38 +141,32 @@
       return String(b.time || "").localeCompare(String(a.time || ""));
     });
   }
-  function hookAdmin() {
-    var tries = 0;
-    function pull() {
-      tries++;
-      Promise.all([listDeposits(), listWithdrawals(), loadPay()]).then(function (res) {
-        var deps = mergeLocalCloud("joker_deposits", res[0] || []);
-        var wds = mergeLocalCloud("joker_withdrawals", res[1] || []);
-        var pay = res[2];
-        try {
-          localStorage.setItem("joker_deposits", JSON.stringify(deps));
-          localStorage.setItem("ludosikka_deposits", JSON.stringify(deps));
-          localStorage.setItem("joker_withdrawals", JSON.stringify(wds));
-          localStorage.setItem("ludosikka_withdrawals", JSON.stringify(wds));
-          if (pay) {
-            localStorage.setItem("ls_payment", JSON.stringify(pay));
-            localStorage.setItem("joker_pay", JSON.stringify(pay));
-          }
-        } catch (e) {}
-        if (typeof window.renderMoney === "function") window.renderMoney();
-        if (typeof window.loadPay === "function") window.loadPay();
-      }).catch(function () {
-        if (tries < 5) setTimeout(pull, 1500);
-      });
-    }
-    pull();
-    setInterval(pull, 8000);
+  function pullAdmin() {
+    if (!document.getElementById("deps")) return;
+    Promise.all([listDeposits(), listWithdrawals(), loadPay()]).then(function (res) {
+      var localD = []; try { localD = JSON.parse(localStorage.getItem("joker_deposits") || "[]"); } catch (e) {}
+      var localW = []; try { localW = JSON.parse(localStorage.getItem("joker_withdrawals") || "[]"); } catch (e) {}
+      var deps = mergeArr(localD, res[0] || []);
+      var wds = mergeArr(localW, res[1] || []);
+      try {
+        localStorage.setItem("joker_deposits", JSON.stringify(deps));
+        localStorage.setItem("ludosikka_deposits", JSON.stringify(deps));
+        localStorage.setItem("joker_withdrawals", JSON.stringify(wds));
+        localStorage.setItem("ludosikka_withdrawals", JSON.stringify(wds));
+        if (res[2]) {
+          localStorage.setItem("ls_payment", JSON.stringify(res[2]));
+          localStorage.setItem("joker_pay", JSON.stringify(res[2]));
+        }
+      } catch (e) {}
+      if (typeof window.renderMoney === "function") window.renderMoney();
+      if (typeof window.loadPay === "function") window.loadPay();
+    }).catch(function () {});
   }
   function boot() {
-    if (document.getElementById("deps")) hookAdmin();
-    loadGameSettings().then(function (s) {
-      if (s) try { localStorage.setItem("ls_game_settings", JSON.stringify(s)); } catch (e) {}
-    });
+    if (document.getElementById("deps")) {
+      pullAdmin();
+      setInterval(pullAdmin, 6000);
+    }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
