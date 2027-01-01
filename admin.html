@@ -30,6 +30,11 @@ label{font-size:12px;color:#94a3b8}
 #gate{max-width:360px;margin:80px auto;padding:24px}
 #gate.hide,#panel.hide{display:none}
 #qrPrev{max-width:160px;margin-top:8px;display:none;border-radius:8px}
+.ss-lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);align-items:center;justify-content:center;padding:16px}
+.ss-lightbox.on{display:flex}
+.ss-lightbox img{max-width:min(96vw,900px);max-height:90vh;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff}
+.ss-lightbox .x{position:absolute;top:12px;right:16px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+.ss-thumb{cursor:zoom-in}
 </style></head><body>
 <div id="gate" class="wrap">
   <div class="card">
@@ -76,9 +81,13 @@ label{font-size:12px;color:#94a3b8}
   <button class="ok" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:12px;font-weight:700;cursor:pointer" onclick="adminAddChips()">+ Add</button>
   <p id="chipMsg" class="muted"></p></div></div>
 </div>
+<div class="ss-lightbox" id="ssLightbox" onclick="if(event.target===this)closeSs()">
+  <button type="button" class="x" onclick="closeSs()">Close</button>
+  <img id="ssFull" alt="full screenshot">
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="deposit-cloud.js?v=5"></script>
+<script src="deposit-cloud.js?v=6"></script>
 <script>
 (function(){
 var DEF_E='admin@ludosikka.com',DEF_P='Admin@1234',qrData='';
@@ -99,6 +108,8 @@ window.showTab=function(id){document.querySelectorAll('.panel').forEach(function
 function usersMap(){return read('joker_users',{})}
 function hist(){var h=read('joker_history',[]);return Array.isArray(h)?h:[]}
 function allUsersMerged(){var local=usersMap(),map={};Object.keys(local).forEach(function(ph){var u=local[ph];map[ph]={phone:ph,name:u.name||'Player',chips:Number(u.chips)||0}});return Object.keys(map).map(function(k){return map[k]})}
+function openSs(src){var box=document.getElementById('ssLightbox');var img=document.getElementById('ssFull');if(!box||!img)return;img.src=src;box.classList.add('on')}
+function closeSs(){var box=document.getElementById('ssLightbox');if(box)box.classList.remove('on');var img=document.getElementById('ssFull');if(img)img.removeAttribute('src')}
 function renderAll(){renderOverview();renderUsers();renderMoney();renderGames()}
 function mergeMoney(a,b){var x=read(a,[]),y=read(b,[]);if(!Array.isArray(x))x=[];if(!Array.isArray(y))y=[];var m={};x.concat(y).forEach(function(it){if(!it)return;var k=String(it.id||(it.phone+'_'+it.amount+'_'+(it.time||'')));if(!m[k])m[k]=it;else{if(it.proof&&!m[k].proof)m[k].proof=it.proof;if(it.hasProof)m[k].hasProof=true;}});return Object.keys(m).map(function(k){return m[k]}).sort(function(p,q){return String(q.time||'').localeCompare(String(p.time||''))});}
 function renderOverview(){var list=allUsersMerged(),bal=0;list.forEach(function(u){bal+=Number(u.chips)||0});var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),pend=0,appr=0,pendW=0;if(Array.isArray(deps))deps.forEach(function(d){if(d.status==='pending')pend++;if(d.status==='approved')appr+=Number(d.amount)||0});if(Array.isArray(wds))wds.forEach(function(d){if(d.status==='pending')pendW++});
@@ -120,13 +131,15 @@ function renderMoney(){
       function showProof(src){
         proofBox.innerHTML='';
         if(!src){proofBox.innerHTML='<span class="muted">No screenshot</span>';return;}
-        var a=document.createElement('a');a.href=src;a.target='_blank';a.rel='noopener';
         var img=document.createElement('img');
         img.alt='payment ss';
+        img.className='ss-thumb';
         img.style.cssText='max-width:240px;max-height:200px;border-radius:8px;border:1px solid #334155;display:block;background:#fff';
         img.src=src;
-        a.appendChild(img);proofBox.appendChild(a);
-        var cap=document.createElement('div');cap.className='muted';cap.textContent='Payment screenshot';proofBox.appendChild(cap);
+        img.title='Click for full size';
+        img.onclick=function(){openSs(src)};
+        proofBox.appendChild(img);
+        var cap=document.createElement('div');cap.className='muted';cap.textContent='Click image for full size';proofBox.appendChild(cap);
       }
       if(d.proof){ showProof(d.proof); }
       else {
