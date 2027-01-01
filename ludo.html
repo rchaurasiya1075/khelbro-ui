@@ -61,8 +61,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .res.lose{display:block;background:rgba(239,68,68,.12);border:1px solid #ef4444;color:#f87171}
 .dash{display:block;text-align:center;margin-top:16px;color:#64748b;font-size:13px;text-decoration:none}
 .home{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6%;padding:8%;background:#fff;border-radius:14%;z-index:1}
-.slot{position:relative;border-radius:50%;background:#eee8d8}
-.slot .tok{width:90%;height:90%;top:5%;left:5%}
+.slot{position:relative;border-radius:50%;background:#eee8d8}.slot .tok{width:90%;height:90%;top:5%;left:5%}
 .cell.ct{background:#fff}#c7_6{background:#ef4444}#c6_7{background:#22c55e}#c7_8{background:#facc15}#c8_7{background:#3b82f6}
 .ctrl{display:none}
 .arena .dice{width:54px;height:54px;padding:7px;border-radius:13px;flex-shrink:0;opacity:.45;background:linear-gradient(160deg,#fff,#dbe3ee);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);border:1px solid #fff;cursor:pointer}
@@ -77,8 +76,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <div class="top">Ludo Classic · Live Rooms</div>
   <div class="hdr">
     <div class="logo" onclick="try{if(window.markAfkLeave)markAfkLeave()}catch(e){};location.href='dashboard.html'">
-      <div class="lico">🎲</div>
-      <span>Ludo Sikka</span>
+      <div class="lico">🎲</div><span>Ludo Sikka</span>
     </div>
     <div style="display:flex;align-items:center;gap:8px">
       <span style="background:#1f2937;border:1px solid #374151;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px">🟡 <span id="hdrChips">0</span></span>
@@ -86,19 +84,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
   </div>
   <div class="screen on" id="sRooms">
-    <div class="rooms-head">
-      <h2>Live Rooms</h2>
-      <small id="roomTick">Updating…</small>
-    </div>
+    <div class="rooms-head"><h2>Live Rooms</h2><small id="roomTick">Updating…</small></div>
     <div id="roomList"></div>
-    <div class="create-bar">
-      <button class="bgo" onclick="showCreate()">+ Create Room</button>
-    </div>
+    <div class="create-bar"><button class="bgo" onclick="showCreate()">+ Create Room</button></div>
   </div>
   <div class="screen" id="s2">
     <div class="card">
       <h2>Create Room</h2>
-      <p class="sub">Players choose karo · Random bet room</p>
+      <p class="sub">Players choose karo · Random bet</p>
       <div class="row">
         <button class="obtn on" id="b2" onclick="setPC(2)">2 Players</button>
         <button class="obtn" id="b4" onclick="setPC(4)">4 Players</button>
@@ -108,11 +101,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     </div>
   </div>
   <div class="screen" id="s3">
-    <div class="match">
-      <div class="spin"></div>
-      <p>Matching…</p>
-      <div class="names" id="matchNames"></div>
-    </div>
+    <div class="match"><div class="spin"></div><p>Matching…</p><div class="names" id="matchNames"></div></div>
   </div>
   <div id="game">
     <div class="arena">
@@ -126,17 +115,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     <div class="st" id="status">Your turn</div>
     <div id="turnTimer" style="display:none;max-width:360px;margin:10px auto 0;padding:0 12px">
       <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;margin-bottom:4px">
-        <span id="timerText">20s</span>
-        <span id="missText">Auto left: 5/5</span>
+        <span id="timerText">20s</span><span id="missText">Auto left: 5/5</span>
       </div>
       <div style="height:8px;background:#1f2937;border-radius:999px;overflow:hidden">
-        <div class="fill" style="height:100%;width:100%;background:#22c55e;transition:width .25s linear,background .25s"></div>
+        <div class="fill" style="height:100%;width:100%;background:#22c55e;transition:width .25s linear"></div>
       </div>
     </div>
     <div class="res" id="result"></div>
     <a class="dash" href="dashboard.html" onclick="try{if(window.markAfkLeave)markAfkLeave()}catch(e){}">← Dashboard</a>
   </div>
-<script src="ludo-play.js?v=rooms1"></script>
+<script src="ludo-play.js?v=rooms2"></script>
+<script src="ludo-rooms.js?v=1"></script>
 <script src="ludo-afk.js?v=2"></script>
 </body>
 </html>
