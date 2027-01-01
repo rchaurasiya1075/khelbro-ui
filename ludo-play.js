@@ -12,6 +12,59 @@
   function randRoom(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<6;i++)s+=c.charAt(Math.floor(Math.random()*c.length));return s;}
   function pickBet(chips){var p=BET_POOL.slice().sort(function(){return Math.random()-0.5;});for(var i=0;i<p.length;i++)if(p[i]<=chips)return p[i];return 0;}
   function pickNames(n){var p=REAL_NAMES.slice(),o=[],u={};while(o.length<n&&p.length){var i=Math.floor(Math.random()*p.length),nm=p.splice(i,1)[0];if(!u[nm]){u[nm]=1;o.push(nm);}}return o;}
+
+  var liveRooms=[];
+  function genRooms(){
+    var n=8+Math.floor(Math.random()*5),rooms=[],used={};
+    for(var i=0;i<n;i++){
+      var code=randRoom();while(used[code])code=randRoom();used[code]=1;
+      var need=Math.random()<0.55?2:4;
+      var filled=1+Math.floor(Math.random()*(need-1));if(filled<1)filled=1;
+      var hostNames=pickNames(Math.max(1,filled));
+      rooms.push({code:code,pc:need,filled:filled,bet:BET_POOL[Math.floor(Math.random()*BET_POOL.length)],host:hostNames[0],players:hostNames});
+    }
+    rooms.sort(function(){return Math.random()-0.5;});
+    liveRooms=rooms;return rooms;
+  }
+  function renderRooms(){
+    var el=document.getElementById('roomList'),tick=document.getElementById('roomTick');
+    if(!el)return;
+    var rooms=genRooms(),h='';
+    rooms.forEach(function(r,idx){
+      var names=r.players.slice(0,3).join(', ');if(r.players.length>3)names+='…';
+      h+='<div class="room"><div class="meta"><div class="code">'+r.code+'</div><div class="info">🟡 ₹'+r.bet+' · '+r.pc+'P · '+r.filled+'/'+r.pc+' · '+names+'</div></div><button type="button" class="join" data-i="'+idx+'">Join</button></div>';
+    });
+    el.innerHTML=h;
+    el.querySelectorAll('.join').forEach(function(btn){btn.onclick=function(){joinRoom(liveRooms[Number(btn.getAttribute('data-i'))]);};});
+    if(tick)tick.textContent=rooms.length+' tables · live';
+  }
+  window.showRooms=function(){var s2=document.getElementById('s2'),s3=document.getElementById('s3'),sr=document.getElementById('sRooms');if(s2)s2.classList.remove('on');if(s3)s3.classList.remove('on');if(sr)sr.classList.add('on');renderRooms();};
+  window.showCreate=function(){var sr=document.getElementById('sRooms'),s2=document.getElementById('s2');if(sr)sr.classList.remove('on');if(s2)s2.classList.add('on');};
+  window.joinRoom=function(room){
+    if(!room)return;refreshUser();
+    var chips=Number(user&&user.chips)||0;
+    if(chips<room.bet){alert('Is room ke liye ₹'+room.bet+' chips chahiye');return;}
+    try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');if(m.all||m.ludo){alert('Maintenance');return;}}catch(e){}
+    bet=room.bet;pc=room.pc;roomCode=room.code;
+    var needOpp=pc-1,names=(room.players||[]).slice();
+    while(names.length<needOpp)names=names.concat(pickNames(needOpp-names.length));
+    names=names.slice(0,needOpp);
+    var sr=document.getElementById('sRooms');if(sr)sr.classList.remove('on');
+    document.getElementById('s2').classList.remove('on');
+    document.getElementById('s3').classList.add('on');
+    var title=document.querySelector('#s3 .match p');if(title)title.textContent='Joining '+roomCode+' · ₹'+bet;
+    var el=document.getElementById('matchNames');
+    el.innerHTML='<div style="margin-bottom:8px;color:#c4b5fd;font-weight:700">Room '+roomCode+'</div>';
+    names.forEach(function(nm){el.innerHTML+='<div style="margin:4px 0">✅ '+nm+' already in table</div>';});
+    el.innerHTML+='<div style="margin-top:8px;color:#86efac">Aap join kar rahe ho…</div>';
+    players=[{name:(user&&user.name)||'You',color:'blue',bot:false,tokens:[-1,-1,-1,-1],done:0,last:0}];
+    var cols=pc===2?['green']:['red','green','yellow'];
+    for(var i=0;i<needOpp;i++)players.push({name:names[i],color:cols[i],bot:true,tokens:[-1,-1,-1,-1],done:0,last:0});
+    setTimeout(beginGame,900+Math.random()*600);
+  };
+  setInterval(function(){var s=document.getElementById('sRooms');if(s&&s.classList.contains('on'))renderRooms();},4000);
+  setTimeout(renderRooms,200);
+
   function gameMode(){try{return (JSON.parse(localStorage.getItem('ls_game_settings')||'{}').mode)||'fair';}catch(e){return 'fair';}}
   function smartDice(){var mode=gameMode(),r=Math.random();if(mode==='tangle'){if(r<0.15)return 6;if(r<0.3)return 1;return 2+Math.floor(Math.random()*4);}return 1+Math.floor(Math.random()*6);}
 
@@ -37,6 +90,7 @@
     if(!bet){alert('Minimum 50 chips chahiye');return;}
     roomCode=randRoom();
     var need=pc-1,names=pickNames(need);
+    var sr=document.getElementById('sRooms');if(sr)sr.classList.remove('on');
     document.getElementById('s2').classList.remove('on');
     document.getElementById('s3').classList.add('on');
     var title=document.querySelector('#s3 .match p');
@@ -107,20 +161,8 @@
   function next(){cur=(cur+1)%players.length;canRoll=true;dice=0;sixCount=0;renderBar();var p=players[cur];status(seatName(p)+' ki baari…');updBtn();saveLive();if(p.bot&&!over)setTimeout(botTurn,700+Math.random()*800);else armTurnTimer();}
   function clearTurnTimer(){if(turnTimer){clearInterval(turnTimer);turnTimer=null;}hideTimerUI();}
   function armTurnTimer(){clearTurnTimer();var p=players[cur];if(over||!p||p.bot)return;turnLeft=20;updateTimerUI();turnTimer=setInterval(function(){if(over){clearTurnTimer();return;}turnLeft--;updateTimerUI();if(turnLeft<=0){clearTurnTimer();missed++;if(missed>=5){forfeit();return;}autoUserTurn();}},1000);}
-  function updateTimerUI(){
-    var bar=document.getElementById('turnTimer');
-    var txt=document.getElementById('timerText');
-    var miss=document.getElementById('missText');
-    if(bar){
-      bar.style.display='block';
-      var pct=Math.max(0,Math.min(100,(turnLeft/20)*100));
-      var fill=bar.querySelector('.fill');
-      if(fill){fill.style.width=pct+'%';fill.style.background=turnLeft<=5?'#ef4444':(turnLeft<=10?'#f59e0b':'#22c55e');}
-    }
-    if(txt) txt.textContent=turnLeft+'s';
-    if(miss) miss.textContent='Auto left: '+(5-missed)+'/5';
-  }
-  function hideTimerUI(){var bar=document.getElementById('turnTimer');if(bar) bar.style.display='none';}
+  function updateTimerUI(){var bar=document.getElementById('turnTimer');var txt=document.getElementById('timerText');var miss=document.getElementById('missText');if(bar){bar.style.display='block';var pct=Math.max(0,Math.min(100,(turnLeft/20)*100));var fill=bar.querySelector('.fill');if(fill){fill.style.width=pct+'%';fill.style.background=turnLeft<=5?'#ef4444':(turnLeft<=10?'#f59e0b':'#22c55e');}}if(txt)txt.textContent=turnLeft+'s';if(miss)miss.textContent='Auto left: '+(5-missed)+'/5';}
+  function hideTimerUI(){var bar=document.getElementById('turnTimer');if(bar)bar.style.display='none';}
   function autoUserTurn(){if(over||!players[cur]||players[cur].bot)return;autoThis=true;if(!canRoll){var mov=movable(players[cur],dice);if(mov.length){doMove(cur,smartChoice(players[cur],mov,dice),dice);return;}}canRoll=false;status('Time over — auto chal '+missed+'/5',true);updateTimerUI();animateRoll(afterRoll);}
   function forfeit(){clearTurnTimer();var wi=0;for(var i=0;i<players.length;i++)if(players[i].bot){wi=i;break;}status('5 auto moves khatam — aap haar gaye',true);hideTimerUI();endGame(wi);}
   function botTurn(){if(over||!players[cur]||!players[cur].bot)return;status(seatName(players[cur])+' dice roll…',true);animateRoll(function(){canRoll=false;setTimeout(afterRoll,250);});}
@@ -130,46 +172,28 @@
   window.doRejoin=function(){
     try{
       var saved=JSON.parse(localStorage.getItem('joker_live')||'null');
-      if(!saved||!saved.active||saved.over||saved.settled) return false;
-      if(user&&saved.phone&&saved.phone!==user.phone) return false;
-      if(!saved.players||!saved.players.length) return false;
-      bet=saved.bet;pc=saved.pc;players=saved.players;
-      cur=saved.cur||0;sixCount=saved.sixCount||0;roomCode=saved.room||'';
+      if(!saved||!saved.active||saved.over||saved.settled)return false;
+      if(user&&saved.phone&&saved.phone!==user.phone)return false;
+      if(!saved.players||!saved.players.length)return false;
+      bet=saved.bet;pc=saved.pc;players=saved.players;cur=saved.cur||0;sixCount=saved.sixCount||0;roomCode=saved.room||'';
       missed=Number(saved.missed)||0;
-      if(saved.afk){
-        var autoMs=saved.autoMs||20000;
-        var base=saved.afkAt||saved.saved||Date.now();
-        var extra=Math.floor((Date.now()-base)/autoMs);
-        missed=Math.min(5,missed+Math.max(0,extra));
-      }
+      if(saved.afk){var autoMs=saved.autoMs||20000;var base=saved.afkAt||saved.saved||Date.now();var extra=Math.floor((Date.now()-base)/autoMs);missed=Math.min(5,missed+Math.max(0,extra));}
+      var sr=document.getElementById('sRooms');if(sr)sr.classList.remove('on');
       var s2=document.getElementById('s2');if(s2)s2.classList.remove('on');
       var s3=document.getElementById('s3');if(s3)s3.classList.remove('on');
-      var game=document.getElementById('game');if(game)game.style.display='block';
+      document.getElementById('game').style.display='block';
       buildBoard();renderToks();renderBar();
-      if(missed>=5){
-        status('5 auto moves (AFK) — aap haar gaye',true);
-        var wi=0;for(var i=0;i<players.length;i++)if(players[i].bot){wi=i;break;}
-        endGame(wi);return true;
-      }
-      over=false;canRoll=true;autoThis=false;
-      saveLive({afk:false,afkAt:null,rejoin:true});
+      if(missed>=5){status('5 auto moves (AFK) — aap haar gaye',true);var wi=0;for(var i=0;i<players.length;i++)if(players[i].bot){wi=i;break;}endGame(wi);return true;}
+      over=false;canRoll=true;autoThis=false;saveLive({afk:false,afkAt:null,rejoin:true});
       status('Wapas aa gaye — Auto left '+(5-missed)+'/5 — aapki baari');
-      updBtn();
-      if(players[cur]&&players[cur].bot)setTimeout(botTurn,600);else armTurnTimer();
-      return true;
+      updBtn();if(players[cur]&&players[cur].bot)setTimeout(botTurn,600);else armTurnTimer();return true;
     }catch(e){console.error(e);return false;}
   };
 
-  function markAfkLeave(){
-    if(over||!players.length) return;
-    var left=Math.max(0,5-missed);
-    saveLive({afk:true,afkAt:Date.now(),afkLeft:left,autoMs:20000,deadline:Date.now()+(left>0?left*20000:3000)});
-  }
+  function markAfkLeave(){if(over||!players.length)return;var left=Math.max(0,5-missed);saveLive({afk:true,afkAt:Date.now(),afkLeft:left,autoMs:20000,deadline:Date.now()+(left>0?left*20000:3000)});}
   window.markAfkLeave=markAfkLeave;
   window.addEventListener('pagehide',function(){try{markAfkLeave();}catch(e){}});
-  document.addEventListener('visibilitychange',function(){
-    if(document.visibilityState==='hidden'){try{markAfkLeave();}catch(e){}}
-  });
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){try{markAfkLeave();}catch(e){}}});
 
   try{
     var saved0=JSON.parse(localStorage.getItem('joker_live')||'null');
