@@ -14,7 +14,7 @@
 .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .stat{background:#0b1120;border:1px solid #1f2937;border-radius:12px;padding:14px;text-align:center}
 .stat .n{font-size:18px;font-weight:800;color:#c4b5fd}.stat .l{font-size:11px;color:#64748b;margin-top:4px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #1e2740;flex-wrap:wrap}
+.row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #1e2740;flex-wrap:wrap}
 .row:last-child{border-bottom:none}
 .meta{font-size:13px;flex:1;min-width:180px}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
@@ -52,8 +52,7 @@ label{font-size:12px;color:#94a3b8}
   </div>
   <div class="panel on" id="tab-overview"><div class="card"><h2>Overview</h2><div class="stats" id="ovStats"></div></div></div>
   <div class="panel" id="tab-users"><div class="card"><h2>Users</h2>
-  <input id="userQ" placeholder="Search name / phone" oninput="renderUsers()">
-  <div id="userList"></div></div></div>
+  <input id="userQ" placeholder="Search name / phone" oninput="renderUsers()"><div id="userList"></div></div></div>
   <div class="panel" id="tab-money"><div class="card"><h2>Deposits</h2><div id="deps"></div></div>
   <div class="card"><h2>Withdrawals</h2><div id="wds"></div></div></div>
   <div class="panel" id="tab-games"><div class="card"><h2>Recent Games</h2><div id="liveGames"></div></div></div>
@@ -67,19 +66,19 @@ label{font-size:12px;color:#94a3b8}
   <div class="panel" id="tab-maint"><div class="card"><h2>Maintenance</h2>
   <label><input type="checkbox" id="mAll"> All games</label><br><br>
   <label><input type="checkbox" id="mLudo"> Ludo</label><br><br>
-  <label>Message</label><input id="mMsg" placeholder="Server update…">
+  <label>Message</label><input id="mMsg">
   <button class="go" style="width:100%;margin-top:8px" onclick="saveMaint()">Save</button>
   <p id="mMsgOut" class="muted"></p></div>
   <div class="card"><h2>Manual Chips</h2>
   <label>Phone</label><input id="chipPhone">
   <label>Amount</label><input id="chipAmt" type="number">
   <button class="go" style="width:100%;margin-top:8px" onclick="adminSetChips()">Set Chips</button>
-  <button class="ok" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:12px;font-weight:700;cursor:pointer" onclick="adminAddChips()">+ Add Chips</button>
+  <button class="ok" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:12px;font-weight:700;cursor:pointer" onclick="adminAddChips()">+ Add</button>
   <p id="chipMsg" class="muted"></p></div></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="deposit-cloud.js?v=4"></script>
+<script src="deposit-cloud.js?v=5"></script>
 <script>
 (function(){
 var DEF_E='admin@ludosikka.com',DEF_P='Admin@1234',qrData='';
@@ -95,55 +94,89 @@ function openPanel(){
   document.getElementById('gate').classList.add('hide');
   document.getElementById('panel').classList.remove('hide');
   loadPay();loadMaint();renderAll();
-  if(window.LSCloud&&LSCloud.listDeposits){
-    Promise.all([LSCloud.listDeposits(),LSCloud.listWithdrawals(),LSCloud.loadPay()]).then(function(r){
-      function mergeKey(key, cloudRows){
-        var local=read(key,[]); if(!Array.isArray(local))local=[]; if(!Array.isArray(cloudRows))cloudRows=[];
-        var m={};
-        local.concat(cloudRows).forEach(function(it){
-          if(!it)return;
-          var k=it.id||(String(it.phone)+'_'+String(it.amount)+'_'+String(it.time||''));
-          if(!m[k]) m[k]=it;
-          else {
-            if(it.proof&&!m[k].proof) m[k].proof=it.proof;
-            if(it.hasProof) m[k].hasProof=true;
-            if(it.status&&m[k].status==='pending'&&it.status!=='pending') m[k].status=it.status;
-          }
-        });
-        return Object.keys(m).map(function(k){return m[k]}).sort(function(x,y){return String(y.time||'').localeCompare(String(x.time||''))});
-      }
-      write('joker_deposits', mergeKey('joker_deposits', r[0]||[]));
-      write('joker_withdrawals', mergeKey('joker_withdrawals', r[1]||[]));
-      if(r[2]){write('ls_payment',r[2]);write('joker_pay',r[2]);loadPay()}
-      renderMoney();renderOverview();
-    }).catch(function(){});
-  }
 }
 window.showTab=function(id){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-t')===id)});var el=document.getElementById('tab-'+id);if(el)el.classList.add('on');renderAll()};
 function usersMap(){return read('joker_users',{})}
 function hist(){var h=read('joker_history',[]);return Array.isArray(h)?h:[]}
-function allUsersMerged(){var local=usersMap(),map={};Object.keys(local).forEach(function(ph){var u=local[ph];map[ph]={key:ph,phone:ph,name:u.name||'Player',chips:Number(u.chips)||0}});return Object.keys(map).map(function(k){return map[k]})}
+function allUsersMerged(){var local=usersMap(),map={};Object.keys(local).forEach(function(ph){var u=local[ph];map[ph]={phone:ph,name:u.name||'Player',chips:Number(u.chips)||0}});return Object.keys(map).map(function(k){return map[k]})}
 function renderAll(){renderOverview();renderUsers();renderMoney();renderGames()}
+function mergeMoney(a,b){var x=read(a,[]),y=read(b,[]);if(!Array.isArray(x))x=[];if(!Array.isArray(y))y=[];var m={};x.concat(y).forEach(function(it){if(!it)return;var k=String(it.id||(it.phone+'_'+it.amount+'_'+(it.time||'')));if(!m[k])m[k]=it;else{if(it.proof&&!m[k].proof)m[k].proof=it.proof;if(it.hasProof)m[k].hasProof=true;}});return Object.keys(m).map(function(k){return m[k]}).sort(function(p,q){return String(q.time||'').localeCompare(String(p.time||''))});}
 function renderOverview(){var list=allUsersMerged(),bal=0;list.forEach(function(u){bal+=Number(u.chips)||0});var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),pend=0,appr=0,pendW=0;if(Array.isArray(deps))deps.forEach(function(d){if(d.status==='pending')pend++;if(d.status==='approved')appr+=Number(d.amount)||0});if(Array.isArray(wds))wds.forEach(function(d){if(d.status==='pending')pendW++});
 document.getElementById('ovStats').innerHTML='<div class="stat"><div class="n">'+list.length+'</div><div class="l">Users</div></div><div class="stat"><div class="n">'+bal.toLocaleString()+'</div><div class="l">Balance</div></div><div class="stat"><div class="n">'+appr.toLocaleString()+'</div><div class="l">Approved dep</div></div><div class="stat"><div class="n">'+pend+'</div><div class="l">Pending dep</div></div><div class="stat"><div class="n">'+pendW+'</div><div class="l">Pending WD</div></div>'}
 function renderGames(){var box=document.getElementById('liveGames'),h=hist().slice(0,40);if(!h.length)box.innerHTML='<div class="empty">No games</div>';else{box.innerHTML='';h.forEach(function(g){var b=g.result==='win'?'b-green':(g.result==='lose'?'b-red':'b-blue');var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+b+'">'+(g.result||'?')+'</span> Ludo · '+(g.bet||0)+' · '+(g.phone||'')+'</div>';box.appendChild(row)})}}
 window.renderUsers=function(){var q=(document.getElementById('userQ').value||'').toLowerCase(),list=allUsersMerged(),el=document.getElementById('userList');el.innerHTML='';var n=0;list.forEach(function(u){var hay=((u.name||'')+' '+(u.phone||'')).toLowerCase();if(q&&hay.indexOf(q)<0)return;n++;var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><b>'+(u.name||'Player')+'</b><br><span class="muted">📱 '+(u.phone||'-')+' · 🟡 '+(u.chips||0)+'</span></div>';el.appendChild(row)});if(!n)el.innerHTML='<div class="empty">No users</div>'};
-function mergeMoney(a,b){var x=read(a,[]),y=read(b,[]);if(!Array.isArray(x))x=[];if(!Array.isArray(y))y=[];var m={};x.concat(y).forEach(function(it){if(!it)return;var k=it.id||(String(it.phone)+'_'+String(it.amount)+'_'+String(it.time||''));if(!m[k])m[k]=it;else{if(it.proof&&!m[k].proof)m[k].proof=it.proof;if(it.hasProof)m[k].hasProof=true;}});return Object.keys(m).map(function(k){return m[k]}).sort(function(p,q){return String(q.time||'').localeCompare(String(p.time||''))});}
-function renderMoney(){var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),depsEl=document.getElementById('deps'),wdsEl=document.getElementById('wds');
-if(!Array.isArray(deps)||!deps.length)depsEl.innerHTML='<div class="empty">No deposits</div>';else{depsEl.innerHTML='';deps.slice(0,40).forEach(function(d){var row=document.createElement('div');row.className='row';var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');
-var proofHtml='';
-if(d.proof){proofHtml='<br><a href="'+d.proof+'" target="_blank" rel="noopener"><img src="'+d.proof+'" alt="ss" style="max-width:220px;max-height:180px;margin-top:8px;border-radius:8px;border:1px solid #334155;display:block;background:#fff"/></a><span class="muted">Payment screenshot</span>';}
-else if(d.hasProof){proofHtml='<br><span class="muted" style="color:#fbbf24">Proof cloud me — wait / refresh</span>';}
-else{proofHtml='<br><span class="muted">No screenshot</span>';}
-row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.name||'')+' · '+(d.phone||'')+'<br><span class="muted">'+(d.upi||'')+' · '+(d.time?new Date(d.time).toLocaleString():'')+'</span>'+proofHtml+'</div>';
-if(st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='ok';ok.textContent='Approve';ok.onclick=function(){approveDep(d)};var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectDep(d)};acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts)}depsEl.appendChild(row)})}
-if(!Array.isArray(wds)||!wds.length)wdsEl.innerHTML='<div class="empty">No withdrawals</div>';else{wdsEl.innerHTML='';wds.slice(0,40).forEach(function(d){var row=document.createElement('div');row.className='row';var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');
-row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.name||'')+' · '+(d.phone||'')+'<br><span class="muted">'+(d.time?new Date(d.time).toLocaleString():'')+'</span></div>';
-if(st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='ok';ok.textContent='Paid';ok.onclick=function(){approveWd(d)};var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectWd(d)};acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts)}wdsEl.appendChild(row)})}}
-function approveDep(d){var list=mergeMoney('joker_deposits','ludosikka_deposits'),item=list.find(function(x){return x.id===d.id||(x.phone===d.phone&&x.amount===d.amount&&x.time===d.time)});if(!item)item=list.find(function(x){return x.id===d.id||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='approved';var users=usersMap();if(users[item.phone]){users[item.phone].chips=(Number(users[item.phone].chips)||0)+(Number(item.amount)||0);write('joker_users',users);try{var ju=JSON.parse(localStorage.getItem('joker_user')||'{}');if(ju.phone===item.phone){ju.chips=users[item.phone].chips;localStorage.setItem('joker_user',JSON.stringify(ju))}}catch(e){}}write('joker_deposits',list);if(window.LSCloud&&LSCloud.setStatus)LSCloud.setStatus(item.id,'approved').catch(function(){});renderMoney();renderOverview()}
-function rejectDep(d){var list=mergeMoney('joker_deposits','ludosikka_deposits'),item=list.find(function(x){return x.id===d.id||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='rejected';write('joker_deposits',list);if(window.LSCloud&&LSCloud.setStatus)LSCloud.setStatus(item.id,'rejected').catch(function(){});renderMoney();renderOverview()}
-function approveWd(d){var list=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),item=list.find(function(x){return x.id===d.id||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='approved';write('joker_withdrawals',list);if(window.LSCloud&&LSCloud.setWithdrawStatus)LSCloud.setWithdrawStatus(item.id,'approved').catch(function(){});renderMoney();renderOverview()}
-function rejectWd(d){var list=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),item=list.find(function(x){return x.id===d.id||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='rejected';var users=usersMap();if(users[item.phone]){users[item.phone].chips=(Number(users[item.phone].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_withdrawals',list);if(window.LSCloud&&LSCloud.setWithdrawStatus)LSCloud.setWithdrawStatus(item.id,'rejected').catch(function(){});renderMoney();renderOverview()}
+function renderMoney(){
+  var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals');
+  var depsEl=document.getElementById('deps'),wdsEl=document.getElementById('wds');
+  if(!Array.isArray(deps)||!deps.length){depsEl.innerHTML='<div class="empty">No deposits</div>';}
+  else{
+    depsEl.innerHTML='';
+    deps.slice(0,40).forEach(function(d){
+      var row=document.createElement('div');row.className='row';
+      var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');
+      var meta=document.createElement('div');meta.className='meta';
+      meta.innerHTML='<span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.name||'')+' · '+(d.phone||'')+'<br><span class="muted">'+(d.upi||'')+' · '+(d.time?new Date(d.time).toLocaleString():'')+'</span>';
+      var proofBox=document.createElement('div');proofBox.style.marginTop='8px';
+      function showProof(src){
+        proofBox.innerHTML='';
+        if(!src){proofBox.innerHTML='<span class="muted">No screenshot</span>';return;}
+        var a=document.createElement('a');a.href=src;a.target='_blank';a.rel='noopener';
+        var img=document.createElement('img');
+        img.alt='payment ss';
+        img.style.cssText='max-width:240px;max-height:200px;border-radius:8px;border:1px solid #334155;display:block;background:#fff';
+        img.src=src;
+        a.appendChild(img);proofBox.appendChild(a);
+        var cap=document.createElement('div');cap.className='muted';cap.textContent='Payment screenshot';proofBox.appendChild(cap);
+      }
+      if(d.proof){ showProof(d.proof); }
+      else {
+        proofBox.innerHTML='<span class="muted">Loading screenshot…</span>';
+        if(window.LSCloud&&LSCloud.fetchProof&&d.id){
+          LSCloud.fetchProof(d.id).then(function(p){
+            if(p){
+              d.proof=p;
+              showProof(p);
+              try{
+                var all=read('joker_deposits',[]);
+                var it=all.find(function(x){return String(x.id)===String(d.id)});
+                if(it){it.proof=p;write('joker_deposits',all);}
+              }catch(e){}
+            } else showProof('');
+          }).catch(function(){showProof('');});
+        } else showProof('');
+      }
+      meta.appendChild(proofBox);
+      row.appendChild(meta);
+      if(st==='pending'){
+        var acts=document.createElement('div');acts.className='acts';
+        var ok=document.createElement('button');ok.className='ok';ok.textContent='Approve';ok.onclick=function(){approveDep(d)};
+        var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectDep(d)};
+        acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts);
+      }
+      depsEl.appendChild(row);
+    });
+  }
+  if(!Array.isArray(wds)||!wds.length){wdsEl.innerHTML='<div class="empty">No withdrawals</div>';}
+  else{
+    wdsEl.innerHTML='';
+    wds.slice(0,40).forEach(function(d){
+      var row=document.createElement('div');row.className='row';
+      var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');
+      row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.name||'')+' · '+(d.phone||'')+'<br><span class="muted">'+(d.time?new Date(d.time).toLocaleString():'')+'</span></div>';
+      if(st==='pending'){
+        var acts=document.createElement('div');acts.className='acts';
+        var ok=document.createElement('button');ok.className='ok';ok.textContent='Paid';ok.onclick=function(){approveWd(d)};
+        var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectWd(d)};
+        acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts);
+      }
+      wdsEl.appendChild(row);
+    });
+  }
+}
+function approveDep(d){var list=mergeMoney('joker_deposits','ludosikka_deposits'),item=list.find(function(x){return String(x.id)===String(d.id)||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='approved';var users=usersMap();if(users[item.phone]){users[item.phone].chips=(Number(users[item.phone].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_deposits',list);if(window.LSCloud&&LSCloud.setStatus)LSCloud.setStatus(item.id,'approved').catch(function(){});renderMoney();renderOverview()}
+function rejectDep(d){var list=mergeMoney('joker_deposits','ludosikka_deposits'),item=list.find(function(x){return String(x.id)===String(d.id)||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='rejected';write('joker_deposits',list);if(window.LSCloud&&LSCloud.setStatus)LSCloud.setStatus(item.id,'rejected').catch(function(){});renderMoney();renderOverview()}
+function approveWd(d){var list=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),item=list.find(function(x){return String(x.id)===String(d.id)||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='approved';write('joker_withdrawals',list);if(window.LSCloud&&LSCloud.setWithdrawStatus)LSCloud.setWithdrawStatus(item.id,'approved').catch(function(){});renderMoney();renderOverview()}
+function rejectWd(d){var list=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),item=list.find(function(x){return String(x.id)===String(d.id)||(x.phone===d.phone&&x.amount===d.amount)});if(!item)return;item.status='rejected';var users=usersMap();if(users[item.phone]){users[item.phone].chips=(Number(users[item.phone].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_withdrawals',list);if(window.LSCloud&&LSCloud.setWithdrawStatus)LSCloud.setWithdrawStatus(item.id,'rejected').catch(function(){});renderMoney();renderOverview()}
 function loadPay(){var p=read('ls_payment',{});document.getElementById('upi').value=p.upi||'';document.getElementById('payName').value=p.name||'';qrData=p.qr||'';var img=document.getElementById('qrPrev');if(qrData){img.src=qrData;img.style.display='block'}}
 window.savePay=function(){write('ls_payment',{upi:document.getElementById('upi').value.trim(),name:document.getElementById('payName').value.trim(),qr:qrData||''});write('joker_pay',read('ls_payment',{}));document.getElementById('payMsg').textContent='Saved';if(window.LSCloud&&LSCloud.savePay)LSCloud.savePay(read('ls_payment',{})).then(function(){document.getElementById('payMsg').textContent='Saved + cloud'}).catch(function(){})};
 document.getElementById('qrFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){qrData=r.result;var img=document.getElementById('qrPrev');img.src=qrData;img.style.display='block'};r.readAsDataURL(f)});
