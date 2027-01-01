@@ -42,7 +42,7 @@
   document.getElementById('spin-btn').addEventListener('click',spin);
   document.getElementById('bet-minus').addEventListener('click',function(){if(betIdx>0){betIdx--;updateUI()}});
   document.getElementById('bet-plus').addEventListener('click',function(){if(betIdx<BET_STEPS.length-1){betIdx++;updateUI()}});
-  document.getElementById('recharge-btn').addEventListener('click',function(){alert('Deposit dashboard se karo');location.href='dashboard.html'});
+  document.getElementById('recharge-btn').addEventListener('click',function(e){e.preventDefault();if(window.LSDeposit)LSDeposit.open();else if(window.openDeposit)openDeposit();});
   document.getElementById('auto-btn').addEventListener('click',function(){autoSpin=!autoSpin;document.getElementById('auto-btn').classList.toggle('active',autoSpin);document.getElementById('auto-btn').textContent=autoSpin?'Stop Auto':'Auto Spin';if(autoSpin&&!isSpinning)spin()});
   document.getElementById('sound-btn').addEventListener('click',function(e){soundOn=!soundOn;e.target.textContent=soundOn?'🔊 Sound ON':'🔇 Sound OFF'});
   var modal=document.getElementById('paytable-modal');
