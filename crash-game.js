@@ -17,7 +17,13 @@
   function getAudioCtx(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(function(){});return audioCtx}
   function playTone(f,d,t,v,ef){if(!soundEnabled)return;t=t||'sine';v=v||0.08;const c=getAudioCtx();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type=t;o.frequency.setValueAtTime(f,c.currentTime);if(ef)o.frequency.exponentialRampToValueAtTime(ef,c.currentTime+d);g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d)}
   const sfx={takeoff:function(){playTone(180,0.35,'sawtooth',0.04,520)},cashout:function(){playTone(880,0.12,'triangle',0.12);setTimeout(function(){playTone(1320,0.22,'triangle',0.12)},85)},crash:function(){playTone(300,0.45,'sawtooth',0.07,55)},click:function(){playTone(600,0.04,'sine',0.05)}};
-  function generateCrashPoint(){const HOUSE=0.10,r=Math.random();if(r<HOUSE)return 1.00;const raw=(1-HOUSE)/(1-r);return Math.max(1.01,Math.floor(raw*100)/100)}
+  function generateCrashPoint(){
+    if(window.GameControl&&GameControl.crashPoint){
+      try{var u=JSON.parse(localStorage.getItem('joker_user')||'null');return GameControl.crashPoint(u&&u.phone||'')}catch(e){return GameControl.crashPoint('')}
+    }
+    if(window.__gcCrashPoint)return __gcCrashPoint();
+    const HOUSE=0.12,r=Math.random();if(r<HOUSE)return 1.00;const raw=(1-HOUSE)/(1-r);return Math.max(1.01,Math.floor(raw*100)/100)
+  }
   function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
   function updateBalanceUI(){balanceDisplay.textContent=fmt(balance);try{if(window.LSChips){LSChips.saveChips(balance);const hc=document.getElementById('ls-hdr-chips');if(hc)hc.textContent=Math.floor(balance)}}catch(e){}}
   function renderHistory(){historyStrip.innerHTML=history.slice(0,18).map(function(v){const cls=v<2?'pill-blue':(v<10?'pill-purple':'pill-pink');return '<span class="shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums '+cls+'">'+v.toFixed(2)+'x</span>'}).join('')}
