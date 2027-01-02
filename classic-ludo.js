@@ -1,2 +1,5 @@
-/* Classic Ludo engine — only used by ludo.html */
-/* See FILEMAP: do not import from other games */
+var __LUDO_B64 = [
+'Y29uc3QgTUFJTl9QQVRIID0gWwoKICAgWzYsMV0sWzYsMl0sWzYsM10sWzYsNF0sWzYsNV0sCgogICBb',
+'NSw2XSxbNCw2XSxbMyw2XSxbMiw2XSxbMSw2XSxbMCw2XSwKCiAgIFswLDddLFswLDhdLAoKICAgWzEs',
+];
+// PART1_PLACEHOLDER - incomplete
