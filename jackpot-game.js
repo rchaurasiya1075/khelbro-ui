@@ -98,7 +98,7 @@ const WEDGES = [
     };
 
     const canvas = document.getElementById('wheel-canvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas ? canvas.getContext('2d') : null;
     const pointerWrap = document.getElementById('pointer-wrap');
     const balanceDisplay = document.getElementById('balance-display');
     const lastWinDisplay = document.getElementById('last-win-display');
@@ -112,6 +112,7 @@ const WEDGES = [
     const winOverlayAmount = document.getElementById('win-overlay-amount');
 
     function drawWheel() {
+      if (!canvas || !ctx) return;
       const w = canvas.width;
       const h = canvas.height;
       const cx = w / 2;
@@ -180,7 +181,7 @@ const WEDGES = [
       }
       ctx.restore();
       const hubOuter = ctx.createRadialGradient(cx - 10, cy - 10, 6, cx, cy, R * 0.21);
-      hubOuter.addColorStop(0, '#ffffff');
+      hubOuter.addColorStop(0, '#ffffff';
       hubOuter.addColorStop(0.5, '#facc15');
       hubOuter.addColorStop(1, '#713f12');
       ctx.beginPath();
@@ -207,13 +208,17 @@ const WEDGES = [
     setInterval(() => { bulbPhase = (bulbPhase + 1) % 2; drawWheel(); }, 360);
 
     function updateUI() {
-      balanceDisplay.textContent = String(Math.floor(balance));
-      lastWinDisplay.textContent = `₹${Math.floor(lastWin)}`;
-      document.getElementById('jp-mini').textContent = `₹${jackpots.mini.toFixed(2)}`;
-      document.getElementById('jp-minor').textContent = `₹${jackpots.minor.toFixed(2)}`;
-      document.getElementById('jp-major').textContent = `₹${jackpots.major.toFixed(2)}`;
-      document.getElementById('jp-grand').textContent = `₹${jackpots.grand.toFixed(2)}`;
-      historyStrip.innerHTML = history.slice(0, 12).map(label => {
+      if (balanceDisplay) balanceDisplay.textContent = String(Math.floor(balance));
+      if (lastWinDisplay) lastWinDisplay.textContent = `₹${Math.floor(lastWin)}`;
+      var jpMini = document.getElementById('jp-mini');
+      var jpMinor = document.getElementById('jp-minor');
+      var jpMajor = document.getElementById('jp-major');
+      var jpGrand = document.getElementById('jp-grand');
+      if (jpMini) jpMini.textContent = `₹${jackpots.mini.toFixed(2)}`;
+      if (jpMinor) jpMinor.textContent = `₹${jackpots.minor.toFixed(2)}`;
+      if (jpMajor) jpMajor.textContent = `₹${jackpots.major.toFixed(2)}`;
+      if (jpGrand) jpGrand.textContent = `₹${jackpots.grand.toFixed(2)}`;
+      if (historyStrip) historyStrip.innerHTML = history.slice(0, 12).map(label => {
         let cls = 'bg-slate-800 text-slate-300 border-slate-600';
         if (label === 'GRAND') cls = 'bg-amber-500/25 text-amber-300 border-amber-400';
         else if (label === 'MAJOR' || label === '20x' || label === '10x') cls = 'bg-purple-500/25 text-purple-200 border-purple-400';
@@ -225,9 +230,10 @@ const WEDGES = [
     }
 
     function showWinBanner(title, sub, amountText) {
-      winOverlayTitle.textContent = title;
-      winOverlaySub.textContent = sub;
-      winOverlayAmount.textContent = amountText;
+      if (!winOverlay) return;
+      if (winOverlayTitle) winOverlayTitle.textContent = title;
+      if (winOverlaySub) winOverlaySub.textContent = sub;
+      if (winOverlayAmount) winOverlayAmount.textContent = amountText;
       winOverlay.classList.remove('hidden', 'win-pop-anim');
       void winOverlay.offsetWidth;
       winOverlay.classList.add('win-pop-anim');
@@ -236,6 +242,7 @@ const WEDGES = [
 
     function launchConfetti(count = 160) {
       const c = document.getElementById('confetti-canvas');
+      if (!c) return;
       const cx = c.getContext('2d');
       c.width = window.innerWidth;
       c.height = window.innerHeight;
@@ -269,16 +276,15 @@ const WEDGES = [
     function spinWheel() {
       if (isSpinning) return;
       if (balance < selectedBet) {
-        statusBar.textContent = 'Chips kam! Deposit karo.';
+        if (statusBar) statusBar.textContent = 'Chips kam! Deposit karo.';
         autoSpin = false;
-        autoBtn.classList.remove('active');
-        autoBtn.textContent = 'Auto Spin';
+        if (autoBtn) { autoBtn.classList.remove('active'); autoBtn.textContent = 'Auto Spin'; }
         return;
       }
       isSpinning = true;
-      spinBtn.disabled = true;
+      if (spinBtn) spinBtn.disabled = true;
       selectedBet = getSelectedBet();
-      if (balance < selectedBet) { statusBar.textContent = 'Chips kam! Deposit karo.'; isSpinning=false; spinBtn.disabled=false; return; }
+      if (balance < selectedBet) { if (statusBar) statusBar.textContent = 'Chips kam! Deposit karo.'; isSpinning=false; if (spinBtn) spinBtn.disabled=false; return; }
       balance -= selectedBet;
       saveBalanceToChips();
       lastWin = 0;
@@ -287,7 +293,7 @@ const WEDGES = [
       jackpots.major += selectedBet * 0.05;
       jackpots.grand += selectedBet * 0.08;
       updateUI();
-      statusBar.textContent = 'Spinning... Good luck!';
+      if (statusBar) statusBar.textContent = 'Spinning... Good luck!';
       let winIdx;
       if (window.GameControl && GameControl.jackpotIndex) {
         var outcomes = WEDGES.map(function(w,i){
@@ -323,8 +329,10 @@ const WEDGES = [
         if (pegStep !== lastPegStep) {
           lastPegStep = pegStep;
           sfx.pegTick();
-          pointerWrap.style.transform = 'translateX(-50%) rotate(-24deg)';
-          setTimeout(() => { pointerWrap.style.transform = 'translateX(-50%) rotate(0deg)'; }, 55);
+          if (pointerWrap) {
+            pointerWrap.style.transform = 'translateX(-50%) rotate(-24deg)';
+            setTimeout(() => { pointerWrap.style.transform = 'translateX(-50%) rotate(0deg)'; }, 55);
+          }
         }
         drawWheel();
         if (t < 1) requestAnimationFrame(step);
@@ -348,19 +356,19 @@ const WEDGES = [
           showWinBanner('👑 GRAND JACKPOT!', 'MEGA WINNER!', `+₹${Math.floor(winAmount)}`);
         }
         sfx.jackpot(); launchConfetti(200);
-        statusBar.textContent = `🏆 HIT ${wedge.label}! Won ₹${Math.floor(winAmount)}!`;
+        if (statusBar) statusBar.textContent = `🏆 HIT ${wedge.label}! Won ₹${Math.floor(winAmount)}!`;
       } else {
         winAmount = selectedBet * wedge.val;
         history.unshift(wedge.label);
         if (winAmount > selectedBet) {
           sfx.win();
           if (wedge.val >= 5) { launchConfetti(100); showWinBanner('🔥 BIG WIN!', `Landed on ${wedge.label}`, `+₹${Math.floor(winAmount)}`); }
-          statusBar.textContent = `✨ Landed on ${wedge.label}! Won ₹${Math.floor(winAmount)}`;
+          if (statusBar) statusBar.textContent = `✨ Landed on ${wedge.label}! Won ₹${Math.floor(winAmount)}`;
         } else if (winAmount === selectedBet) {
-          statusBar.textContent = '1x — break even';
+          if (statusBar) statusBar.textContent = '1x — break even';
         } else {
           sfx.lose();
-          statusBar.textContent = 'Landed on ' + wedge.label + ' — try again';
+          if (statusBar) statusBar.textContent = 'Landed on ' + wedge.label + ' — try again';
         }
       }
       if (history.length > 20) history.pop();
@@ -369,14 +377,14 @@ const WEDGES = [
       try{ if(window.LSChips) LSChips.pushHistory({game:'jackpot',result:winAmount>selectedBet?'win':'lose',bet:selectedBet,amount:winAmount>0?Math.floor(winAmount-selectedBet):-selectedBet}); }catch(e){}
       lastWin = winAmount;
       isSpinning = false;
-      spinBtn.disabled = false;
+      if (spinBtn) spinBtn.disabled = false;
       updateUI();
       if (autoSpin) {
         setTimeout(() => { if (autoSpin && !isSpinning) spinWheel(); }, winAmount > selectedBet ? 1500 : 750);
       }
     }
 
-    spinBtn.addEventListener('click', spinWheel);
+    if (spinBtn) spinBtn.addEventListener('click', spinWheel);
 
     document.querySelectorAll('.chip-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -405,26 +413,37 @@ const WEDGES = [
       else location.href = 'dashboard.html';
     });
 
-    autoBtn.addEventListener('click', () => {
+    if (autoBtn) autoBtn.addEventListener('click', () => {
       autoSpin = !autoSpin;
       autoBtn.classList.toggle('active', autoSpin);
       autoBtn.textContent = autoSpin ? 'Stop Auto' : 'Auto Spin';
       if (autoSpin && !isSpinning) spinWheel();
     });
 
-    document.getElementById('sound-btn').addEventListener('click', () => {
+    var soundBtn = document.getElementById('sound-btn');
+    if (soundBtn) soundBtn.addEventListener('click', () => {
       soundOn = !soundOn;
-      document.getElementById('sound-on-icon').classList.toggle('hidden', !soundOn);
-      document.getElementById('sound-off-icon').classList.toggle('hidden', soundOn);
+      var onI = document.getElementById('sound-on-icon');
+      var offI = document.getElementById('sound-off-icon');
+      if (onI) onI.classList.toggle('hidden', !soundOn);
+      if (offI) offI.classList.toggle('hidden', soundOn);
     });
 
     (function bootChips(){
-      if (window.LSChips) {
-        const u = LSChips.requireAuth();
-        if (!u) return;
-        syncBalanceFromChips();
-      } else {
-        updateUI();
+      try {
+        if (window.LSChips) {
+          var u = null;
+          try { u = LSChips.requireAuth(); } catch (e) {}
+          if (u) syncBalanceFromChips();
+          else {
+            try { balance = Math.floor(Number(LSChips.getChips && LSChips.getChips()) || 0); } catch (e2) {}
+            updateUI();
+          }
+        } else {
+          updateUI();
+        }
+      } catch (e) {
+        try { updateUI(); } catch (e3) {}
       }
-      drawWheel();
+      try { drawWheel(); } catch (e) { console.error('drawWheel', e); }
     })();
