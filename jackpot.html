@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mega Jackpot – Ludo Sikka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+:root{--gold-light:#fef08a;--gold-mid:#eab308;--gold-dark:#a16207;--casino-bg:#0c0612;--card-bg:rgba(24,12,34,0.85)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{font-family:'Inter',sans-serif;background:radial-gradient(circle at 50% 0%,#3b0764 0%,#1a0624 45%,#09020e 100%);color:#ffffff;margin:0;min-height:100vh;overflow-x:hidden}.font-logo{font-family:'Bungee',cursive}.font-meter{font-family:'Orbitron',sans-serif}.neon-gold-text{background:linear-gradient(180deg,#ffffff 0%,#fef08a 40%,#eab308 85%,#a16207 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(234,179,8,0.65))}.casino-panel{background:var(--card-bg);border:1.5px solid rgba(234,179,8,0.35);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.08)}.jp-card{border-radius:12px;padding:6px 4px;text-align:center;position:relative;overflow:hidden;background:rgba(10,4,16,0.85);transition:transform 0.2s ease}.jp-mini{border:1.5px solid #4ade80;box-shadow:0 0 10px rgba(74,222,128,0.25)}.jp-minor{border:1.5px solid #38bdf8;box-shadow:0 0 10px rgba(56,189,248,0.25)}.jp-major{border:1.5px solid #c084fc;box-shadow:0 0 10px rgba(192,132,252,0.3)}.jp-grand{border:1.5px solid #facc15;box-shadow:0 0 14px rgba(250,204,21,0.45)}.wheel-stage{position:relative;width:100%;max-width:390px;aspect-ratio:1/1;margin:0 auto}#wheel-canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 36px rgba(0,0,0,0.75))}#pointer-wrap{position:absolute;top:-10px;left:50%;transform:translateX(-50%);transform-origin:50% 16px;z-index:20;width:46px;height:54px;pointer-events:none;filter:drop-shadow(0 5px 8px rgba(0,0,0,0.7));transition:transform 0.06s ease-out}.chip-btn{padding:6px 0;border-radius:999px;font-weight:800;font-size:12px;border:2px solid rgba(255,255,255,0.2);background:#1e132b;color:#e2e8f0;cursor:pointer;transition:all 0.15s ease}.chip-btn:hover{border-color:rgba(250,204,21,0.6);color:#fff}.chip-btn.selected{background:linear-gradient(180deg,#fef08a 0%,#eab308 60%,#a16207 100%);color:#1a0624;border-color:#ffffff;box-shadow:0 0 14px rgba(234,179,8,0.65);transform:translateY(-2px)}.spin-btn{background:linear-gradient(180deg,#4ade80 0%,#16a34a 55%,#14532d 100%);border:2.5px solid #bbf7d0;box-shadow:0 6px 0 #052e16,0 0 24px rgba(34,197,94,0.55);transition:transform 0.08s ease,box-shadow 0.08s ease,filter 0.15s ease}.spin-btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #052e16,0 0 14px rgba(34,197,94,0.45)}.spin-btn:disabled{opacity:0.55;filter:grayscale(40%);cursor:not-allowed}.auto-btn.active{background:linear-gradient(180deg,#f59e0b 0%,#b45309 100%);border-color:#fef08a;color:#fff;box-shadow:0 0 16px rgba(245,158,11,0.65)}@keyframes winPop{0%{transform:translate(-50%,-50%) scale(0.5);opacity:0}18%{transform:translate(-50%,-50%) scale(1.08);opacity:1}82%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-50%) scale(1.15);opacity:0}}.win-pop-anim{animation:winPop 2.4s ease forwards}#confetti-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+  </style>
+</head>
+<body class="p-2.5 sm:p-4">
+  <div style="position:sticky;top:0;z-index:55;max-width:500px;margin:0 auto 8px;background:rgba(12,6,18,.95);border:1px solid rgba(234,179,8,.4);border-radius:14px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+    <button type="button" onclick="location.href='dashboard.html'" style="background:#1e132b;border:1px solid #4c1d95;color:#fff;padding:8px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer">← Dashboard</button>
+    <div style="font-weight:800;font-size:13px;color:#facc15">💎 Jackpot</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="background:#1e132b;border:1px solid #4c1d95;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px">🟡 <span id="ls-hdr-chips">0</span></div>
+      <button type="button" id="app-deposit-btn" style="border:none;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;cursor:pointer">Deposit</button>
+    </div>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+  <div id="win-overlay" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none hidden">
+    <div class="bg-gradient-to-b from-amber-300 via-yellow-500 to-orange-600 p-1 rounded-3xl shadow-[0_0_50px_rgba(250,204,21,0.9)]">
+      <div class="bg-gradient-to-b from-[#2e0542] to-[#12021a] px-8 py-5 rounded-[20px] text-center min-w-[250px] border border-amber-200/60">
+        <div id="win-overlay-title" class="font-logo text-2xl sm:text-3xl text-amber-300 tracking-wide">BIG WIN!</div>
+        <div id="win-overlay-sub" class="text-xs uppercase tracking-widest text-purple-200 mt-1">Multiplier 10x</div>
+        <div id="win-overlay-amount" class="font-meter text-2xl sm:text-3xl font-black text-emerald-300 mt-2">+₹500</div>
+      </div>
+    </div>
+  </div>
+  <div class="max-w-[500px] mx-auto space-y-3">
+    <header class="casino-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <h1 class="font-logo text-lg sm:text-xl neon-gold-text tracking-wide leading-tight">MEGA JACKPOT</h1>
+          <span class="text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/50">LIVE CHIPS</span>
+        </div>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="text-xs text-purple-200/80 font-medium">Balance:</span>
+          <span class="font-meter text-sm sm:text-base font-bold text-white">₹<span id="balance-display">0</span></span>
+        </div>
+      </div>
+      <button id="sound-btn" title="Toggle Sound" class="shrink-0 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-amber-400/40 flex items-center justify-center transition active:scale-95">
+        <svg id="sound-on-icon" class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+        <svg id="sound-off-icon" class="w-5 h-5 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
+      </button>
+    </header>
+    <section class="grid grid-cols-4 gap-1.5">
+      <div class="jp-card jp-mini"><div class="text-[9px] font-extrabold uppercase tracking-wider text-emerald-400">MINI</div><div id="jp-mini" class="font-meter text-[11px] sm:text-xs font-bold text-white mt-0.5">₹250.00</div></div>
+      <div class="jp-card jp-minor"><div class="text-[9px] font-extrabold uppercase tracking-wider text-sky-400">MINOR</div><div id="jp-minor" class="font-meter text-[11px] sm:text-xs font-bold text-white mt-0.5">₹1000.00</div></div>
+      <div class="jp-card jp-major"><div class="text-[9px] font-extrabold uppercase tracking-wider text-purple-300">MAJOR</div><div id="jp-major" class="font-meter text-[11px] sm:text-xs font-bold text-white mt-0.5">₹5000.00</div></div>
+      <div class="jp-card jp-grand"><div class="text-[9px] font-extrabold uppercase tracking-wider text-amber-300">★ GRAND ★</div><div id="jp-grand" class="font-meter text-[11px] sm:text-xs font-black text-amber-200 mt-0.5">₹25000.00</div></div>
+    </section>
+    <section class="flex flex-col items-center py-1">
+      <div class="wheel-stage">
+        <div id="pointer-wrap">
+          <svg viewBox="0 0 46 54" class="w-full h-full">
+            <defs><linearGradient id="ptrGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#92400e"/></linearGradient></defs>
+            <path d="M23 52 L6 16 A17 17 0 1 1 40 16 Z" fill="url(#ptrGrad)" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="23" cy="16" r="7" fill="#dc2626" stroke="#fef08a" stroke-width="2"/>
+          </svg>
+        </div>
+        <canvas id="wheel-canvas" width="520" height="520"></canvas>
+      </div>
+      <div id="status-bar" class="mt-2 text-xs font-semibold text-amber-200 bg-black/45 border border-amber-400/35 px-4 py-1.5 rounded-full text-center">Bet set karo aur SPIN dabao!</div>
+    </section>
+    <footer class="casino-panel rounded-2xl p-3 space-y-3">
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] uppercase font-bold tracking-wider text-purple-300 shrink-0">Recent:</span>
+        <div id="history-strip" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between text-[10px] uppercase font-bold tracking-wider text-amber-300/90 mb-1.5">
+          <span>Bet (min ₹10, integer)</span>
+          <span>Last Win: <strong id="last-win-display" class="text-emerald-300 font-meter">₹0</strong></span>
+        </div>
+        <div class="flex flex-wrap gap-1.5 items-center mb-1.5">
+          <input id="bet-input" type="number" min="10" step="1" inputmode="numeric" value="50" style="width:90px;padding:8px 10px;border-radius:999px;border:2px solid rgba(250,204,21,.5);background:#1e132b;color:#fff;font-weight:800;font-size:14px;text-align:center"/>
+          <button type="button" data-bet="10" class="chip-btn">₹10</button>
+          <button type="button" data-bet="50" class="chip-btn selected">₹50</button>
+          <button type="button" data-bet="100" class="chip-btn">₹100</button>
+          <button type="button" data-bet="250" class="chip-btn">₹250</button>
+          <button type="button" data-bet="500" class="chip-btn">₹500</button>
+          <button type="button" data-bet="-1" class="chip-btn" style="border-color:#facc15">MAX</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button id="auto-btn" class="auto-btn flex-1 py-3.5 rounded-2xl bg-[#1e132b] hover:bg-[#2c1c3f] border-2 border-purple-400/50 text-xs font-extrabold uppercase tracking-wider text-purple-100 transition active:scale-95">Auto Spin</button>
+        <button id="spin-btn" class="spin-btn flex-[2] py-3 rounded-2xl font-logo text-xl text-white tracking-widest">SPIN</button>
+      </div>
+    </footer>
+  </div>
+<script src="js/core-chips.js"></script>
+<script src="js/deposit-shared.js"></script>
+<script src="jackpot-game.js?v=1"></script>
+</body>
+</html>
