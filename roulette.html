@@ -27,16 +27,7 @@ body{font-family:Inter,sans-serif;background:radial-gradient(circle at 40% 35%,#
 <div style="font-weight:800;font-size:13px">🎡 Roulette</div>
 <div style="background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px">🟡 <span id="ls-hdr-chips">0</span></div>
 </div>
-<script>
-(function(){
-  function loadUser(){try{return JSON.parse(localStorage.getItem('joker_user')||'null')}catch(e){return null}}
-  function saveChips(chips){try{var u=loadUser();if(!u||!u.phone)return;u.chips=Math.max(0,Number(chips)||0);localStorage.setItem('joker_user',JSON.stringify(u));var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[u.phone]){users[u.phone].chips=u.chips;localStorage.setItem('joker_users',JSON.stringify(users))}}catch(e){}}
-  function getChips(){try{var u=loadUser();if(!u)return 0;var users=JSON.parse(localStorage.getItem('joker_users')||'{}');if(users[u.phone]&&users[u.phone].chips!=null)return Number(users[u.phone].chips)||0;return Number(u.chips)||0}catch(e){return 0}}
-  function pushHistory(rec){try{var h=JSON.parse(localStorage.getItem('joker_history')||'[]');h.unshift(Object.assign({time:new Date().toISOString()},rec));localStorage.setItem('joker_history',JSON.stringify(h.slice(0,500)))}catch(e){}}
-  function requireAuth(){var u=loadUser();if(!u||!u.phone){location.href='login.html';return null}try{var m=JSON.parse(localStorage.getItem('ls_maintenance')||'{}');if(m.all){alert('Maintenance');location.href='dashboard.html';return null}}catch(e){}return u}
-  window.LSChips={loadUser:loadUser,saveChips:saveChips,getChips:getChips,pushHistory:pushHistory,requireAuth:requireAuth};
-})();
-</script>
+<script src="js/core-chips.js"></script>
 <div class="max-w-[900px] mx-auto px-2 py-2 space-y-2">
 <header class="felt-panel rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
 <div><h1 class="font-casino text-lg text-amber-300">European Roulette</h1><p class="text-[10px] text-emerald-200/80">Chips • Live</p></div>
@@ -105,7 +96,6 @@ body{font-family:Inter,sans-serif;background:radial-gradient(circle at 40% 35%,#
 <div id="stats-content" class="text-xs"></div>
 </div>
 </div>
-<script src="roulette-game.js?v=1"></script>
-<script src="js/roulette-bet-custom.js?v=1"></script>
+<script src="roulette-game.js?v=2"></script>
 </body>
 </html>
