@@ -434,7 +434,7 @@
       <div class="text-4xl">⏳</div>
       <h2 class="font-display text-xl font-bold text-white">Rejoin Window</h2>
       <p class="text-sm text-slate-300">Aap room se bahar ho. Opponent play continue kar raha hai.</p>
-      <p class="text-amber-300 font-bold text-lg"><span id="rejoin-sec">45</span>s me rejoin karo</p>
+      <p class="text-amber-300 font-bold text-lg"><span id="rejoin-sec">5:00</span> me rejoin karo</p>
       <p class="text-xs text-slate-400">Is time ke andar join nahi kiya to opponent winner hoga.</p>
       <button onclick="doRejoin()" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-700 text-white font-bold shadow-lg active:scale-95">
         Rejoin Now
@@ -525,7 +525,7 @@
     };
     const DICE_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
     const RING_CIRC = 2 * Math.PI * 20.5;
-    const REJOIN_SECONDS = 45;
+    const REJOIN_SECONDS = 300;
     const COMMISSION = 0.05;
 
     /* ========== STATE ========== */
@@ -922,8 +922,16 @@
       if (!p.isMe) {
         document.getElementById('status-text').textContent = p.name + ' ka turn...';
         setTimeout(() => {
-          if (!p.isMe && phase === 'ROLL' && gameActive && !leftDuringGame) rollDice(true);
+          if (!p.isMe && phase === 'ROLL' && gameActive) rollDice(true);
         }, 550 + Math.random() * 400);
+        return;
+      }
+
+      if (leftDuringGame && phase === 'ROLL') {
+        document.getElementById('status-text').textContent = 'Bot aapki goti chala raha hai...';
+        setTimeout(() => {
+          if (leftDuringGame && phase === 'ROLL' && gameActive && players[turnIdx] && players[turnIdx].isMe) rollDice(true);
+        }, 500);
         return;
       }
 
@@ -1179,6 +1187,7 @@
 
     window.doRejoin = function () {
       if (rejoinTimer) { clearInterval(rejoinTimer); rejoinTimer = null; }
+      afkDeadline = 0;
       document.getElementById('rejoin-overlay').classList.add('hidden');
       document.getElementById('rejoin-overlay').classList.remove('flex');
       leftDuringGame = false;
@@ -1187,13 +1196,52 @@
       if (phase === 'ROLL' || phase === 'MOVE') startTurnTimer();
     };
 
+    let afkDeadline = 0;
+    function paintRejoin() {
+      const left = Math.max(0, Math.ceil((afkDeadline - Date.now()) / 1000));
+      const el = document.getElementById('rejoin-sec');
+      if (el) {
+        const m = Math.floor(left / 60);
+        const sec = left % 60;
+        el.textContent = m + ':' + String(sec).padStart(2, '0');
+      }
+      return left;
+    }
+    function startBotWindow() {
+      if (!gameActive || phase === 'OVER') return;
+      leftDuringGame = true;
+      if (!afkDeadline) afkDeadline = Date.now() + REJOIN_SECONDS * 1000;
+      saveLive(true);
+      const ov = document.getElementById('rejoin-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+      paintRejoin();
+      if (rejoinTimer) clearInterval(rejoinTimer);
+      rejoinTimer = setInterval(() => {
+        const left = paintRejoin();
+        if (left <= 0) {
+          clearInterval(rejoinTimer);
+          rejoinTimer = null;
+          afkDeadline = 0;
+          forfeitAndLeave();
+        }
+      }, 250);
+      if (phase === 'ROLL') startTurnTimer();
+    }
     window.forfeitAndLeave = function () {
       if (rejoinTimer) { clearInterval(rejoinTimer); rejoinTimer = null; }
+      afkDeadline = 0;
+      leftDuringGame = false;
       document.getElementById('rejoin-overlay').classList.add('hidden');
       document.getElementById('rejoin-overlay').classList.remove('flex');
       finishedOrder = players.filter(p => !p.isMe).map(p => p.id).concat(players.filter(p => p.isMe).map(p => p.id));
       endGame();
     };
+    document.addEventListener('visibilitychange', function () {
+      if (!gameActive || phase === 'OVER') return;
+      if (document.hidden) startBotWindow();
+      else if (afkDeadline) doRejoin();
+    });
 
     function goLobby() {
       if (gameActive && phase !== 'OVER') {
