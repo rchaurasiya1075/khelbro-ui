@@ -1,11 +1,7 @@
 (function(){
-  var parts=[], need=4;
-  window.__ludoPart=function(i,s){
-    parts[i]=s;
-    if(parts.filter(Boolean).length===need){
-      var el=document.createElement('script');
-      el.text=parts.join('');
-      document.body.appendChild(el);
-    }
-  };
+var C=[];
+window.__b=function(i,s){C[i]=s;if(C.filter(Boolean).length===4){
+var b=atob(C.join(''));var u=new Uint8Array(b.length);for(var j=0;j<b.length;j++)u[j]=b.charCodeAt(j);
+var t=new TextDecoder().decode(u);var el=document.createElement('script');el.text=t;document.body.appendChild(el);
+}};
 })();
