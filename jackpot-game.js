@@ -1,16 +1,17 @@
 const WEDGES = [
-      { label: '2x',            type: 'mult',    val: 2,     color: '#0284c7', text: '#fff',    weight: 16 },
-      { label: '0.5x',          type: 'mult',    val: 0.5,   color: '#475569', text: '#e2e8f0', weight: 18 },
-      { label: '5x',            type: 'mult',    val: 5,     color: '#7c3aed', text: '#fff',    weight: 8  },
-      { label: 'JACKPOT MINI',  type: 'jackpot', jp: 'mini', color: '#16a34a', text: '#fef08a', weight: 4  },
-      { label: '0x',            type: 'mult',    val: 0,     color: '#1e1b2e', text: '#94a3b8', weight: 16 },
-      { label: '3x',            type: 'mult',    val: 3,     color: '#ea580c', text: '#fff',    weight: 11 },
-      { label: '10x',           type: 'mult',    val: 10,    color: '#be185d', text: '#fff',    weight: 4  },
-      { label: 'JACKPOT MAJOR', type: 'jackpot', jp: 'major',color: '#9333ea', text: '#fef08a', weight: 2  },
-      { label: '1.5x',          type: 'mult',    val: 1.5,   color: '#0d9488', text: '#fff',    weight: 14 },
-      { label: '20x',           type: 'mult',    val: 20,    color: '#dc2626', text: '#fef08a', weight: 2  },
-      { label: 'GRAND',         type: 'jackpot', jp: 'grand',color: '#ca8a04', text: '#1a0624', weight: 1  },
-      { label: '1x',            type: 'mult',    val: 1,     color: '#2563eb', text: '#fff',    weight: 16 }
+      /* House-heavy: ~65% loss/break-even, rare big wins */
+      { label: '0x',            type: 'mult',    val: 0,     color: '#1e1b2e', text: '#94a3b8', weight: 38 },
+      { label: '0.5x',          type: 'mult',    val: 0.5,   color: '#475569', text: '#e2e8f0', weight: 26 },
+      { label: '1x',            type: 'mult',    val: 1,     color: '#2563eb', text: '#fff',    weight: 14 },
+      { label: '1.5x',          type: 'mult',    val: 1.5,   color: '#0d9488', text: '#fff',    weight: 8  },
+      { label: '2x',            type: 'mult',    val: 2,     color: '#0284c7', text: '#fff',    weight: 6  },
+      { label: '3x',            type: 'mult',    val: 3,     color: '#ea580c', text: '#fff',    weight: 3  },
+      { label: '5x',            type: 'mult',    val: 5,     color: '#7c3aed', text: '#fff',    weight: 2  },
+      { label: '10x',           type: 'mult',    val: 10,    color: '#be185d', text: '#fff',    weight: 1  },
+      { label: '20x',           type: 'mult',    val: 20,    color: '#dc2626', text: '#fef08a', weight: 1  },
+      { label: 'JACKPOT MINI',  type: 'jackpot', jp: 'mini', color: '#16a34a', text: '#fef08a', weight: 2  },
+      { label: 'JACKPOT MAJOR', type: 'jackpot', jp: 'major',color: '#9333ea', text: '#fef08a', weight: 1  },
+      { label: 'GRAND',         type: 'jackpot', jp: 'grand',color: '#ca8a04', text: '#1a0624', weight: 1  }
     ];
 
     const SLICE_ANGLE = (Math.PI * 2) / WEDGES.length;
@@ -54,7 +55,7 @@ const WEDGES = [
 
     let lastWin = 0;
     let jackpots = { mini: 250.00, minor: 1000.00, major: 5000.00, grand: 25000.00 };
-    let history = ['2x', '0.5x', '3x', 'MINI', '1x', '5x'];
+    let history = ['0x', '0.5x', '1x', '0x', '0.5x', '2x'];
     let wheelAngle = 0;
     let isSpinning = false;
     let autoSpin = false;
@@ -190,7 +191,7 @@ const WEDGES = [
       ctx.lineWidth = 3;
       ctx.stroke();
       const hubInner = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, R * 0.14);
-      hubInner.addColorStop(0, '#581c87');
+      hubInner.addColorStop(0, '#581c87';
       hubInner.addColorStop(1, '#1e062c');
       ctx.beginPath();
       ctx.arc(cx, cy, R * 0.14, 0, Math.PI * 2);
@@ -218,6 +219,7 @@ const WEDGES = [
         else if (label === 'MAJOR' || label === '20x' || label === '10x') cls = 'bg-purple-500/25 text-purple-200 border-purple-400';
         else if (label === 'MINI' || label === '5x' || label === '3x') cls = 'bg-emerald-500/25 text-emerald-300 border-emerald-400';
         else if (label === '2x' || label === '1.5x') cls = 'bg-sky-500/25 text-sky-200 border-sky-400';
+        else if (label === '0x' || label === '0.5x') cls = 'bg-slate-700 text-slate-400 border-slate-500';
         return `<span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${cls}">${label}</span>`;
       }).join('');
     }
@@ -350,25 +352,27 @@ const WEDGES = [
       } else {
         winAmount = selectedBet * wedge.val;
         history.unshift(wedge.label);
-        if (winAmount > 0) {
+        if (winAmount > selectedBet) {
           sfx.win();
           if (wedge.val >= 5) { launchConfetti(100); showWinBanner('🔥 BIG WIN!', `Landed on ${wedge.label}`, `+₹${Math.floor(winAmount)}`); }
           statusBar.textContent = `✨ Landed on ${wedge.label}! Won ₹${Math.floor(winAmount)}`;
+        } else if (winAmount === selectedBet) {
+          statusBar.textContent = '1x — break even';
         } else {
           sfx.lose();
-          statusBar.textContent = 'Landed on 0x — spin again!';
+          statusBar.textContent = 'Landed on ' + wedge.label + ' — try again';
         }
       }
       if (history.length > 20) history.pop();
       balance = Math.floor(balance + winAmount);
       saveBalanceToChips();
-      try{ if(window.LSChips) LSChips.pushHistory({game:'jackpot',result:winAmount>0?'win':'lose',bet:selectedBet,amount:winAmount>0?Math.floor(winAmount-selectedBet):-selectedBet}); }catch(e){}
+      try{ if(window.LSChips) LSChips.pushHistory({game:'jackpot',result:winAmount>selectedBet?'win':'lose',bet:selectedBet,amount:winAmount>0?Math.floor(winAmount-selectedBet):-selectedBet}); }catch(e){}
       lastWin = winAmount;
       isSpinning = false;
       spinBtn.disabled = false;
       updateUI();
       if (autoSpin) {
-        setTimeout(() => { if (autoSpin && !isSpinning) spinWheel(); }, winAmount > 0 ? 1500 : 750);
+        setTimeout(() => { if (autoSpin && !isSpinning) spinWheel(); }, winAmount > selectedBet ? 1500 : 750);
       }
     }
 
