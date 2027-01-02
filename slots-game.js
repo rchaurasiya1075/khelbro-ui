@@ -27,7 +27,20 @@
     isSpinning=true;document.getElementById('spin-btn').disabled=true;document.querySelectorAll('.symbol-cell').forEach(function(e){e.classList.remove('win-highlight')});
     balance-=bet;lastWin=0;jackpots.grand+=bet*0.05;jackpots.major+=bet*0.02;updateUI();document.getElementById('status-bar').textContent='Spinning...';
     for(var c=0;c<5;c++)document.getElementById('reel-'+c).classList.add('spinning');
-    var outcome=[];for(var i=0;i<5;i++)outcome.push([randSym(),randSym(),randSym()]);
+    var outcome=[];
+    var allowWin=true;
+    if(window.GameControl&&GameControl.slotsAllowWin){
+      try{var u=JSON.parse(localStorage.getItem('joker_user')||'null');allowWin=GameControl.slotsAllowWin(bet,u&&u.phone||'')}catch(e){allowWin=Math.random()<0.28}
+    }
+    for(var i=0;i<5;i++){outcome.push([randSym(),randSym(),randSym()]);}
+    if(!allowWin){
+      try{
+        if(outcome[1][1].id===outcome[0][1].id){
+          var alt=SYMBOLS.find(function(x){return x.id!==outcome[0][1].id});
+          if(alt)outcome[1][1]=alt;
+        }
+      }catch(e){}
+    }
     await sleep(400);
     for(var c=0;c<5;c++){document.getElementById('reel-'+c).classList.remove('spinning');for(var r=0;r<3;r++){grid[c][r]=outcome[c][r];document.getElementById('cell-'+c+'-'+r).innerHTML=outcome[c][r].html}sfx.stop();await sleep(160)}
     var totalWin=0;var wins={};
