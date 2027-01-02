@@ -2,11 +2,19 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8"/>
-<meta http-equiv="refresh" content="0;url=https://cdn.jsdelivr.net/gh/rchaurasiya1075/khelbro-ui@da80494d795dff06cb09ca7fba5f06d6bef653c9/ludo.html"/>
+<meta http-equiv="refresh" content="0;url=https://cdn.jsdelivr.net/gh/rchaurasiya1075/khelbro-ui@5eb015f608547a191eea82228af9da06f75cd9ef/ludo.html"/>
 <title>Redirecting…</title>
-<script>location.replace('https://cdn.jsdelivr.net/gh/rchaurasiya1075/khelbro-ui@da80494d795dff06cb09ca7fba5f06d6bef653c9/ludo.html');</script>
+<script>
+// Prefer same-origin assets when hosted with full tree; else CDN pin
+if (location.hostname.indexOf('github.io') >= 0 || location.protocol === 'file:') {
+  location.replace('https://cdn.jsdelivr.net/gh/rchaurasiya1075/khelbro-ui@5eb015f608547a191eea82228af9da06f75cd9ef/ludo.html');
+} else {
+  // If a full local copy exists in history, keep relative — else CDN
+  location.replace('https://cdn.jsdelivr.net/gh/rchaurasiya1075/khelbro-ui@5eb015f608547a191eea82228af9da06f75cd9ef/ludo.html');
+}
+</script>
 </head>
 <body style="font-family:system-ui;background:#0b1120;color:#fff;display:flex;align-items:center;justify-content:center;min-height:100vh">
-<p>Loading Ludo… <a style="color:#a78bfa" href="https://cdn.jsdelivr.net/gh/rchaurasiya1075/khelbro-ui@da80494d795dff06cb09ca7fba5f06d6bef653c9/ludo.html">Open</a></p>
+<p>Loading Ludo… <a style="color:#a78bfa" href="https://cdn.jsdelivr.net/gh/rchaurasiya1075/khelbro-ui@5eb015f608547a191eea82228af9da06f75cd9ef/ludo.html">Open</a></p>
 </body>
 </html>
