@@ -214,7 +214,7 @@ function checkLiveGame(){
   var b=document.getElementById('liveBanner');
   if(live&&live.active&&!live.over&&live.deadline&&Date.now()<live.deadline){
     b.classList.add('on');
-    document.getElementById('liveInfo').textContent='Bet ₹'+(live.bet||0)+' · '+(live.pc||2)+'P · '+(live.afk?'AFK bot playing…':'In progress');
+    document.getElementById('liveInfo').textContent='Bet ₹'+(live.bet||0)+' · '+(live.pc||2)+'P · '+(live.afk?'Opponent play kar raha hai…':'In progress');
   } else b.classList.remove('on');
 }
 function rejoinLive(){location.href='ludo.html?rejoin=1'}
