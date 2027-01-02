@@ -18,15 +18,17 @@
 .row:last-child{border-bottom:none}
 .meta{font-size:13px;flex:1;min-width:180px}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
-.b-green{background:#064e3b;color:#6ee7b7}.b-red{background:#7f1d1d;color:#fca5a5}.b-blue{background:#1e3a5f;color:#93c5fd}
-.acts{display:flex;gap:6px}.acts button{padding:6px 10px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer}
-.ok{background:#059669;color:#fff}.no{background:#dc2626;color:#fff}
+.b-green{background:#064e3b;color:#6ee7b7}.b-red{background:#7f1d1d;color:#fca5a5}.b-blue{background:#1e3a5f;color:#93c5fd}.b-amber{background:#78350f;color:#fcd34d}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{padding:6px 10px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer}
+.ok{background:#059669;color:#fff}.no{background:#dc2626;color:#fff}.demo{background:#d97706;color:#fff}
 .empty{color:#64748b;font-size:13px;padding:12px 0}.muted{color:#64748b;font-size:12px}
 input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #1e2740;background:#0b1120;color:#e2e8f0;margin:6px 0 10px;font-size:14px}
 label{font-size:12px;color:#94a3b8}
 .go{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer}
 #gate{max-width:360px;margin:80px auto;padding:24px}#gate.hide,#panel.hide{display:none}
 #qrPrev{max-width:160px;margin-top:8px;display:none;border-radius:8px}
+.shot-img{max-width:100%;max-height:140px;border-radius:10px;margin-top:8px;display:block;background:#fff}
+.sec-title{font-size:13px;color:#94a3b8;margin:4px 0 8px}
 </style></head><body>
 <div id="gate" class="wrap">
   <div class="card">
@@ -49,23 +51,37 @@ label{font-size:12px;color:#94a3b8}
   </div>
   <div class="panel on" id="tab-overview"><div class="card"><h2>Overview</h2><div class="stats" id="ovStats"></div></div></div>
   <div class="panel" id="tab-users"><div class="card"><h2>Users</h2>
+  <p class="muted">Demo ID → Admin section. Real users alag.</p>
   <input id="userQ" placeholder="Search name / phone" oninput="renderUsers()"><div id="userList"></div></div></div>
-  <div class="panel" id="tab-money"><div class="card"><h2>Deposits</h2><div id="deps"></div></div>
-  <div class="card"><h2>Withdrawals</h2><div id="wds"></div></div></div>
+  <div class="panel" id="tab-money">
+    <div class="card"><h2>💰 Real User Deposits</h2>
+      <p class="sec-title">Pool me count · Approve = real</p>
+      <div id="depsReal"></div>
+    </div>
+    <div class="card"><h2>🧪 Admin / Demo Deposits</h2>
+      <p class="sec-title">Pool me count NAHI · testing</p>
+      <div id="depsDemo"></div>
+    </div>
+    <div class="card"><h2>⏳ Pending</h2>
+      <p class="sec-title">Approve (Real) · Demo Deposit · Reject</p>
+      <div id="depsPending"></div>
+    </div>
+    <div class="card"><h2>Withdrawals</h2><div id="wds"></div></div>
+  </div>
   <div class="panel" id="tab-games"><div class="card"><h2>Recent Games</h2><div id="liveGames"></div></div></div>
   <div class="panel" id="tab-pay"><div class="card"><h2>Payment Settings</h2>
   <label>UPI ID</label><input id="upi" placeholder="name@upi">
   <label>Account name</label><input id="payName">
   <label>QR image</label><input type="file" id="qrFile" accept="image/*">
   <img id="qrPrev" alt="QR">
-  <label>Support email (chat)</label><input id="supportEmail" type="email" placeholder="support@email.com">
-  <label>Support mobile (chat)</label><input id="supportPhone" placeholder="98xxxxxxxx">
-  <button class="go" style="width:100%;margin-top:8px" onclick="savePay()">Save UPI + QR + Support</button>
+  <label>Support email</label><input id="supportEmail" type="email">
+  <label>Support mobile</label><input id="supportPhone">
+  <button class="go" style="width:100%;margin-top:8px" onclick="savePay()">Save</button>
   <p id="payMsg" class="muted"></p></div></div>
   <div class="panel" id="tab-maint"><div class="card"><h2>Maintenance</h2>
   <label><input type="checkbox" id="mAll"> All games</label><br><br>
   <label><input type="checkbox" id="mLudo"> Ludo</label><br><br>
-  <label>Message</label><input id="mMsg" placeholder="Server update…">
+  <label>Message</label><input id="mMsg">
   <button class="go" style="width:100%;margin-top:8px" onclick="saveMaint()">Save</button>
   <p id="mMsgOut" class="muted"></p></div>
   <div class="card"><h2>Manual Chips</h2>
@@ -79,6 +95,7 @@ label{font-size:12px;color:#94a3b8}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script src="deposit-cloud.js?v=6"></script>
+<script src="js/game-control.js?v=2"></script>
 <script>
 (function(){
 var DEF_E='admin@ludosikka.com',DEF_P='Admin@1234',qrData='';
@@ -93,27 +110,22 @@ window.adminLogout=function(){sessionStorage.removeItem('ls_admin_ok');location.
 function openPanel(){document.getElementById('gate').classList.add('hide');document.getElementById('panel').classList.remove('hide');loadPay();loadMaint();renderAll()}
 window.showTab=function(id){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-t')===id)});var el=document.getElementById('tab-'+id);if(el)el.classList.add('on');renderAll()};
 function usersMap(){return read('joker_users',{})}
+function isAdminPhone(ph){ph=String(ph||'').replace(/\D/g,'').slice(-10);if(!ph)return false;var u=usersMap()[ph];if(u&&(u.isAdmin||u.category==='admin'||u.demo))return true;var list=read('ls_admin_phones',[]);return Array.isArray(list)&&list.indexOf(ph)>=0}
 function mergeMoney(a,b){var x=read(a,[]),y=read(b,[]);if(!Array.isArray(x))x=[];if(!Array.isArray(y))y=[];var map={},out=[];[x,y].forEach(function(list){list.forEach(function(d){var k=d.id||(d.phone+'-'+d.amount+'-'+d.time);if(!map[k]){map[k]=1;out.push(d)}})});return out}
-function allUsersMerged(){var local=usersMap(),map={};Object.keys(local).forEach(function(ph){var u=local[ph];map[ph]={phone:ph,name:u.name||'Player',chips:Number(u.chips)||0}});return Object.keys(map).map(function(k){return map[k]})}
+function allUsersMerged(){var local=usersMap(),map={};Object.keys(local).forEach(function(ph){var u=local[ph];map[ph]={phone:ph,name:u.name||'Player',chips:Number(u.chips)||0,isAdmin:!!(u.isAdmin||u.category==='admin'||u.demo)}});return Object.keys(map).map(function(k){return map[k]})}
 function hist(){var h=read('joker_history',[]);return Array.isArray(h)?h:[]}
 function renderAll(){renderOverview();renderUsers();renderMoney();renderGames()}
-function renderOverview(){var list=allUsersMerged(),bal=0;list.forEach(function(u){bal+=Number(u.chips)||0});var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),pend=0,appr=0,pendW=0;if(Array.isArray(deps))deps.forEach(function(d){if(d.status==='pending')pend++;if(d.status==='approved')appr+=Number(d.amount)||0});if(Array.isArray(wds))wds.forEach(function(d){if(d.status==='pending')pendW++});
-document.getElementById('ovStats').innerHTML='<div class="stat"><div class="n">'+list.length+'</div><div class="l">Users</div></div><div class="stat"><div class="n">'+bal.toLocaleString()+'</div><div class="l">Balance</div></div><div class="stat"><div class="n">'+pend+'</div><div class="l">Pending dep</div></div><div class="stat"><div class="n">'+pendW+'</div><div class="l">Pending WD</div></div><div class="stat"><div class="n">'+appr.toLocaleString()+'</div><div class="l">Approved dep</div></div><div class="stat"><div class="n">'+hist().length+'</div><div class="l">Games</div></div>'}
-window.renderUsers=function(){var q=(document.getElementById('userQ').value||'').toLowerCase(),list=allUsersMerged(),el=document.getElementById('userList');el.innerHTML='';var n=0;list.forEach(function(u){var hay=((u.name||'')+' '+(u.phone||'')).toLowerCase();if(q&&hay.indexOf(q)<0)return;n++;var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><b>'+(u.name||'Player')+'</b><br><span class="muted">📱 '+(u.phone||'-')+' · 🟡 '+(u.chips||0)+'</span></div>';el.appendChild(row)});if(!n)el.innerHTML='<div class="empty">No users</div>'};
-function renderMoney(){
-  var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals'),depsEl=document.getElementById('deps'),wdsEl=document.getElementById('wds');
-  if(!deps.length)depsEl.innerHTML='<div class="empty">No deposits</div>';else{depsEl.innerHTML='';deps.slice(0,40).forEach(function(d){var row=document.createElement('div');row.className='row';var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');
-row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.name||'')+' · '+(d.phone||'')+'</div>';
-if(st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='ok';ok.textContent='Approve';ok.onclick=function(){approveDep(d)};var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectDep(d)};acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts)}depsEl.appendChild(row)})}
-  if(!wds.length)wdsEl.innerHTML='<div class="empty">No withdrawals</div>';else{wdsEl.innerHTML='';wds.slice(0,40).forEach(function(d){var row=document.createElement('div');row.className='row';var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');
-row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.phone||'')+'</div>';
-if(st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='ok';ok.textContent='Paid';ok.onclick=function(){approveWd(d)};var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectWd(d)};acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts)}wdsEl.appendChild(row)})}
-}
+function renderOverview(){var list=allUsersMerged(),bal=0,realN=0,adminN=0;list.forEach(function(u){bal+=Number(u.chips)||0;if(u.isAdmin)adminN++;else realN++});var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals');var pend=0,apprReal=0,apprDemo=0,pendW=0;deps.forEach(function(d){if(d.status==='pending')pend++;if(d.status==='approved'){if(d.demo||d.kind==='demo'||isAdminPhone(d.phone))apprDemo+=Number(d.amount)||0;else apprReal+=Number(d.amount)||0}});wds.forEach(function(d){if(d.status==='pending')pendW++});document.getElementById('ovStats').innerHTML='<div class="stat"><div class="n">'+realN+'</div><div class="l">Real users</div></div><div class="stat"><div class="n">'+adminN+'</div><div class="l">Admin/Demo</div></div><div class="stat"><div class="n">'+bal.toLocaleString()+'</div><div class="l">Total chips</div></div><div class="stat"><div class="n">'+pend+'</div><div class="l">Pending dep</div></div><div class="stat"><div class="n">'+apprReal.toLocaleString()+'</div><div class="l">Real deposits</div></div><div class="stat"><div class="n">'+apprDemo.toLocaleString()+'</div><div class="l">Demo deposits</div></div>'}
+window.renderUsers=function(){var q=(document.getElementById('userQ').value||'').toLowerCase(),list=allUsersMerged(),el=document.getElementById('userList');el.innerHTML='';var n=0;list.forEach(function(u){var hay=((u.name||'')+' '+(u.phone||'')).toLowerCase();if(q&&hay.indexOf(q)<0)return;n++;var row=document.createElement('div');row.className='row';var badge=u.isAdmin?'<span class="badge b-amber">DEMO/ADMIN</span> ':'<span class="badge b-green">REAL</span> ';row.innerHTML='<div class="meta">'+badge+'<b>'+(u.name||'Player')+'</b><br><span class="muted">📱 '+(u.phone||'-')+' · 🟡 '+(u.chips||0)+'</span></div>';var acts=document.createElement('div');acts.className='acts';if(u.isAdmin){var b=document.createElement('button');b.className='ok';b.textContent='→ Real';b.onclick=function(){setUserDemo(u.phone,false)};acts.appendChild(b)}else{var b=document.createElement('button');b.className='demo';b.textContent='Demo ID';b.onclick=function(){setUserDemo(u.phone,true)};acts.appendChild(b)}row.appendChild(acts);el.appendChild(row)});if(!n)el.innerHTML='<div class="empty">No users</div>'};
+window.setUserDemo=function(ph,asDemo){ph=String(ph||'').replace(/\D/g,'').slice(-10);if(!ph)return;var users=usersMap();if(!users[ph])users[ph]={name:'Player',chips:0};users[ph].isAdmin=!!asDemo;users[ph].demo=!!asDemo;users[ph].category=asDemo?'admin':'real';write('joker_users',users);var list=read('ls_admin_phones',[]);if(!Array.isArray(list))list=[];if(asDemo){if(list.indexOf(ph)<0)list.push(ph)}else list=list.filter(function(x){return x!==ph});write('ls_admin_phones',list);renderUsers();renderMoney();renderOverview()};
+function depShot(d){if(!d||!d.shot)return'';return'<img class="shot-img" src="'+d.shot+'" alt="shot">'}
+function renderMoney(){var deps=mergeMoney('joker_deposits','ludosikka_deposits');var wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals');var realEl=document.getElementById('depsReal');var demoEl=document.getElementById('depsDemo');var pendEl=document.getElementById('depsPending');var wdsEl=document.getElementById('wds');var pending=[],real=[],demo=[];deps.forEach(function(d){var st=d.status||'pending';if(st==='pending')pending.push(d);else if(d.demo||d.kind==='demo'||(st==='approved'&&isAdminPhone(d.phone)))demo.push(d);else if(st==='approved')real.push(d);else if(st==='rejected'&&(d.demo||isAdminPhone(d.phone)))demo.push(d);else real.push(d)});function paintList(el,list,mode){if(!el)return;if(!list.length){el.innerHTML='<div class="empty">Empty</div>';return}el.innerHTML='';list.slice(0,50).forEach(function(d){var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');var kind=d.demo||d.kind==='demo'?' <span class="badge b-amber">DEMO</span>':'';var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span>'+kind+' ₹'+(d.amount||0)+' · '+(d.name||'')+' · '+(d.phone||'')+depShot(d)+'</div>';if(mode==='pending'&&st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='ok';ok.textContent='Approve (Real)';ok.onclick=function(){approveDep(d,false)};var dm=document.createElement('button');dm.className='demo';dm.textContent='Demo Deposit';dm.onclick=function(){approveDep(d,true)};var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectDep(d)};acts.appendChild(ok);acts.appendChild(dm);acts.appendChild(no);row.appendChild(acts)}el.appendChild(row)})}paintList(pendEl,pending,'pending');paintList(realEl,real,'real');paintList(demoEl,demo,'demo');if(!wds.length)wdsEl.innerHTML='<div class="empty">No withdrawals</div>';else{wdsEl.innerHTML='';wds.slice(0,40).forEach(function(d){var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.phone||'')+(d.upi?' · '+d.upi:'')+'</div>';if(st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='ok';ok.textContent='Paid';ok.onclick=function(){approveWd(d)};var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectWd(d)};acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts)}wdsEl.appendChild(row)})}}
 function renderGames(){var box=document.getElementById('liveGames'),h=hist().slice(0,40);if(!h.length)box.innerHTML='<div class="empty">No games</div>';else{box.innerHTML='';h.forEach(function(g){var b=g.result==='win'?'b-green':'b-red';var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+b+'">'+(g.result||'?')+'</span> '+(g.game||'Ludo')+' · bet '+(g.bet||0)+'<br>'+(g.phone||'')+'</div>';box.appendChild(row)})}}
-function approveDep(d){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id});if(!item){list=mergeMoney('joker_deposits','ludosikka_deposits');item=list.find(function(x){return x.id===d.id||(x.phone===d.phone&&x.amount===d.amount)})}if(!item)return;item.status='approved';var users=usersMap();if(users[item.phone]){users[item.phone].chips=(Number(users[item.phone].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_deposits',list);renderMoney();renderOverview()}
-function rejectDep(d){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='rejected';write('joker_deposits',list);renderMoney();renderOverview()}
+window.approveDep=function(d,asDemo){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id});if(!item){var merged=mergeMoney('joker_deposits','ludosikka_deposits');item=merged.find(function(x){return x.id===d.id||(x.phone===d.phone&&Number(x.amount)===Number(d.amount))});if(item&&!list.find(function(x){return x.id===item.id}))list.push(item)}if(!item){alert('Deposit not found');return}item.status='approved';item.demo=!!asDemo;item.kind=asDemo?'demo':'real';var ph=String(item.phone||'').replace(/\D/g,'').slice(-10);var users=usersMap();if(!users[ph])users[ph]={name:item.name||'Player',chips:0};users[ph].chips=(Number(users[ph].chips)||0)+(Number(item.amount)||0);if(asDemo){users[ph].isAdmin=true;users[ph].demo=true;users[ph].category='admin';var alist=read('ls_admin_phones',[]);if(!Array.isArray(alist))alist=[];if(alist.indexOf(ph)<0)alist.push(ph);write('ls_admin_phones',alist)}write('joker_users',users);write('joker_deposits',list);try{var cu=JSON.parse(localStorage.getItem('joker_user')||'null');if(cu&&String(cu.phone).slice(-10)===ph){cu.chips=users[ph].chips;localStorage.setItem('joker_user',JSON.stringify(cu))}}catch(e){}renderMoney();renderOverview();renderUsers()};
+window.rejectDep=function(d){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='rejected';write('joker_deposits',list);renderMoney();renderOverview()};
 function approveWd(d){var list=read('joker_withdrawals',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='approved';write('joker_withdrawals',list);renderMoney();renderOverview()}
-function rejectWd(d){var list=read('joker_withdrawals',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='rejected';var users=usersMap();if(users[item.phone]){users[item.phone].chips=(Number(users[item.phone].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_withdrawals',list);renderMoney();renderOverview()}
+function rejectWd(d){var list=read('joker_withdrawals',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='rejected';var users=usersMap();var ph=String(item.phone||'').slice(-10);if(users[ph]){users[ph].chips=(Number(users[ph].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_withdrawals',list);renderMoney();renderOverview()}
+window.approveWd=approveWd;window.rejectWd=rejectWd;
 function loadPay(){var p=read('ls_payment',{});document.getElementById('upi').value=p.upi||'';document.getElementById('payName').value=p.name||'';qrData=p.qr||'';var se=document.getElementById('supportEmail');if(se)se.value=p.supportEmail||'';var sp=document.getElementById('supportPhone');if(sp)sp.value=p.supportPhone||'';var img=document.getElementById('qrPrev');if(qrData){img.src=qrData;img.style.display='block'}}
 window.savePay=function(){var se=document.getElementById('supportEmail'),sp=document.getElementById('supportPhone');write('ls_payment',{upi:document.getElementById('upi').value.trim(),name:document.getElementById('payName').value.trim(),qr:qrData||'',supportEmail:se?se.value.trim():'',supportPhone:sp?sp.value.trim():''});write('joker_pay',read('ls_payment',{}));document.getElementById('payMsg').textContent='Saved';if(window.LSCloud&&LSCloud.savePay)LSCloud.savePay(read('ls_payment',{})).then(function(){document.getElementById('payMsg').textContent='Saved + cloud'}).catch(function(){})};
 document.getElementById('qrFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){qrData=r.result;var img=document.getElementById('qrPrev');img.src=qrData;img.style.display='block'};r.readAsDataURL(f)});
@@ -124,5 +136,5 @@ window.adminAddChips=function(){var ph=document.getElementById('chipPhone').valu
 if(sessionStorage.getItem('ls_admin_ok')==='1')openPanel();
 })();
 </script>
-<script src="js/admin-extra.js?v=1"></script>
+<script src="js/admin-extra.js?v=2"></script>
 </body></html>
