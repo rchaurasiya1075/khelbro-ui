@@ -50,11 +50,12 @@
 
   function isAdminUser(phone) {
     if (!phone) return false;
+    var ph = String(phone).replace(/\D/g, '').slice(-10);
     var users = read('joker_users', {});
-    var u = users[phone] || users[String(phone)];
-    if (u && (u.isAdmin || u.category === 'admin')) return true;
+    var u = users[ph] || users[phone] || users[String(phone)];
+    if (u && (u.isAdmin || u.demo || u.category === 'admin')) return true;
     var list = read('ls_admin_phones', []);
-    if (Array.isArray(list) && list.indexOf(String(phone).slice(-10)) >= 0) return true;
+    if (Array.isArray(list) && list.indexOf(ph) >= 0) return true;
     return false;
   }
 
@@ -64,7 +65,8 @@
     var map = {}, total = 0;
     function add(d) {
       if (!d || d.status !== 'approved') return;
-      var ph = String(d.phone || '').slice(-10);
+      if (d.demo || d.kind === 'demo') return;
+      var ph = String(d.phone || '').replace(/\D/g, '').slice(-10);
       if (isAdminUser(ph)) return;
       var k = d.id || (ph + '-' + d.amount + '-' + d.time);
       if (map[k]) return;
