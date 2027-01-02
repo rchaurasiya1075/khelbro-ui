@@ -16,8 +16,8 @@
     color:    { mode: 'strong', userWinPct: 25, force: 'auto', enabled: true, maxMult: 5 },
     snake:    { mode: 'strong', userWinPct: 25, force: 'auto', enabled: true, maxMult: 4 },
     crash:    { mode: 'strong', userWinPct: 28, force: 'auto', enabled: true, maxMult: 20 },
-    jackpot:  { mode: 'strong', userWinPct: 22, force: 'auto', enabled: true, maxMult: 10 },
-    roulette: { mode: 'strong', userWinPct: 30, force: 'auto', enabled: true, maxMult: 8 },
+    jackpot:  { mode: 'strong', userWinPct: 18, force: 'auto', enabled: true, maxMult: 5 },
+    roulette: { mode: 'strong', userWinPct: 28, force: 'auto', enabled: true, maxMult: 6 },
     slots:    { mode: 'strong', userWinPct: 28, force: 'auto', enabled: true, maxMult: 12 }
   };
 
@@ -28,7 +28,7 @@
 
   function defaults() {
     return {
-      version: 2,
+      version: 3,
       pool: { maxPayRatio: 0.80, reservePct: 0.15 },
       games: JSON.parse(JSON.stringify(DEFAULT_GAMES)),
       updatedAt: null
@@ -204,7 +204,6 @@
     return top[Math.floor(Math.random() * top.length)].n;
   }
 
-  /** Crash: return crash multiplier */
   function crashPoint(phone) {
     var g = getGame('crash');
     if (isAdminUser(phone)) {
@@ -230,7 +229,6 @@
     return Math.max(1.01, Math.floor(mult * 100) / 100);
   }
 
-  /** Pick weighted index; outcomes = [{idx, pay, weight}] */
   function pickWeightedOutcome(gameName, outcomes, bet, phone) {
     if (!outcomes || !outcomes.length) return 0;
     var g = getGame(gameName);
@@ -248,11 +246,16 @@
       var pay = Number(o.pay) || 0;
       var w = Number(o.weight) || 1;
       if (!isAdminUser(phone)) {
-        if (pay > 0 && pool.deposits > 0 && pay > pool.room) w *= 0.05;
-        if (bet > 0 && pay > bet * g.maxMult) w *= 0.08;
-        if (pay === 0) w *= (1.4 - g.userWinPct / 200);
-        else w *= (0.4 + g.userWinPct / 100);
-        if (pool.tight && pay > 0) w *= 0.15;
+        if (pay > 0 && pool.deposits > 0 && pay > pool.room) w *= 0.02;
+        if (bet > 0 && pay > bet * g.maxMult) w *= 0.03;
+        if (pay <= 0) w *= (2.2 - g.userWinPct / 100);
+        else if (bet > 0 && pay < bet) w *= (1.6 - g.userWinPct / 150);
+        else if (bet > 0 && pay <= bet) w *= (0.9 + g.userWinPct / 200);
+        else if (bet > 0 && pay <= bet * 2) w *= (0.25 + g.userWinPct / 120);
+        else w *= (0.08 + g.userWinPct / 200);
+        if (pool.tight && pay > 0) w *= 0.08;
+        if (gameName === 'jackpot' && pay > bet * 2) w *= 0.35;
+        if (gameName === 'jackpot' && pay > bet * 5) w *= 0.25;
       }
       return { idx: o.idx, w: Math.max(0.01, w), pay: pay };
     });
@@ -266,7 +269,6 @@
     return list[list.length - 1].idx;
   }
 
-  /** Roulette: prefer numbers that hurt or help player based on control */
   function rouletteNumber(betsCalcWinFn, phone) {
     var g = getGame('roulette');
     phone = phone || phoneOf();
@@ -279,12 +281,10 @@
     return pickWeightedOutcome('roulette', candidates, 0, phone);
   }
 
-  /** Jackpot: pick wedge index from list of {idx, pay, weight} */
   function jackpotIndex(outcomes, bet, phone) {
     return pickWeightedOutcome('jackpot', outcomes, bet, phone);
   }
 
-  /** Slots: return true if we should bias toward a win this spin */
   function slotsAllowWin(bet, phone) {
     return allowUserWin('slots', bet, bet * 3, phone);
   }
