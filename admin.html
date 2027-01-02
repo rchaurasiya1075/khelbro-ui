@@ -1,101 +1,222 @@
 <!DOCTYPE html>
-<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin</title>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ludo Sikka Admin</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#0a0e1a;color:#e2e8f0;min-height:100vh}
-.wrap{max-width:900px;margin:0 auto;padding:16px}
-.hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.hdr h1{font-size:20px}.hdr button{background:#1e2740;border:1px solid #334155;color:#fff;padding:8px 14px;border-radius:10px;cursor:pointer}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.tab{background:#12182a;border:1px solid #1e2740;color:#94a3b8;padding:8px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600}
-.tab.on{background:#312e81;border-color:#6366f1;color:#fff}
+:root{--bg:#070b14;--card:#0f1629;--card2:#121c33;--line:#1e2a45;--text:#e8eefc;--muted:#8494b5;--accent:#7c6cff;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#1a1450 0%,transparent 50%),radial-gradient(900px 500px at 100% 0%,#0b2a3a 0%,transparent 45%),var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;padding:14px 16px;background:linear-gradient(135deg,#151c34,#0f1630);border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hdr .brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:grid;place-items:center;font-weight:900;font-size:18px}
+.hdr h1{font-size:18px;font-weight:800}.hdr .sub{font-size:12px;color:var(--muted);margin-top:2px}
+.btn{border:none;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px}
+.btn-ghost{background:#1a2340;color:#fff;border:1px solid var(--line)}
+.btn-ok{background:var(--ok);color:#04140e}.btn-bad{background:var(--bad);color:#fff}.btn-warn{background:var(--warn);color:#1a1200}
+.btn-pri{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{background:#121a30;border:1px solid var(--line);color:var(--muted);padding:9px 14px;border-radius:999px;cursor:pointer;font-size:12px;font-weight:700}
+.tab.on{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(99,102,241,.35)}
 .panel{display:none}.panel.on{display:block}
-.card{background:#12182a;border:1px solid #1e2740;border-radius:14px;padding:16px;margin-bottom:14px}
-.card h2{font-size:15px;margin-bottom:12px;color:#c4b5fd}
-.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.stat{background:#0b1120;border:1px solid #1f2937;border-radius:12px;padding:14px;text-align:center}
-.stat .n{font-size:18px;font-weight:800;color:#c4b5fd}.stat .l{font-size:11px;color:#64748b;margin-top:4px}
-.row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #1e2740;flex-wrap:wrap}
-.row:last-child{border-bottom:none}
-.meta{font-size:13px;flex:1;min-width:180px}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:800px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}@media(max-width:520px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.card h2{font-size:14px;margin-bottom:10px;color:#c4b5fd;display:flex;align-items:center;gap:8px}
+.card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.stat{background:#0b1224;border:1px solid #1a2744;border-radius:14px;padding:14px;text-align:center}
+.stat .n{font-size:20px;font-weight:900;color:#c4b5fd}.stat .l{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600}
+.row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #1a2744;flex-wrap:wrap}
+.row:last-child{border-bottom:none}.meta{font-size:13px;flex:1;min-width:180px;line-height:1.45}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800}
 .b-green{background:#064e3b;color:#6ee7b7}.b-red{background:#7f1d1d;color:#fca5a5}.b-blue{background:#1e3a5f;color:#93c5fd}.b-amber{background:#78350f;color:#fcd34d}
-.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{padding:6px 10px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer}
-.ok{background:#059669;color:#fff}.no{background:#dc2626;color:#fff}.demo{background:#d97706;color:#fff}
-.empty{color:#64748b;font-size:13px;padding:12px 0}.muted{color:#64748b;font-size:12px}
-input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #1e2740;background:#0b1120;color:#e2e8f0;margin:6px 0 10px;font-size:14px}
-label{font-size:12px;color:#94a3b8}
-.go{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;border:none;padding:12px 18px;border-radius:12px;font-weight:700;cursor:pointer}
-#gate{max-width:360px;margin:80px auto;padding:24px}#gate.hide,#panel.hide{display:none}
-#qrPrev{max-width:160px;margin-top:8px;display:none;border-radius:8px}
-.shot-img{max-width:100%;max-height:140px;border-radius:10px;margin-top:8px;display:block;background:#fff}
-.sec-title{font-size:13px;color:#94a3b8;margin:4px 0 8px}
-</style></head><body>
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts button{padding:7px 11px;border-radius:9px;border:none;font-size:12px;font-weight:700;cursor:pointer}
+.empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}.muted{color:var(--muted);font-size:12px}
+.hint{background:#0b1224;border:1px dashed #2a3a5c;border-radius:12px;padding:10px 12px;font-size:12px;color:#9fb0d0;margin-bottom:12px;line-height:1.5}
+input,select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid #243353;background:#0b1224;color:var(--text);margin:6px 0 12px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+label{font-size:12px;color:#9fb0d0;font-weight:600}
+#gate{max-width:400px;margin:70px auto;padding:16px}#gate.hide,#panel.hide{display:none}
+#qrPrev{max-width:180px;margin-top:8px;display:none;border-radius:12px;border:1px solid var(--line)}
+.shot-img{max-width:100%;max-height:150px;border-radius:10px;margin-top:8px;display:block;background:#fff}
+.sec-title{font-size:12px;color:var(--muted);margin:0 0 10px}
+.gc-card{background:#0b1224;border:1px solid #1a2744;border-radius:14px;padding:14px;margin-bottom:10px}
+.gc-card h3{font-size:13px;text-transform:capitalize;margin-bottom:8px;color:#e9d5ff}
+</style>
+</head>
+<body>
 <div id="gate" class="wrap">
-  <div class="card">
-    <h2>Admin Login</h2>
+  <div class="card" style="padding:22px">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <div class="logo">LS</div>
+      <div><h2 style="margin:0;color:#fff">Admin Login</h2><div class="muted">Ludo Sikka control panel</div></div>
+    </div>
     <label>Email</label><input id="admEmail" type="email" value="admin@ludosikka.com">
     <label>Password</label><input id="admPass" type="password" placeholder="Password">
-    <button class="go" style="width:100%;margin-top:8px" onclick="adminLogin()">Login</button>
-    <p id="pinErr" class="muted" style="color:#f87171;margin-top:8px"></p>
+    <button class="btn btn-pri" style="width:100%;margin-top:4px;padding:12px" onclick="adminLogin()">Login</button>
+    <p id="pinErr" class="muted" style="color:#f87171;margin-top:10px"></p>
   </div>
 </div>
+
 <div id="panel" class="wrap hide">
-  <div class="hdr"><h1>Admin Panel</h1><button onclick="adminLogout()">Logout</button></div>
+  <div class="hdr">
+    <div class="brand">
+      <div class="logo">LS</div>
+      <div><h1>Ludo Sikka Admin</h1><div class="sub">Real users · Demo control · Risk pool</div></div>
+    </div>
+    <button class="btn btn-ghost" onclick="adminLogout()">Logout</button>
+  </div>
+
   <div class="tabs">
     <button class="tab on" data-t="overview" onclick="showTab('overview')">Overview</button>
     <button class="tab" data-t="users" onclick="showTab('users')">Users</button>
     <button class="tab" data-t="money" onclick="showTab('money')">Money</button>
+    <button class="tab" data-t="risk" onclick="showTab('risk')">Risk Control</button>
     <button class="tab" data-t="games" onclick="showTab('games')">Games</button>
+    <button class="tab" data-t="control" onclick="showTab('control')">Ludo Force</button>
     <button class="tab" data-t="pay" onclick="showTab('pay')">Payment</button>
-    <button class="tab" data-t="maint" onclick="showTab('maint')">Maintenance</button>
+    <button class="tab" data-t="support" onclick="showTab('support')">Support</button>
+    <button class="tab" data-t="maint" onclick="showTab('maint')">Tools</button>
   </div>
-  <div class="panel on" id="tab-overview"><div class="card"><h2>Overview</h2><div class="stats" id="ovStats"></div></div></div>
-  <div class="panel" id="tab-users"><div class="card"><h2>Users</h2>
-  <p class="muted">Demo ID → Admin section. Real users alag.</p>
-  <input id="userQ" placeholder="Search name / phone" oninput="renderUsers()"><div id="userList"></div></div></div>
+
+  <div class="panel on" id="tab-overview">
+    <div class="card"><h2><span class="dot"></span> Dashboard Overview</h2><div class="grid g3" id="ovStats"></div></div>
+    <div class="card"><h2><span class="dot"></span> Pool Snapshot</h2><div class="grid g4" id="poolSnap"></div>
+      <p class="muted" style="margin-top:10px">Real deposits only count in payout pool. Demo/admin deposits are excluded.</p>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-users">
+    <div class="card">
+      <h2><span class="dot"></span> All Users</h2>
+      <div class="hint">GREEN REAL = pool count · AMBER DEMO/ADMIN = testing, pool se bahar. <b>Demo ID</b> button se mark karo.</div>
+      <input id="userQ" placeholder="Search name / phone" oninput="renderUsers()">
+      <div id="userList"></div>
+    </div>
+  </div>
+
   <div class="panel" id="tab-money">
-    <div class="card"><h2>💰 Real User Deposits</h2>
-      <p class="sec-title">Pool me count · Approve = real</p>
-      <div id="depsReal"></div>
-    </div>
-    <div class="card"><h2>🧪 Admin / Demo Deposits</h2>
-      <p class="sec-title">Pool me count NAHI · testing</p>
-      <div id="depsDemo"></div>
-    </div>
-    <div class="card"><h2>⏳ Pending</h2>
-      <p class="sec-title">Approve (Real) · Demo Deposit · Reject</p>
+    <div class="card">
+      <h2><span class="dot"></span> Pending Deposits</h2>
+      <div class="hint"><b>Approve (Real)</b> = real pool · <b>Demo Deposit</b> = admin/test, pool nahi · <b>Reject</b></div>
       <div id="depsPending"></div>
     </div>
-    <div class="card"><h2>Withdrawals</h2><div id="wds"></div></div>
+    <div class="grid g2">
+      <div class="card"><h2><span class="dot"></span> Real Deposits</h2><p class="sec-title">Pool me count</p><div id="depsReal"></div></div>
+      <div class="card"><h2><span class="dot"></span> Demo / Admin Deposits</h2><p class="sec-title">Pool me count NAHI</p><div id="depsDemo"></div></div>
+    </div>
+    <div class="card"><h2><span class="dot"></span> Withdrawals</h2><div id="wds"></div></div>
   </div>
-  <div class="panel" id="tab-games"><div class="card"><h2>Recent Games</h2><div id="liveGames"></div></div></div>
-  <div class="panel" id="tab-pay"><div class="card"><h2>Payment Settings</h2>
-  <label>UPI ID</label><input id="upi" placeholder="name@upi">
-  <label>Account name</label><input id="payName">
-  <label>QR image</label><input type="file" id="qrFile" accept="image/*">
-  <img id="qrPrev" alt="QR">
-  <label>Support email</label><input id="supportEmail" type="email">
-  <label>Support mobile</label><input id="supportPhone">
-  <button class="go" style="width:100%;margin-top:8px" onclick="savePay()">Save</button>
-  <p id="payMsg" class="muted"></p></div></div>
-  <div class="panel" id="tab-maint"><div class="card"><h2>Maintenance</h2>
-  <label><input type="checkbox" id="mAll"> All games</label><br><br>
-  <label><input type="checkbox" id="mLudo"> Ludo</label><br><br>
-  <label>Message</label><input id="mMsg">
-  <button class="go" style="width:100%;margin-top:8px" onclick="saveMaint()">Save</button>
-  <p id="mMsgOut" class="muted"></p></div>
-  <div class="card"><h2>Manual Chips</h2>
-  <label>Phone</label><input id="chipPhone">
-  <label>Amount</label><input id="chipAmt" type="number">
-  <button class="go" style="width:100%;margin-top:8px" onclick="adminSetChips()">Set Chips</button>
-  <button class="ok" style="width:100%;margin-top:8px;padding:12px;border:none;border-radius:12px;font-weight:700;cursor:pointer" onclick="adminAddChips()">+ Add Chips</button>
-  <p id="chipMsg" class="muted"></p></div></div>
+
+  <div class="panel" id="tab-risk">
+    <div class="card">
+      <h2><span class="dot"></span> Pool Protection</h2>
+      <div class="hint">Admin/demo deposit pool me nahi. Real wins real deposits se zyada nahi.</div>
+      <div class="grid g4" id="poolStats"></div>
+      <label>Max payout ratio</label>
+      <select id="poolRatio"><option value="0.7">70%</option><option value="0.8" selected>80%</option><option value="0.85">85%</option><option value="0.9">90%</option></select>
+      <button class="btn btn-pri" style="width:100%" onclick="savePoolSettings()">Save Pool Settings</button>
+      <p id="poolMsg" class="muted" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span> Per-Game Controllers</h2>
+      <div class="hint">Strong = house high · Soft = user zyada jeete · Force = lock</div>
+      <div id="gameCtrlList"></div>
+      <button class="btn btn-pri" style="width:100%;margin-top:8px" onclick="saveAllGameControls()">Save All Game Controls</button>
+      <p id="gameCtrlMsg" class="muted" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span> Mark Demo / Admin User</h2>
+      <label>Phone (10 digit)</label><input id="adminMarkPhone" placeholder="98xxxxxxxx">
+      <div class="acts" style="margin-bottom:10px">
+        <button class="btn btn-warn" onclick="markAdminUser(true)">Mark Demo/Admin</button>
+        <button class="btn btn-ok" onclick="markAdminUser(false)">Mark Real</button>
+      </div>
+      <p id="adminMarkMsg" class="muted"></p>
+      <div id="adminUserList" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-games"><div class="card"><h2><span class="dot"></span> Recent Games</h2><div id="liveGames"></div></div></div>
+
+  <div class="panel" id="tab-control">
+    <div class="card">
+      <h2><span class="dot"></span> Ludo Quick Force</h2>
+      <label>Force result</label>
+      <select id="ludoForce">
+        <option value="auto">Auto (Risk Control)</option>
+        <option value="user_win">User always WIN</option>
+        <option value="bot_win">Bot / House always WIN</option>
+      </select>
+      <button class="btn btn-pri" style="width:100%" onclick="saveLudoControl()">Save Ludo Force</button>
+      <p id="ludoCtrlMsg" class="muted" style="margin-top:8px"></p>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-pay">
+    <div class="card">
+      <h2><span class="dot"></span> Payment Settings</h2>
+      <label>UPI ID</label><input id="upi" placeholder="name@upi">
+      <label>Account name</label><input id="payName">
+      <label>QR image</label><input type="file" id="qrFile" accept="image/*">
+      <img id="qrPrev" alt="QR">
+      <label>Support email</label><input id="supportEmail" type="email">
+      <label>Support mobile</label><input id="supportPhone">
+      <button class="btn btn-pri" style="width:100%" onclick="savePay()">Save Payment + Support</button>
+      <p id="payMsg" class="muted" style="margin-top:8px"></p>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-support">
+    <div class="card">
+      <h2><span class="dot"></span> Customer Support</h2>
+      <label>WhatsApp</label><input id="supWa" placeholder="9198xxxxxxxx">
+      <label>Default message</label><input id="supWaMsg" placeholder="Hello">
+      <label>Email</label><input id="supEmail" type="email">
+      <label>Mobile</label><input id="supPhone">
+      <label>Display name</label><input id="supName">
+      <button class="btn btn-pri" style="width:100%" onclick="saveSupportDetails()">Save Support</button>
+      <p id="supMsg" class="muted" style="margin-top:8px"></p>
+    </div>
+    <div class="card"><h2><span class="dot"></span> Support Tickets</h2><div id="ticketList"></div></div>
+    <div class="card" id="ticketReplyBox" style="display:none">
+      <h2><span class="dot"></span> Reply</h2>
+      <div id="ticketMeta" class="muted"></div>
+      <label>Reply</label><input id="ticketReply">
+      <button class="btn btn-pri" style="width:100%" onclick="sendTicketReply()">Send Reply</button>
+      <p id="ticketMsg" class="muted" style="margin-top:8px"></p>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-maint">
+    <div class="card">
+      <h2><span class="dot"></span> Maintenance</h2>
+      <label><input type="checkbox" id="mAll"> All games offline</label><br><br>
+      <label><input type="checkbox" id="mLudo"> Ludo offline</label><br><br>
+      <label>Message</label><input id="mMsg" placeholder="Server update">
+      <button class="btn btn-pri" style="width:100%" onclick="saveMaint()">Save Maintenance</button>
+      <p id="mMsgOut" class="muted" style="margin-top:8px"></p>
+    </div>
+    <div class="card">
+      <h2><span class="dot"></span> Manual Chips</h2>
+      <label>Phone</label><input id="chipPhone" placeholder="10 digit">
+      <label>Amount</label><input id="chipAmt" type="number">
+      <div class="acts">
+        <button class="btn btn-pri" onclick="adminSetChips()">Set Chips</button>
+        <button class="btn btn-ok" onclick="adminAddChips()">+ Add Chips</button>
+      </div>
+      <p id="chipMsg" class="muted" style="margin-top:8px"></p>
+    </div>
+  </div>
 </div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/firebase-config.js"></script>
 <script src="deposit-cloud.js?v=6"></script>
-<script src="js/game-control.js?v=2"></script>
+<script src="js/game-control.js?v=3"></script>
 <script>
 (function(){
 var DEF_E='admin@ludosikka.com',DEF_P='Admin@1234',qrData='';
@@ -107,25 +228,31 @@ if(k==='joker_users')localStorage.setItem('ludosikka_users',JSON.stringify(v));}
 if(!read('ls_admin_auth',null))write('ls_admin_auth',{email:DEF_E,pass:DEF_P});
 window.adminLogin=function(){var email=(document.getElementById('admEmail').value||'').trim().toLowerCase(),pass=document.getElementById('admPass').value||'',a=read('ls_admin_auth',{});if(email===String(a.email||'').toLowerCase()&&pass===a.pass){sessionStorage.setItem('ls_admin_ok','1');openPanel()}else document.getElementById('pinErr').textContent='Galat password'};
 window.adminLogout=function(){sessionStorage.removeItem('ls_admin_ok');location.reload()};
-function openPanel(){document.getElementById('gate').classList.add('hide');document.getElementById('panel').classList.remove('hide');loadPay();loadMaint();renderAll()}
-window.showTab=function(id){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-t')===id)});var el=document.getElementById('tab-'+id);if(el)el.classList.add('on');renderAll()};
+function openPanel(){document.getElementById('gate').classList.add('hide');document.getElementById('panel').classList.remove('hide');loadPay();loadMaint();loadQuick();renderAll();renderRiskPanel()}
+window.showTab=function(id){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-t')===id)});var el=document.getElementById('tab-'+id);if(el)el.classList.add('on');if(id==='risk')renderRiskPanel();if(id==='support'){renderTickets();loadQuick()}if(id==='control')loadQuick();renderAll()};
 function usersMap(){return read('joker_users',{})}
 function isAdminPhone(ph){ph=String(ph||'').replace(/\D/g,'').slice(-10);if(!ph)return false;var u=usersMap()[ph];if(u&&(u.isAdmin||u.category==='admin'||u.demo))return true;var list=read('ls_admin_phones',[]);return Array.isArray(list)&&list.indexOf(ph)>=0}
 function mergeMoney(a,b){var x=read(a,[]),y=read(b,[]);if(!Array.isArray(x))x=[];if(!Array.isArray(y))y=[];var map={},out=[];[x,y].forEach(function(list){list.forEach(function(d){var k=d.id||(d.phone+'-'+d.amount+'-'+d.time);if(!map[k]){map[k]=1;out.push(d)}})});return out}
 function allUsersMerged(){var local=usersMap(),map={};Object.keys(local).forEach(function(ph){var u=local[ph];map[ph]={phone:ph,name:u.name||'Player',chips:Number(u.chips)||0,isAdmin:!!(u.isAdmin||u.category==='admin'||u.demo)}});return Object.keys(map).map(function(k){return map[k]})}
 function hist(){var h=read('joker_history',[]);return Array.isArray(h)?h:[]}
 function renderAll(){renderOverview();renderUsers();renderMoney();renderGames()}
-function renderOverview(){var list=allUsersMerged(),bal=0,realN=0,adminN=0;list.forEach(function(u){bal+=Number(u.chips)||0;if(u.isAdmin)adminN++;else realN++});var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals');var pend=0,apprReal=0,apprDemo=0,pendW=0;deps.forEach(function(d){if(d.status==='pending')pend++;if(d.status==='approved'){if(d.demo||d.kind==='demo'||isAdminPhone(d.phone))apprDemo+=Number(d.amount)||0;else apprReal+=Number(d.amount)||0}});wds.forEach(function(d){if(d.status==='pending')pendW++});document.getElementById('ovStats').innerHTML='<div class="stat"><div class="n">'+realN+'</div><div class="l">Real users</div></div><div class="stat"><div class="n">'+adminN+'</div><div class="l">Admin/Demo</div></div><div class="stat"><div class="n">'+bal.toLocaleString()+'</div><div class="l">Total chips</div></div><div class="stat"><div class="n">'+pend+'</div><div class="l">Pending dep</div></div><div class="stat"><div class="n">'+apprReal.toLocaleString()+'</div><div class="l">Real deposits</div></div><div class="stat"><div class="n">'+apprDemo.toLocaleString()+'</div><div class="l">Demo deposits</div></div>'}
-window.renderUsers=function(){var q=(document.getElementById('userQ').value||'').toLowerCase(),list=allUsersMerged(),el=document.getElementById('userList');el.innerHTML='';var n=0;list.forEach(function(u){var hay=((u.name||'')+' '+(u.phone||'')).toLowerCase();if(q&&hay.indexOf(q)<0)return;n++;var row=document.createElement('div');row.className='row';var badge=u.isAdmin?'<span class="badge b-amber">DEMO/ADMIN</span> ':'<span class="badge b-green">REAL</span> ';row.innerHTML='<div class="meta">'+badge+'<b>'+(u.name||'Player')+'</b><br><span class="muted">📱 '+(u.phone||'-')+' · 🟡 '+(u.chips||0)+'</span></div>';var acts=document.createElement('div');acts.className='acts';if(u.isAdmin){var b=document.createElement('button');b.className='ok';b.textContent='→ Real';b.onclick=function(){setUserDemo(u.phone,false)};acts.appendChild(b)}else{var b=document.createElement('button');b.className='demo';b.textContent='Demo ID';b.onclick=function(){setUserDemo(u.phone,true)};acts.appendChild(b)}row.appendChild(acts);el.appendChild(row)});if(!n)el.innerHTML='<div class="empty">No users</div>'};
-window.setUserDemo=function(ph,asDemo){ph=String(ph||'').replace(/\D/g,'').slice(-10);if(!ph)return;var users=usersMap();if(!users[ph])users[ph]={name:'Player',chips:0};users[ph].isAdmin=!!asDemo;users[ph].demo=!!asDemo;users[ph].category=asDemo?'admin':'real';write('joker_users',users);var list=read('ls_admin_phones',[]);if(!Array.isArray(list))list=[];if(asDemo){if(list.indexOf(ph)<0)list.push(ph)}else list=list.filter(function(x){return x!==ph});write('ls_admin_phones',list);renderUsers();renderMoney();renderOverview()};
+function renderOverview(){var list=allUsersMerged(),bal=0,realN=0,adminN=0;list.forEach(function(u){bal+=Number(u.chips)||0;if(u.isAdmin)adminN++;else realN++});var deps=mergeMoney('joker_deposits','ludosikka_deposits'),wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals');var pend=0,apprReal=0,apprDemo=0,pendW=0;deps.forEach(function(d){if(d.status==='pending')pend++;if(d.status==='approved'){if(d.demo||d.kind==='demo'||isAdminPhone(d.phone))apprDemo+=Number(d.amount)||0;else apprReal+=Number(d.amount)||0}});wds.forEach(function(d){if(d.status==='pending')pendW++});document.getElementById('ovStats').innerHTML='<div class="stat"><div class="n">'+realN+'</div><div class="l">Real users</div></div><div class="stat"><div class="n">'+adminN+'</div><div class="l">Demo / Admin</div></div><div class="stat"><div class="n">'+bal.toLocaleString()+'</div><div class="l">Total chips</div></div><div class="stat"><div class="n">'+pend+'</div><div class="l">Pending deposits</div></div><div class="stat"><div class="n">'+apprReal.toLocaleString()+'</div><div class="l">Real deposits</div></div><div class="stat"><div class="n">'+apprDemo.toLocaleString()+'</div><div class="l">Demo deposits</div></div><div class="stat"><div class="n">'+pendW+'</div><div class="l">Pending WD</div></div><div class="stat"><div class="n">'+hist().length+'</div><div class="l">Games logged</div></div>';var pool={deposits:0,paid:0,room:0,tight:false};if(window.GameControl){try{pool=GameControl.poolRoom()}catch(e){}}document.getElementById('poolSnap').innerHTML='<div class="stat"><div class="n">'+Math.floor(pool.deposits).toLocaleString()+'</div><div class="l">Pool deposits</div></div><div class="stat"><div class="n">'+Math.floor(pool.paid).toLocaleString()+'</div><div class="l">Wins paid</div></div><div class="stat"><div class="n">'+Math.floor(pool.room).toLocaleString()+'</div><div class="l">Room left</div></div><div class="stat"><div class="n">'+(pool.tight?'TIGHT':'OK')+'</div><div class="l">Status</div></div>'}
+window.renderUsers=function(){var q=(document.getElementById('userQ').value||'').toLowerCase(),list=allUsersMerged(),el=document.getElementById('userList');el.innerHTML='';var n=0;list.forEach(function(u){var hay=((u.name||'')+' '+(u.phone||'')).toLowerCase();if(q&&hay.indexOf(q)<0)return;n++;var row=document.createElement('div');row.className='row';var badge=u.isAdmin?'<span class="badge b-amber">DEMO/ADMIN</span> ':'<span class="badge b-green">REAL</span> ';row.innerHTML='<div class="meta">'+badge+' <b>'+(u.name||'Player')+'</b><br><span class="muted">📱 '+(u.phone||'-')+' · 🟡 '+(Number(u.chips)||0).toLocaleString()+' chips</span></div>';var acts=document.createElement('div');acts.className='acts';if(u.isAdmin){var b=document.createElement('button');b.className='btn-ok';b.textContent='→ Real';b.onclick=function(){setUserDemo(u.phone,false)};acts.appendChild(b)}else{var b=document.createElement('button');b.className='btn-warn';b.textContent='Demo ID';b.onclick=function(){setUserDemo(u.phone,true)};acts.appendChild(b)}row.appendChild(acts);el.appendChild(row)});if(!n)el.innerHTML='<div class="empty">No users yet</div>'};
+window.setUserDemo=function(ph,asDemo){ph=String(ph||'').replace(/\D/g,'').slice(-10);if(!ph)return;var users=usersMap();if(!users[ph])users[ph]={name:'Player',chips:0};users[ph].isAdmin=!!asDemo;users[ph].demo=!!asDemo;users[ph].category=asDemo?'admin':'real';write('joker_users',users);var list=read('ls_admin_phones',[]);if(!Array.isArray(list))list=[];if(asDemo){if(list.indexOf(ph)<0)list.push(ph)}else list=list.filter(function(x){return x!==ph});write('ls_admin_phones',list);renderUsers();renderMoney();renderOverview();renderRiskPanel()};
 function depShot(d){if(!d||!d.shot)return'';return'<img class="shot-img" src="'+d.shot+'" alt="shot">'}
-function renderMoney(){var deps=mergeMoney('joker_deposits','ludosikka_deposits');var wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals');var realEl=document.getElementById('depsReal');var demoEl=document.getElementById('depsDemo');var pendEl=document.getElementById('depsPending');var wdsEl=document.getElementById('wds');var pending=[],real=[],demo=[];deps.forEach(function(d){var st=d.status||'pending';if(st==='pending')pending.push(d);else if(d.demo||d.kind==='demo'||(st==='approved'&&isAdminPhone(d.phone)))demo.push(d);else if(st==='approved')real.push(d);else if(st==='rejected'&&(d.demo||isAdminPhone(d.phone)))demo.push(d);else real.push(d)});function paintList(el,list,mode){if(!el)return;if(!list.length){el.innerHTML='<div class="empty">Empty</div>';return}el.innerHTML='';list.slice(0,50).forEach(function(d){var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');var kind=d.demo||d.kind==='demo'?' <span class="badge b-amber">DEMO</span>':'';var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span>'+kind+' ₹'+(d.amount||0)+' · '+(d.name||'')+' · '+(d.phone||'')+depShot(d)+'</div>';if(mode==='pending'&&st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='ok';ok.textContent='Approve (Real)';ok.onclick=function(){approveDep(d,false)};var dm=document.createElement('button');dm.className='demo';dm.textContent='Demo Deposit';dm.onclick=function(){approveDep(d,true)};var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectDep(d)};acts.appendChild(ok);acts.appendChild(dm);acts.appendChild(no);row.appendChild(acts)}el.appendChild(row)})}paintList(pendEl,pending,'pending');paintList(realEl,real,'real');paintList(demoEl,demo,'demo');if(!wds.length)wdsEl.innerHTML='<div class="empty">No withdrawals</div>';else{wdsEl.innerHTML='';wds.slice(0,40).forEach(function(d){var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> ₹'+(d.amount||0)+' · '+(d.phone||'')+(d.upi?' · '+d.upi:'')+'</div>';if(st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='ok';ok.textContent='Paid';ok.onclick=function(){approveWd(d)};var no=document.createElement('button');no.className='no';no.textContent='Reject';no.onclick=function(){rejectWd(d)};acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts)}wdsEl.appendChild(row)})}}
-function renderGames(){var box=document.getElementById('liveGames'),h=hist().slice(0,40);if(!h.length)box.innerHTML='<div class="empty">No games</div>';else{box.innerHTML='';h.forEach(function(g){var b=g.result==='win'?'b-green':'b-red';var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+b+'">'+(g.result||'?')+'</span> '+(g.game||'Ludo')+' · bet '+(g.bet||0)+'<br>'+(g.phone||'')+'</div>';box.appendChild(row)})}}
-window.approveDep=function(d,asDemo){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id});if(!item){var merged=mergeMoney('joker_deposits','ludosikka_deposits');item=merged.find(function(x){return x.id===d.id||(x.phone===d.phone&&Number(x.amount)===Number(d.amount))});if(item&&!list.find(function(x){return x.id===item.id}))list.push(item)}if(!item){alert('Deposit not found');return}item.status='approved';item.demo=!!asDemo;item.kind=asDemo?'demo':'real';var ph=String(item.phone||'').replace(/\D/g,'').slice(-10);var users=usersMap();if(!users[ph])users[ph]={name:item.name||'Player',chips:0};users[ph].chips=(Number(users[ph].chips)||0)+(Number(item.amount)||0);if(asDemo){users[ph].isAdmin=true;users[ph].demo=true;users[ph].category='admin';var alist=read('ls_admin_phones',[]);if(!Array.isArray(alist))alist=[];if(alist.indexOf(ph)<0)alist.push(ph);write('ls_admin_phones',alist)}write('joker_users',users);write('joker_deposits',list);try{var cu=JSON.parse(localStorage.getItem('joker_user')||'null');if(cu&&String(cu.phone).slice(-10)===ph){cu.chips=users[ph].chips;localStorage.setItem('joker_user',JSON.stringify(cu))}}catch(e){}renderMoney();renderOverview();renderUsers()};
+function renderMoney(){var deps=mergeMoney('joker_deposits','ludosikka_deposits');var wds=mergeMoney('joker_withdrawals','ludosikka_withdrawals');var pending=[],real=[],demo=[];deps.forEach(function(d){var st=d.status||'pending';if(st==='pending')pending.push(d);else if(d.demo||d.kind==='demo'||(st==='approved'&&isAdminPhone(d.phone)))demo.push(d);else if(st==='approved')real.push(d);else if(st==='rejected'&&(d.demo||isAdminPhone(d.phone)))demo.push(d);else real.push(d)});function paint(elId,list,mode){var el=document.getElementById(elId);if(!el)return;if(!list.length){el.innerHTML='<div class="empty">Empty</div>';return}el.innerHTML='';list.slice(0,60).forEach(function(d){var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');var kind=(d.demo||d.kind==='demo')?' <span class="badge b-amber">DEMO</span>':'';var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span>'+kind+' <b>₹'+(d.amount||0)+'</b> · '+(d.name||'')+' · '+(d.phone||'')+depShot(d)+'</div>';if(mode==='pending'&&st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='btn-ok';ok.textContent='Approve (Real)';ok.onclick=function(){approveDep(d,false)};var dm=document.createElement('button');dm.className='btn-warn';dm.textContent='Demo Deposit';dm.onclick=function(){approveDep(d,true)};var no=document.createElement('button');no.className='btn-bad';no.textContent='Reject';no.onclick=function(){rejectDep(d)};acts.appendChild(ok);acts.appendChild(dm);acts.appendChild(no);row.appendChild(acts)}el.appendChild(row)})}paint('depsPending',pending,'pending');paint('depsReal',real,'real');paint('depsDemo',demo,'demo');var wdsEl=document.getElementById('wds');if(!wds.length)wdsEl.innerHTML='<div class="empty">No withdrawals</div>';else{wdsEl.innerHTML='';wds.slice(0,50).forEach(function(d){var st=d.status||'pending';var badge=st==='approved'?'b-green':(st==='rejected'?'b-red':'b-blue');var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> <b>₹'+(d.amount||0)+'</b> · '+(d.phone||'')+(d.upi?' · '+d.upi:'')+'</div>';if(st==='pending'){var acts=document.createElement('div');acts.className='acts';var ok=document.createElement('button');ok.className='btn-ok';ok.textContent='Paid';ok.onclick=function(){approveWd(d)};var no=document.createElement('button');no.className='btn-bad';no.textContent='Reject';no.onclick=function(){rejectWd(d)};acts.appendChild(ok);acts.appendChild(no);row.appendChild(acts)}wdsEl.appendChild(row)})}}
+function renderGames(){var box=document.getElementById('liveGames'),h=hist().slice(0,50);if(!h.length){box.innerHTML='<div class="empty">No games</div>';return}box.innerHTML='';h.forEach(function(g){var b=g.result==='win'?'b-green':'b-red';var row=document.createElement('div');row.className='row';row.innerHTML='<div class="meta"><span class="badge '+b+'">'+(g.result||'?')+'</span> '+(g.game||'Ludo')+' · bet '+(g.bet||0)+'<br><span class="muted">'+(g.phone||'')+'</span></div>';box.appendChild(row)})}
+window.approveDep=function(d,asDemo){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id});if(!item){var merged=mergeMoney('joker_deposits','ludosikka_deposits');item=merged.find(function(x){return x.id===d.id||(x.phone===d.phone&&Number(x.amount)===Number(d.amount))});if(item&&!list.find(function(x){return x.id===item.id}))list.push(item)}if(!item){alert('Deposit not found');return}item.status='approved';item.demo=!!asDemo;item.kind=asDemo?'demo':'real';var ph=String(item.phone||'').replace(/\D/g,'').slice(-10);var users=usersMap();if(!users[ph])users[ph]={name:item.name||'Player',chips:0};users[ph].chips=(Number(users[ph].chips)||0)+(Number(item.amount)||0);if(asDemo){users[ph].isAdmin=true;users[ph].demo=true;users[ph].category='admin';var alist=read('ls_admin_phones',[]);if(!Array.isArray(alist))alist=[];if(alist.indexOf(ph)<0)alist.push(ph);write('ls_admin_phones',alist)}write('joker_users',users);write('joker_deposits',list);try{var cu=JSON.parse(localStorage.getItem('joker_user')||'null');if(cu&&String(cu.phone).slice(-10)===ph){cu.chips=users[ph].chips;localStorage.setItem('joker_user',JSON.stringify(cu))}}catch(e){}renderMoney();renderOverview();renderUsers();renderRiskPanel()};
 window.rejectDep=function(d){var list=read('joker_deposits',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='rejected';write('joker_deposits',list);renderMoney();renderOverview()};
-function approveWd(d){var list=read('joker_withdrawals',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='approved';write('joker_withdrawals',list);renderMoney();renderOverview()}
-function rejectWd(d){var list=read('joker_withdrawals',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='rejected';var users=usersMap();var ph=String(item.phone||'').slice(-10);if(users[ph]){users[ph].chips=(Number(users[ph].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_withdrawals',list);renderMoney();renderOverview()}
-window.approveWd=approveWd;window.rejectWd=rejectWd;
+window.approveWd=function(d){var list=read('joker_withdrawals',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='approved';write('joker_withdrawals',list);renderMoney();renderOverview()};
+window.rejectWd=function(d){var list=read('joker_withdrawals',[]);var item=list.find(function(x){return x.id===d.id});if(!item)return;item.status='rejected';var users=usersMap();var ph=String(item.phone||'').slice(-10);if(users[ph]){users[ph].chips=(Number(users[ph].chips)||0)+(Number(item.amount)||0);write('joker_users',users)}write('joker_withdrawals',list);renderMoney();renderOverview()};
+function gameRowHtml(name,g){var modes='<option value="strong"'+(g.mode==='strong'?' selected':'')+'>Strong (House ~22%)</option><option value="normal"'+(g.mode==='normal'?' selected':'')+'>Normal (~38%)</option><option value="medium"'+(g.mode==='medium'?' selected':'')+'>Medium (~48%)</option><option value="soft"'+(g.mode==='soft'?' selected':'')+'>Soft (User ~58%)</option>';var force='<option value="auto"'+(g.force==='auto'?' selected':'')+'>Auto</option><option value="user_win"'+(g.force==='user_win'?' selected':'')+'>Force USER win</option><option value="house_win"'+(g.force==='house_win'||g.force==='bot_win'?' selected':'')+'>Force HOUSE win</option>';return '<div class="gc-card" data-gname="'+name+'"><h3>'+name+'</h3><label>Mode</label><select class="gc-mode">'+modes+'</select><label>User win probability %</label><input class="gc-pct" type="number" min="5" max="90" value="'+(g.userWinPct||30)+'"><label>Force</label><select class="gc-force">'+force+'</select><label>Max win multiplier</label><input class="gc-mult" type="number" min="1" max="20" value="'+(g.maxMult||5)+'"><label><input type="checkbox" class="gc-on"'+(g.enabled!==false?' checked':'')+'> Game enabled</label></div>'}
+window.renderRiskPanel=function(){var c=null,pool={deposits:0,paid:0,room:0,tight:false};if(window.GameControl){c=GameControl.load();pool=GameControl.poolRoom()}else c={pool:{maxPayRatio:0.8},games:{ludo:{mode:'strong',userWinPct:22,force:'auto',maxMult:4,enabled:true},color:{mode:'strong',userWinPct:25,force:'auto',maxMult:5,enabled:true},snake:{mode:'strong',userWinPct:25,force:'auto',maxMult:4,enabled:true}}};var ps=document.getElementById('poolStats');if(ps)ps.innerHTML='<div class="stat"><div class="n">'+Math.floor(pool.deposits).toLocaleString()+'</div><div class="l">Real deposits</div></div><div class="stat"><div class="n">'+Math.floor(pool.paid).toLocaleString()+'</div><div class="l">Wins paid</div></div><div class="stat"><div class="n">'+Math.floor(pool.room).toLocaleString()+'</div><div class="l">Room left</div></div><div class="stat"><div class="n">'+(pool.tight?'TIGHT':'OK')+'</div><div class="l">Status</div></div>';var pr=document.getElementById('poolRatio');if(pr)pr.value=String((c.pool&&c.pool.maxPayRatio)||0.8);var box=document.getElementById('gameCtrlList');if(box){box.innerHTML='';['ludo','color','snake'].forEach(function(name){var g=(c.games&&c.games[name])||{mode:'strong',userWinPct:25,force:'auto',maxMult:5,enabled:true};box.insertAdjacentHTML('beforeend',gameRowHtml(name,g))});box.querySelectorAll('.gc-mode').forEach(function(sel){sel.onchange=function(){var card=sel.closest('[data-gname]');var pct=card.querySelector('.gc-pct');var map={strong:22,normal:38,medium:48,soft:58};if(pct&&map[sel.value]!=null)pct.value=map[sel.value]}})}renderAdminUsers()};
+window.savePoolSettings=function(){if(!window.GameControl){document.getElementById('poolMsg').textContent='GameControl missing';return}var c=GameControl.load();c.pool.maxPayRatio=parseFloat(document.getElementById('poolRatio').value)||0.8;GameControl.save(c);document.getElementById('poolMsg').textContent='Pool ratio saved';renderRiskPanel();renderOverview()};
+window.saveAllGameControls=function(){if(!window.GameControl){document.getElementById('gameCtrlMsg').textContent='GameControl missing';return}var c=GameControl.load();document.querySelectorAll('#gameCtrlList [data-gname]').forEach(function(card){var name=card.getAttribute('data-gname');c.games[name]={mode:card.querySelector('.gc-mode').value,userWinPct:parseInt(card.querySelector('.gc-pct').value,10)||30,force:card.querySelector('.gc-force').value,maxMult:parseFloat(card.querySelector('.gc-mult').value)||5,enabled:card.querySelector('.gc-on').checked};if(name==='ludo'){var f=c.games.ludo.force;write('ls_ludo_control',{force:f==='house_win'?'bot_win':f,updatedAt:new Date().toISOString()})}});GameControl.save(c);document.getElementById('gameCtrlMsg').textContent='All game controls saved';renderRiskPanel()};
+window.markAdminUser=function(asAdmin){var ph=(document.getElementById('adminMarkPhone').value||'').replace(/\D/g,'').slice(-10);if(ph.length!==10){document.getElementById('adminMarkMsg').textContent='Valid 10-digit phone';return}setUserDemo(ph,asAdmin);document.getElementById('adminMarkMsg').textContent=asAdmin?(ph+' → Demo/Admin'):(ph+' → Real')};
+function renderAdminUsers(){var box=document.getElementById('adminUserList');if(!box)return;var users=usersMap(),html='';Object.keys(users).forEach(function(ph){if(users[ph].isAdmin||users[ph].category==='admin'||users[ph].demo){html+='<div class="row"><div class="meta"><span class="badge b-amber">DEMO</span> '+(users[ph].name||'')+' · '+ph+' · chips '+(users[ph].chips||0)+'</div></div>'}});box.innerHTML=html||'<div class="empty">No demo/admin users marked</div>'}
+window.saveLudoControl=function(){var f=document.getElementById('ludoForce').value;write('ls_ludo_control',{force:f,updatedAt:new Date().toISOString()});if(window.GameControl){var c=GameControl.load();if(!c.games.ludo)c.games.ludo={mode:'strong',userWinPct:22,force:'auto',maxMult:4,enabled:true};c.games.ludo.force=f==='bot_win'?'house_win':f;GameControl.save(c)}document.getElementById('ludoCtrlMsg').textContent='Saved: '+f};
 function loadPay(){var p=read('ls_payment',{});document.getElementById('upi').value=p.upi||'';document.getElementById('payName').value=p.name||'';qrData=p.qr||'';var se=document.getElementById('supportEmail');if(se)se.value=p.supportEmail||'';var sp=document.getElementById('supportPhone');if(sp)sp.value=p.supportPhone||'';var img=document.getElementById('qrPrev');if(qrData){img.src=qrData;img.style.display='block'}}
 window.savePay=function(){var se=document.getElementById('supportEmail'),sp=document.getElementById('supportPhone');write('ls_payment',{upi:document.getElementById('upi').value.trim(),name:document.getElementById('payName').value.trim(),qr:qrData||'',supportEmail:se?se.value.trim():'',supportPhone:sp?sp.value.trim():''});write('joker_pay',read('ls_payment',{}));document.getElementById('payMsg').textContent='Saved';if(window.LSCloud&&LSCloud.savePay)LSCloud.savePay(read('ls_payment',{})).then(function(){document.getElementById('payMsg').textContent='Saved + cloud'}).catch(function(){})};
 document.getElementById('qrFile').addEventListener('change',function(e){var f=e.target.files&&e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){qrData=r.result;var img=document.getElementById('qrPrev');img.src=qrData;img.style.display='block'};r.readAsDataURL(f)});
@@ -133,8 +260,12 @@ function loadMaint(){var m=read('ls_maintenance',{});document.getElementById('mA
 window.saveMaint=function(){write('ls_maintenance',{all:document.getElementById('mAll').checked,ludo:document.getElementById('mLudo').checked,msg:document.getElementById('mMsg').value.trim()||'Update'});document.getElementById('mMsgOut').textContent='Saved'}
 window.adminSetChips=function(){var ph=document.getElementById('chipPhone').value.replace(/\D/g,'').slice(-10);var amt=parseInt(document.getElementById('chipAmt').value,10);if(!ph||isNaN(amt)){document.getElementById('chipMsg').textContent='Phone + amount';return}var users=usersMap();if(!users[ph])users[ph]={name:'Player',chips:0};users[ph].chips=amt;write('joker_users',users);document.getElementById('chipMsg').textContent='Set '+ph+' = '+amt;renderUsers();renderOverview()}
 window.adminAddChips=function(){var ph=document.getElementById('chipPhone').value.replace(/\D/g,'').slice(-10);var amt=parseInt(document.getElementById('chipAmt').value,10);if(!ph||isNaN(amt)){document.getElementById('chipMsg').textContent='Phone + amount';return}var users=usersMap();if(!users[ph])users[ph]={name:'Player',chips:0};users[ph].chips=(Number(users[ph].chips)||0)+amt;write('joker_users',users);document.getElementById('chipMsg').textContent='Added → '+users[ph].chips;renderUsers();renderOverview()}
+function loadQuick(){var c=read('ls_ludo_control',{});var sel=document.getElementById('ludoForce');if(sel)sel.value=c.force||'auto';var s=read('ls_support',{});var pay=read('ls_payment',{});var el=document.getElementById('supWa');if(el)el.value=s.wa||'';el=document.getElementById('supWaMsg');if(el)el.value=s.msg||'';el=document.getElementById('supEmail');if(el)el.value=pay.supportEmail||'';el=document.getElementById('supPhone');if(el)el.value=pay.supportPhone||'';el=document.getElementById('supName');if(el)el.value=pay.name||''}
+window.saveSupportDetails=function(){var wa=(document.getElementById('supWa').value||'').replace(/\D/g,'');var msg=(document.getElementById('supWaMsg').value||'').trim();var email=(document.getElementById('supEmail').value||'').trim();var phone=(document.getElementById('supPhone').value||'').replace(/\D/g,'');var name=(document.getElementById('supName').value||'').trim()||'Ludo Sikka Support';write('ls_support',{wa:wa,msg:msg||'Hello'});var pay=read('ls_payment',{});pay.supportEmail=email;pay.supportPhone=phone||wa;pay.name=name||pay.name;write('ls_payment',pay);write('joker_pay',pay);document.getElementById('supMsg').textContent='Saved';if(window.LSCloud&&LSCloud.savePay)LSCloud.savePay(pay).catch(function(){})};
+var _activeTicket=null;window.renderTickets=function(){var list=read('joker_support_tickets',[]);if(!Array.isArray(list))list=[];var box=document.getElementById('ticketList');if(!box)return;if(!list.length){box.innerHTML='<div class="empty">No tickets</div>';return}box.innerHTML='';list.slice(0,50).forEach(function(t){var row=document.createElement('div');row.className='row';var st=t.status||'open';var badge=st==='replied'?'b-green':'b-blue';row.innerHTML='<div class="meta"><span class="badge '+badge+'">'+st+'</span> <b>'+(t.issue||'Support')+'</b><br><span class="muted">📱 '+(t.phone||'-')+'</span></div>';var btn=document.createElement('button');btn.className='btn-ok';btn.textContent='Reply';btn.onclick=function(){_activeTicket=t;document.getElementById('ticketReplyBox').style.display='block';document.getElementById('ticketMeta').textContent=(t.name||'')+' · '+(t.phone||'');document.getElementById('ticketReply').value=t.reply||''};row.appendChild(btn);box.appendChild(row)})};
+window.sendTicketReply=function(){if(!_activeTicket)return;var txt=(document.getElementById('ticketReply').value||'').trim();if(!txt){document.getElementById('ticketMsg').textContent='Reply likho';return}var list=read('joker_support_tickets',[]);var item=list.find(function(x){return x.id===_activeTicket.id});if(item){item.reply=txt;item.status='replied';item.repliedAt=new Date().toISOString()}write('joker_support_tickets',list);document.getElementById('ticketMsg').textContent='Reply saved';renderTickets()};
 if(sessionStorage.getItem('ls_admin_ok')==='1')openPanel();
 })();
 </script>
-<script src="js/admin-extra.js?v=2"></script>
-</body></html>
+</body>
+</html>
