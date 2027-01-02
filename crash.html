@@ -26,9 +26,6 @@
   .btn-cancel{background:linear-gradient(180deg,#d9143d,#a50a2c);border:1.5px solid #ff5c7c;color:#fff}
   .btn-cashout{background:linear-gradient(180deg,#f39a19,#c96e05);border:1.5px solid #fcd34d;color:#fff}
   .preset-btn{background:#141517;border:1px solid #2c2d30;color:#9ca3af;border-radius:999px;padding:4px 0;font-size:11px;font-weight:600}
-  .toggle-switch{position:relative;width:38px;height:20px;background:#2d2f34;border-radius:999px;cursor:pointer;flex-shrink:0}
-  .toggle-switch::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#d1d5db;border-radius:50%;transition:transform .2s}
-  .toggle-switch.on{background:#28a909}.toggle-switch.on::after{transform:translateX(18px);background:#fff}
   @keyframes toastSlide{0%{transform:translate(-50%,-18px) scale(.95);opacity:0}15%{transform:translate(-50%,0) scale(1);opacity:1}85%{opacity:1}100%{opacity:0}}
   .toast-anim{animation:toastSlide 2.6s ease forwards}
   </style>
@@ -40,6 +37,8 @@
   <div style="background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px">🟡 <span id="ls-hdr-chips">0</span></div>
 </div>
 <script src="js/core-chips.js"></script>
+<script src="js/game-control.js?v=4"></script>
+<script src="js/game-hooks.js?v=1"></script>
 <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[400px] pointer-events-none flex flex-col items-center gap-2"></div>
 <div class="max-w-[960px] mx-auto px-2.5 sm:px-4 py-2.5 space-y-2.5">
   <div class="flex items-center gap-2">
@@ -78,6 +77,6 @@
   <section class="grid grid-cols-1 md:grid-cols-2 gap-2.5" id="panels-container"></section>
   <p class="text-[11px] text-center text-slate-500 pb-2">Virtual chips • Play responsibly • 18+</p>
 </div>
-<script src="crash-game.js?v=2"></script>
+<script src="crash-game.js?v=3"></script>
 </body>
 </html>
