@@ -58,7 +58,22 @@
   function spinWheel(){
     if(isSpinning)return;var betSum=totalBet();if(betSum===0){document.getElementById('wheel-status').textContent='Pehle bet lagao';return}
     isSpinning=true;document.getElementById('spin-btn').disabled=true;lastBets={};Object.keys(currentBets).forEach(function(k){lastBets[k]=currentBets[k]});document.getElementById('wheel-status').textContent='Spinning...';
-    var winIndex=Math.floor(Math.random()*37),winNumber=WHEEL[winIndex];
+    var winIndex, winNumber;
+    if (window.GameControl && GameControl.rouletteNumber) {
+      try {
+        var ph = '';
+        try { var u = JSON.parse(localStorage.getItem('joker_user')||'null'); if (u) ph = u.phone||''; } catch(e){}
+        winNumber = GameControl.rouletteNumber(function(n){ return calcWin(n); }, ph);
+        winIndex = WHEEL.indexOf(winNumber);
+        if (winIndex < 0) winIndex = 0;
+      } catch (e) {
+        winIndex = Math.floor(Math.random()*37);
+        winNumber = WHEEL[winIndex];
+      }
+    } else {
+      winIndex = Math.floor(Math.random()*37);
+      winNumber = WHEEL[winIndex];
+    }
     var startW=wheelAngle,startB=ballAngle,turns=4+Math.random()*1.5;
     var endW=startW+turns*Math.PI*2;
     var pocket=endW+winIndex*SLICE;
