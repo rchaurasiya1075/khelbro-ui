@@ -1,58 +1,361 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Ludo – Ludo Sikka</title>
+  <title>Ludo – Joker Ludo</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-:root{--red:#e11d48;--red-light:#fecdd3;--green:#16a34a;--green-light:#bbf7d0;--yellow:#eab308;--yellow-light:#fef08a;--blue:#0284c7;--blue-light:#bae6fd}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{font-family:'Inter',sans-serif;background:radial-gradient(circle at top,#3b1d5e 0%,#190d2b 58%,#0c0616 100%);color:#fff;min-height:100vh;margin:0;padding:8px;overflow-x:hidden}.font-game{font-family:'Fredoka',sans-serif}.board-frame{background:linear-gradient(145deg,#f3c677,#9c5a1d);padding:7px;border-radius:20px;box-shadow:0 22px 48px rgba(0,0,0,0.65),inset 0 2px 5px rgba(255,255,255,0.45);width:100%;max-width:560px;margin:0 auto}.board-surface{position:relative;width:100%;aspect-ratio:1/1;background:#ffffff;border:2.5px solid #2b1608;border-radius:12px;overflow:hidden;user-select:none}.ludo-grid{display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);width:100%;height:100%;background:#fff}.ludo-cell{border:0.8px solid rgba(30,41,59,0.24);position:relative;display:flex;align-items:center;justify-content:center;background:#fff}.ludo-cell.path-red{background:var(--red)}.ludo-cell.path-green{background:var(--green)}.ludo-cell.path-yellow{background:var(--yellow)}.ludo-cell.path-blue{background:var(--blue)}.yard{position:absolute;width:40%;height:40%;display:flex;align-items:center;justify-content:center;padding:6.2%;z-index:2;border:2px solid rgba(0,0,0,0.25)}.yard-red{top:0;left:0;background:var(--red)}.yard-green{top:0;right:0;background:var(--green)}.yard-yellow{bottom:0;right:0;background:var(--yellow)}.yard-blue{bottom:0;left:0;background:var(--blue)}.yard-inner{width:100%;height:100%;background:#ffffff;border-radius:14%;box-shadow:inset 0 3px 8px rgba(0,0,0,0.22);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding:12%;gap:14%;place-items:center}.yard-slot{width:100%;height:100%;border-radius:50%;border:2.5px solid rgba(0,0,0,0.14);box-shadow:inset 0 2px 5px rgba(0,0,0,0.18)}.yard-red .yard-slot{background:var(--red-light);border-color:var(--red)}.yard-green .yard-slot{background:var(--green-light);border-color:var(--green)}.yard-yellow .yard-slot{background:var(--yellow-light);border-color:var(--yellow)}.yard-blue .yard-slot{background:var(--blue-light);border-color:var(--blue)}.center-home{position:absolute;top:40%;left:40%;width:20%;height:20%;z-index:3;border:2px solid #2b180a;background:#fff;overflow:hidden}.tokens-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}.ludo-token{position:absolute;width:6.2%;height:6.2%;transform:translate(-50%,-50%);border-radius:50%;transition:left 0.18s cubic-bezier(0.34,1.56,0.64,1),top 0.18s cubic-bezier(0.34,1.56,0.64,1);filter:drop-shadow(0 2.5px 2px rgba(0,0,0,0.48));pointer-events:none}.ludo-token.movable{pointer-events:auto;cursor:pointer;z-index:35 !important;animation:tokenPulse 0.85s ease-in-out infinite alternate}@keyframes tokenPulse{from{transform:translate(-50%,-50%) scale(1.08)}to{transform:translate(-50%,-62%) scale(1.26)}}.dice-btn{width:66px;height:66px;border-radius:15px;background:linear-gradient(145deg,#ffffff 0%,#e2e8f0 100%);border:3px solid #cbd5e1;box-shadow:0 6px 0 #94a3b8,0 10px 18px rgba(0,0,0,0.45);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:3px;cursor:pointer}.dice-btn:active:not(:disabled){transform:translateY(4px)}.dice-btn:disabled{opacity:0.65;cursor:not-allowed}.dice-rolling{animation:diceShake 0.4s linear infinite}@keyframes diceShake{0%{transform:rotate(0deg) scale(1.05)}25%{transform:rotate(15deg) scale(1.1)}50%{transform:rotate(-15deg) scale(1.06)}75%{transform:rotate(10deg) scale(1.04)}100%{transform:rotate(0deg) scale(1.02)}}.pip{width:100%;height:100%;border-radius:50%;background:#0f172a}.pip.red{background:#dc2626}.auto-pip{width:13px;height:13px;border-radius:4px;border:1.5px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.12)}.auto-pip.filled{background:linear-gradient(135deg,#38bdf8,#22c55e);border-color:#ecfeff;box-shadow:0 0 8px rgba(56,189,248,0.65)}.timer-ring-svg{width:46px;height:46px;transform:rotate(-90deg)}.timer-ring-circle{transition:stroke-dashoffset 0.25s linear,stroke 0.25s ease}@keyframes toastPop{0%{transform:translate(-50%,-14px) scale(0.92);opacity:0}16%{opacity:1}84%{opacity:1}100%{opacity:0}}.toast-anim{animation:toastPop 2.2s ease forwards}#confetti-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+    :root {
+      --red: #e11d48;
+      --red-soft: #ffe4e6;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --yellow: #eab308;
+      --yellow-soft: #fef9c3;
+      --blue: #0284c7;
+      --blue-soft: #e0f2fe;
+      --ink: #0f172a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #3b1d6e 0%, #0b1120 55%, #060a14 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Fredoka', sans-serif; }
+    .hud-card {
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 10px 28px -12px rgba(0,0,0,0.45);
+    }
+    .board-frame {
+      background: linear-gradient(155deg, #1e3a5f 0%, #0f172a 100%);
+      padding: 8px;
+      border-radius: 22px;
+      box-shadow: 0 20px 40px -12px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.08) inset;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .board-surface {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      user-select: none;
+      box-shadow: inset 0 0 0 2px rgba(15,23,42,0.2);
+    }
+    .ludo-grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      grid-template-rows: repeat(15, 1fr);
+      width: 100%;
+      height: 100%;
+      background: #fff;
+    }
+    .ludo-cell {
+      border: 0.7px solid rgba(15,23,42,0.12);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+    }
+    .ludo-cell.path-red    { background: var(--red); }
+    .ludo-cell.path-green  { background: var(--green); }
+    .ludo-cell.path-yellow { background: var(--yellow); }
+    .ludo-cell.path-blue   { background: var(--blue); }
+    .yard {
+      position: absolute;
+      width: 40%;
+      height: 40%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6%;
+      z-index: 2;
+      border: 1.5px solid rgba(15,23,42,0.2);
+    }
+    .yard-red    { top: 0; left: 0; background: var(--red); }
+    .yard-green  { top: 0; right: 0; background: var(--green); }
+    .yard-yellow { bottom: 0; right: 0; background: var(--yellow); }
+    .yard-blue   { bottom: 0; left: 0; background: var(--blue); }
+    .yard-inner {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 16%;
+      box-shadow: inset 0 3px 10px rgba(15,23,42,0.14);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      padding: 12%;
+      gap: 14%;
+      place-items: center;
+    }
+    .yard-slot {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2px solid rgba(15,23,42,0.12);
+    }
+    .yard-red .yard-slot    { background: var(--red-soft); border-color: rgba(225,29,72,0.4); }
+    .yard-green .yard-slot  { background: var(--green-soft); border-color: rgba(22,163,74,0.4); }
+    .yard-yellow .yard-slot { background: var(--yellow-soft); border-color: rgba(234,179,8,0.5); }
+    .yard-blue .yard-slot   { background: var(--blue-soft); border-color: rgba(2,132,199,0.4); }
+    .center-home {
+      position: absolute;
+      top: 40%;
+      left: 40%;
+      width: 20%;
+      height: 20%;
+      z-index: 3;
+      border: 1.5px solid rgba(15,23,42,0.25);
+      background: #fff;
+      overflow: hidden;
+    }
+    .tokens-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+    .ludo-token {
+      position: absolute;
+      width: 6.1%;
+      height: 6.1%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      transition: left 0.16s cubic-bezier(0.34,1.56,0.64,1), top 0.16s cubic-bezier(0.34,1.56,0.64,1);
+      filter: drop-shadow(0 3px 3px rgba(15,23,42,0.45));
+      pointer-events: none;
+    }
+    .ludo-token.movable {
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 35 !important;
+      animation: tokenPulse 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes tokenPulse {
+      from { transform: translate(-50%,-50%) scale(1.08); filter: drop-shadow(0 0 5px #fff) drop-shadow(0 4px 5px rgba(15,23,42,0.5)); }
+      to   { transform: translate(-50%,-62%) scale(1.24); filter: drop-shadow(0 0 10px #f59e0b) drop-shadow(0 6px 6px rgba(15,23,42,0.55)); }
+    }
+    .dice-btn {
+      width: 64px; height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #fff 0%, #f1f5f9 100%);
+      border: 2.5px solid #cbd5e1;
+      box-shadow: 0 6px 0 #94a3b8, 0 12px 18px rgba(15,23,42,0.28);
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      grid-template-rows: repeat(3,1fr);
+      padding: 8px; gap: 3px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .dice-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #94a3b8, 0 5px 10px rgba(15,23,42,0.2);
+    }
+    .dice-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .dice-rolling { animation: diceShake 0.34s linear infinite; }
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1.05); }
+      25% { transform: rotate(14deg) scale(1.1); }
+      50% { transform: rotate(-14deg) scale(1.06); }
+      75% { transform: rotate(10deg) scale(1.04); }
+      100% { transform: rotate(0deg) scale(1.02); }
+    }
+    .pip {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: #0f172a;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .pip.red { background: #e11d48; }
+    .timer-ring-svg { width: 50px; height: 50px; transform: rotate(-90deg); }
+    .timer-ring-circle { transition: stroke-dashoffset 0.2s linear, stroke 0.25s ease; }
+    .auto-pip {
+      width: 11px; height: 11px;
+      border-radius: 3.5px;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.08);
+      transition: all 0.2s ease;
+    }
+    .auto-pip.filled {
+      background: linear-gradient(135deg, #0284c7, #16a34a);
+      border-color: #e0f2fe;
+      box-shadow: 0 1px 4px rgba(2,132,199,0.4);
+    }
+    @keyframes toastPop {
+      0% { transform: translate(-50%,-14px) scale(0.94); opacity: 0; }
+      16% { transform: translate(-50%,0) scale(1); opacity: 1; }
+      84% { opacity: 1; }
+      100% { transform: translate(-50%,-10px) scale(0.96); opacity: 0; }
+    }
+    .toast-anim { animation: toastPop 2.1s ease forwards; }
+    #confetti-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 60;
+    }
+    .screen { display: none; }
+    .screen.on { display: block; }
+    .room-card {
+      background: rgba(30,41,59,0.7);
+      border: 1px solid rgba(148,163,184,0.2);
+      border-radius: 16px;
+      padding: 14px 16px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .room-card:hover { border-color: #8b5cf6; background: rgba(139,92,246,0.12); }
+    .room-live {
+      border-color: rgba(34,197,94,0.45);
+      background: rgba(34,197,94,0.08);
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34,197,94,0.5);
+      animation: pulseDot 1.4s infinite;
+    }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+      70% { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+    .player-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(15,23,42,0.85);
+      border: 2px solid #334155;
+      border-radius: 999px;
+      padding: 4px 12px 4px 4px;
+      max-width: 100%;
+    }
+    .player-pill.act {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251,191,36,0.35);
+    }
+    .player-av {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #fff; font-size: 12px; flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
-  <div style="position:sticky;top:0;z-index:55;max-width:580px;margin:0 auto 8px;background:rgba(12,6,22,.95);border:1px solid rgba(251,191,36,.35);border-radius:14px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-    <button type="button" onclick="location.href='dashboard.html'" style="background:#1e2740;border:1px solid #334155;color:#fff;padding:8px 12px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer">← Dashboard</button>
-    <div style="font-weight:800;font-size:13px;color:#fbbf24">🎲 Ludo</div>
-    <div style="display:flex;align-items:center;gap:8px">
-      <div style="background:#161b2e;border:1px solid #2a3148;border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px">🟡 <span id="ls-hdr-chips">0</span></div>
-      <button type="button" id="app-deposit-btn" style="border:none;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;cursor:pointer">Deposit</button>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden">
+    <div id="toast-msg" class="px-5 py-2 rounded-full font-display text-sm font-semibold text-white shadow-xl border border-white/30 whitespace-nowrap"></div>
+  </div>
+
+  <!-- Top bar (always) -->
+  <div class="sticky top-0 z-40 px-3 pt-2 pb-1">
+    <div class="max-w-[520px] mx-auto hud-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="goLobby()">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-purple-700 text-white flex items-center justify-center font-display text-lg shadow shrink-0">🎲</div>
+        <div class="min-w-0">
+          <h1 class="font-display text-base sm:text-lg font-bold text-white leading-tight truncate">Joker Ludo</h1>
+          <p class="text-[10px] font-semibold text-slate-400 truncate">Rooms • Timer • Auto-Play</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="chip-pill" class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-600/50 text-amber-300 font-bold text-xs">—</div>
+        <button id="btn-back" onclick="handleBack()" class="px-3 py-2 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-white font-bold text-xs border border-slate-500/40">Back</button>
+      </div>
     </div>
   </div>
-  <div style="max-width:580px;margin:0 auto 8px;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center">
-    <span style="font-size:11px;font-weight:800;color:#fde68a">Bet vs Computer (min 30):</span>
-    <input id="ludo-bet-input" type="number" min="30" step="1" inputmode="numeric" value="50" style="width:88px;padding:8px 10px;border-radius:10px;border:2px solid #475569;background:#0f172a;color:#fff;font-weight:800;font-size:14px;text-align:center"/>
-    <button type="button" class="ludo-bet-preset" data-bet="30" style="padding:6px 10px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:700;font-size:11px;cursor:pointer">₹30</button>
-    <button type="button" class="ludo-bet-preset" data-bet="50" style="padding:6px 10px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:700;font-size:11px;cursor:pointer">₹50</button>
-    <button type="button" class="ludo-bet-preset" data-bet="100" style="padding:6px 10px;border-radius:999px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-weight:700;font-size:11px;cursor:pointer">₹100</button>
-    <button type="button" class="ludo-bet-preset" data-bet="-1" style="padding:6px 10px;border-radius:999px;border:1px solid #fbbf24;background:#422006;color:#fde68a;font-weight:800;font-size:11px;cursor:pointer">MAX</button>
-    <span id="ludo-bet-hint" style="font-size:10px;opacity:.85;width:100%;text-align:center">1 vs Computer pe chips settle</span>
+
+  <!-- ========== SCREEN: LOBBY (Rooms) ========== -->
+  <div id="screen-lobby" class="screen on max-w-[520px] mx-auto px-3 pb-8 pt-2 space-y-3">
+    <div class="hud-card rounded-2xl p-4">
+      <h2 class="font-display text-lg font-bold text-white mb-1">Ludo Rooms</h2>
+      <p class="text-xs text-slate-400 mb-4">Live rooms join karo ya apna room create karo</p>
+
+      <div class="flex gap-2 mb-4">
+        <button onclick="openCreateRoom()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-700 text-white font-bold text-sm shadow-lg active:scale-95 transition">
+          + Create Room
+        </button>
+        <button onclick="refreshRooms()" class="px-4 py-3 rounded-xl bg-slate-700/80 border border-slate-500/40 text-white font-bold text-sm active:scale-95 transition">
+          ↻
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Live / Open Rooms</span>
+        <span id="room-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">0</span>
+      </div>
+
+      <div id="rooms-list" class="space-y-2.5 max-h-[52vh] overflow-y-auto pr-1"></div>
+    </div>
+
+    <p class="text-center text-[11px] text-slate-500 px-4">
+      Virtual chips only • 5% commission on win • Play responsibly 18+
+    </p>
   </div>
-  <canvas id="confetti-canvas"></canvas>
-  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden">
-    <div id="toast-msg" class="px-5 py-2 rounded-full font-game text-sm sm:text-base font-bold text-white shadow-2xl border-2 border-white/60 whitespace-nowrap"></div>
-  </div>
-  <div class="max-w-[580px] mx-auto space-y-2.5">
-    <header class="bg-black/45 backdrop-blur-md border border-amber-400/35 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 shadow-lg">
+
+  <!-- ========== SCREEN: CREATE ROOM ========== -->
+  <div id="screen-create" class="screen max-w-[420px] mx-auto px-3 pb-8 pt-2">
+    <div class="hud-card rounded-2xl p-5 space-y-4">
+      <h2 class="font-display text-lg font-bold text-white text-center">Create Room</h2>
+      <p class="text-xs text-slate-400 text-center">Bet amount choose karo • 2 Players</p>
+
       <div>
-        <h1 class="font-game text-xl sm:text-2xl font-bold text-amber-300 tracking-wide leading-tight flex items-center gap-1.5">
-          <span>🎲 Classic Ludo</span>
-          <span class="text-[10px] font-sans font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-200 border border-sky-400/40">5× Auto Timer</span>
-        </h1>
-        <p class="text-[10px] text-purple-200/75 uppercase tracking-widest font-semibold">15×15 Grid • Timeout Auto-Play</p>
+        <label class="block text-[11px] font-bold text-slate-400 mb-2 uppercase tracking-wider">Bet Amount</label>
+        <div class="grid grid-cols-3 gap-2" id="bet-options">
+          <button data-bet="50" class="bet-opt py-3 rounded-xl border-2 border-slate-600 bg-slate-800/60 text-white font-bold text-sm">50</button>
+          <button data-bet="100" class="bet-opt py-3 rounded-xl border-2 border-violet-500 bg-violet-500/20 text-white font-bold text-sm">100</button>
+          <button data-bet="200" class="bet-opt py-3 rounded-xl border-2 border-slate-600 bg-slate-800/60 text-white font-bold text-sm">200</button>
+          <button data-bet="500" class="bet-opt py-3 rounded-xl border-2 border-slate-600 bg-slate-800/60 text-white font-bold text-sm">500</button>
+          <button data-bet="1000" class="bet-opt py-3 rounded-xl border-2 border-slate-600 bg-slate-800/60 text-white font-bold text-sm">1000</button>
+          <button data-bet="max" class="bet-opt py-3 rounded-xl border-2 border-amber-500/60 bg-amber-500/10 text-amber-200 font-bold text-sm">MAX</button>
+        </div>
+        <p id="create-chip-line" class="text-center text-xs text-violet-300 mt-3">Your chips: —</p>
+        <p id="create-err" class="hidden text-center text-xs text-rose-400 mt-2"></p>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button id="refill-btn" class="px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">+5 Auto</button>
-        <button id="sound-btn" class="p-2 rounded-xl bg-white/10 border border-white/15">
-          <svg id="sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
-          <svg id="sound-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>
-        </button>
-        <button id="setup-btn" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">⚙️ Setup</button>
-        <button id="restart-btn" class="p-2 rounded-xl bg-white/10 border border-white/15">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-        </button>
-      </div>
-    </header>
+
+      <button onclick="confirmCreateRoom()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-700 text-white font-bold text-base shadow-lg active:scale-95 transition">
+        Create & Start
+      </button>
+      <button onclick="showScreen('lobby')" class="w-full py-2.5 rounded-xl text-slate-400 text-sm font-semibold hover:text-white transition">← Back to Rooms</button>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN: MATCHING ========== -->
+  <div id="screen-match" class="screen max-w-[400px] mx-auto px-3 pb-8 pt-8 text-center">
+    <div class="hud-card rounded-2xl p-8">
+      <div class="w-12 h-12 border-4 border-slate-600 border-t-violet-500 rounded-full mx-auto mb-4 animate-spin"></div>
+      <p class="text-slate-300 font-semibold mb-1">Players dhoond rahe hain...</p>
+      <p id="match-names" class="text-violet-300 text-sm mt-3"></p>
+      <p class="text-[11px] text-slate-500 mt-4">Room: <span id="match-room-code" class="font-mono text-slate-300">—</span></p>
+    </div>
+  </div>
+
+  <!-- ========== SCREEN: GAME ========== -->
+  <div id="screen-game" class="screen max-w-[520px] mx-auto px-2 pb-6 pt-1 space-y-2">
+    <!-- Bet + chips bar -->
+    <div class="flex items-center justify-between px-1 text-xs font-semibold text-slate-400">
+      <span>Bet: <span id="bet-show" class="text-amber-300">100</span> chips</span>
+      <span id="live-chips" class="text-emerald-300 font-bold">—</span>
+    </div>
+
+    <!-- Player pills (top of board) -->
+    <div id="players-strip" class="grid grid-cols-2 gap-1.5"></div>
+
+    <!-- Board -->
     <div class="board-frame">
       <div class="board-surface">
         <div id="ludo-grid" class="ludo-grid"></div>
@@ -62,108 +365,889 @@
         <div class="yard yard-blue"><div class="yard-inner"><div class="yard-slot"></div><div class="yard-slot"></div><div class="yard-slot"></div><div class="yard-slot"></div></div></div>
         <div class="center-home">
           <svg viewBox="0 0 100 100" class="w-full h-full">
-            <polygon points="0,0 50,50 0,100" fill="#e11d48" /><polygon points="0,0 100,0 50,50" fill="#16a34a" />
-            <polygon points="100,0 100,100 50,50" fill="#eab308" /><polygon points="0,100 100,100 50,50" fill="#0284c7" />
-            <circle cx="50" cy="50" r="14" fill="#ffffff" stroke="#2b180a" stroke-width="2" />
-            <text x="50" y="54" text-anchor="middle" font-size="11" font-weight="900" fill="#2b180a">★</text>
+            <polygon points="0,0 50,50 0,100" fill="#e11d48"/>
+            <polygon points="0,0 100,0 50,50" fill="#16a34a"/>
+            <polygon points="100,0 100,100 50,50" fill="#eab308"/>
+            <polygon points="0,100 100,100 50,50" fill="#0284c7"/>
+            <circle cx="50" cy="50" r="14" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+            <text x="50" y="54" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">★</text>
           </svg>
         </div>
         <div id="ludo-tokens" class="tokens-layer"></div>
       </div>
     </div>
-    <section class="bg-black/55 backdrop-blur-md border border-amber-400/35 rounded-2xl p-3 sm:p-3.5 shadow-xl space-y-2.5">
+
+    <!-- Bottom dock: timer + dice + auto -->
+    <section class="hud-card rounded-2xl p-3 space-y-2.5">
       <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <div class="relative w-[46px] h-[46px] shrink-0 flex items-center justify-center">
-            <svg class="timer-ring-svg" viewBox="0 0 46 46">
-              <circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4.5" />
-              <circle id="timer-ring" class="timer-ring-circle" cx="23" cy="23" r="19" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="0" />
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div class="relative w-[50px] h-[50px] shrink-0 flex items-center justify-center">
+            <svg class="timer-ring-svg" viewBox="0 0 50 50">
+              <circle cx="25" cy="25" r="20.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4.5"/>
+              <circle id="timer-ring" class="timer-ring-circle" cx="25" cy="25" r="20.5" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="128.81" stroke-dashoffset="0"/>
             </svg>
-            <span id="timer-sec" class="absolute font-game text-sm font-bold text-white">20s</span>
+            <span id="timer-sec" class="absolute font-display text-sm font-bold text-white">12s</span>
           </div>
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap mb-0.5">
-              <span id="turn-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-white shadow bg-rose-600">
+              <span id="turn-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold text-white bg-rose-600 shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-white"></span>
-                <span id="turn-name">Red</span>'s Turn
+                <span id="turn-name">You</span>
               </span>
-              <span id="timer-phase-label" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white/15 text-amber-200">Roll Timer</span>
+              <span id="phase-pill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-slate-300">Roll</span>
             </div>
-            <p id="status-text" class="text-xs sm:text-sm font-medium text-amber-100/90 truncate">Roll a 6 to exit the yard!</p>
+            <p id="status-text" class="text-xs font-semibold text-slate-300 truncate">Roll a 6 to exit the yard.</p>
           </div>
         </div>
         <div class="flex flex-col items-center shrink-0">
           <button id="dice-btn" class="dice-btn" aria-label="Roll Dice"></button>
-          <span class="text-[10px] font-bold text-amber-200/80 uppercase tracking-wider mt-1">Roll Dice</span>
+          <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1">Roll</span>
         </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
         <div class="flex items-center gap-2">
-          <span id="auto-charge-label" class="text-xs font-extrabold text-sky-300 tracking-wide">AUTO: 5/5</span>
+          <span id="auto-charge-label" class="text-xs font-extrabold text-slate-200">Auto: 5/5</span>
           <div id="auto-pips" class="flex items-center gap-1"></div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="auto-toggle-btn" class="px-3 py-1 rounded-xl text-xs font-extrabold border bg-white/10 border-white/20 text-slate-200">Auto-Play: OFF</button>
-          <button id="timeout-rule-btn" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border border-amber-400/35 bg-amber-500/15 text-amber-200">At 0/5: Pause</button>
+          <button id="auto-toggle-btn" class="px-3 py-1 rounded-xl text-xs font-extrabold border transition active:scale-95 bg-slate-700/60 text-slate-200 border-slate-500/40">
+            Auto-Play: OFF
+          </button>
+          <button id="refill-btn" class="px-2.5 py-1 rounded-xl text-[11px] font-bold bg-emerald-600/90 text-white active:scale-95">+5</button>
         </div>
       </div>
-      <div id="players-strip" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-white/15"></div>
     </section>
   </div>
-  <div id="setup-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-[#fff7f0] text-slate-800 w-full max-w-[390px] rounded-2xl overflow-hidden shadow-2xl border-4 border-amber-400">
-      <div class="bg-gradient-to-r from-[#3b1d5e] to-[#6d28d9] text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-game text-lg font-bold">Ludo Setup & Timers</h2>
-        <button id="close-setup-btn" class="text-white/80 text-2xl font-bold">&times;</button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Players</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button data-pmode="vsbot" class="pmode-btn py-2 px-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-semibold text-sm">1 vs Computer</button>
-            <button data-pmode="2p" class="pmode-btn py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-semibold text-sm">2 Players</button>
-            <button data-pmode="3p" class="pmode-btn py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-semibold text-sm">3 Players</button>
-            <button data-pmode="4p" class="pmode-btn py-2 px-3 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-semibold text-sm">4 Players</button>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Turn Timer</label>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button data-sec="10" class="tsec-btn py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">10s</button>
-            <button data-sec="15" class="tsec-btn py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">15s</button>
-            <button data-sec="20" class="tsec-btn py-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-bold text-xs">20s</button>
-            <button data-sec="30" class="tsec-btn py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-xs">30s</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl p-3">
-          <div><p class="text-sm font-semibold text-slate-800">At 0/5 auto charges</p><p class="text-[11px] text-slate-500">Skip turn or pause for manual</p></div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input id="skip-on-zero-toggle" type="checkbox" class="sr-only peer" />
-            <div class="w-11 h-6 bg-slate-300 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
-          </label>
-        </div>
-        <button id="apply-setup-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-600 text-white font-game font-bold text-base">Start New Game</button>
-      </div>
+
+  <!-- ========== REJOIN OVERLAY ========== -->
+  <div id="rejoin-overlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="hud-card rounded-3xl p-6 w-full max-w-[340px] text-center space-y-4 border border-amber-400/30">
+      <div class="text-4xl">⏳</div>
+      <h2 class="font-display text-xl font-bold text-white">Rejoin Window</h2>
+      <p class="text-sm text-slate-300">Aap room se bahar ho. Opponent play continue kar raha hai.</p>
+      <p class="text-amber-300 font-bold text-lg"><span id="rejoin-sec">45</span>s me rejoin karo</p>
+      <p class="text-xs text-slate-400">Is time ke andar join nahi kiya to opponent winner hoga.</p>
+      <button onclick="doRejoin()" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-700 text-white font-bold shadow-lg active:scale-95">
+        Rejoin Now
+      </button>
+      <button onclick="forfeitAndLeave()" class="w-full py-2 text-sm text-slate-400 hover:text-rose-300">Leave & Forfeit</button>
     </div>
   </div>
-  <div id="winner-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-[#fff7f0] text-slate-800 w-full max-w-[350px] rounded-3xl overflow-hidden shadow-2xl border-4 border-amber-400 text-center p-6 space-y-4">
-      <div class="text-6xl">🏆</div>
+
+  <!-- Winner Modal -->
+  <div id="winner-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 text-white w-full max-w-[340px] rounded-3xl overflow-hidden shadow-2xl border border-amber-400/40 text-center p-6 space-y-4">
+      <div class="text-5xl">🏆</div>
       <div>
-        <p class="text-xs font-bold uppercase tracking-widest text-amber-600">Champion!</p>
-        <h2 id="winner-name" class="font-game text-3xl font-bold text-slate-900 mt-1">Red Wins!</h2>
+        <p class="text-xs font-extrabold uppercase tracking-widest text-amber-400">Result</p>
+        <h2 id="winner-name" class="font-display text-2xl font-bold mt-1">You Win!</h2>
+        <p id="winner-chips" class="text-sm text-slate-400 mt-1.5"></p>
       </div>
-      <button id="play-again-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-green-600 text-white font-game font-bold text-base">Play Again</button>
+      <button onclick="afterWin()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-base shadow active:scale-95">
+        Back to Rooms
+      </button>
     </div>
   </div>
-<script src="js/core-chips.js"></script>
-<script src="js/deposit-shared.js"></script>
-<script src="ludo-timer-loader.js?v=5"></script>
-<script src="lt0.js?v=5"></script>
-<script src="lt1.js?v=5"></script>
-<script src="lt2.js?v=5"></script>
-<script src="lt3.js?v=5"></script>
-<script src="lt4.js?v=5"></script>
-<script src="lt5.js?v=5"></script>
+
+  <script>
+  (function () {
+    /* ========== USER / CHIPS ========== */
+    let user = null;
+    try { user = JSON.parse(localStorage.getItem('joker_user')); } catch (e) {}
+    if (!user || !user.phone) {
+      setTimeout(function () { location.href = 'login.html'; }, 80);
+      return;
+    }
+    function getChips() {
+      try {
+        const u = JSON.parse(localStorage.getItem('joker_user'));
+        return (u && typeof u.chips === 'number') ? u.chips : 1000;
+      } catch (e) { return 1000; }
+    }
+    function setChips(n) {
+      try {
+        const u = JSON.parse(localStorage.getItem('joker_user')) || user;
+        u.chips = Math.max(0, Math.floor(n));
+        localStorage.setItem('joker_user', JSON.stringify(u));
+        user = u;
+      } catch (e) {}
+      refreshChipUI();
+    }
+    function refreshChipUI() {
+      const c = getChips();
+      const el = document.getElementById('chip-pill');
+      if (el) el.textContent = c + ' 🪙';
+      const live = document.getElementById('live-chips');
+      if (live) live.textContent = c + ' chips';
+      const line = document.getElementById('create-chip-line');
+      if (line) line.textContent = 'Your chips: ' + c;
+    }
+    refreshChipUI();
+
+    const MY_NAME = (user.name || user.phone || 'You').toString().slice(0, 14);
+    const OPP_NAMES = ['Rahul S.', 'Priya K.', 'Amit V.', 'Neha P.', 'Vikram Y.', 'Anjali G.', 'Rohan M.', 'Sneha J.', 'Karan D.', 'Pooja R.'];
+
+    /* ========== CONSTANTS ========== */
+    const PLAYER_DEFS = [
+      { id: 'red',    name: 'Red',    color: '#e11d48', light: '#fda4af', startIdx: 0 },
+      { id: 'green',  name: 'Green',  color: '#16a34a', light: '#86efac', startIdx: 13 },
+      { id: 'yellow', name: 'Yellow', color: '#eab308', light: '#fef08a', startIdx: 26 },
+      { id: 'blue',   name: 'Blue',   color: '#0284c7', light: '#7dd3fc', startIdx: 39 }
+    ];
+    const LUDO_PATH = [
+      [6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
+      [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
+      [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
+      [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
+    ];
+    const LUDO_SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+    const HOME_LANES = {
+      red:    [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+      green:  [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+      yellow: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+      blue:   [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+    };
+    // Exactly 4 yard positions (percent of board)
+    const YARD_COORDS = {
+      red:    [[14.5,14.5],[25.5,14.5],[14.5,25.5],[25.5,25.5]],
+      green:  [[14.5,74.5],[14.5,85.5],[25.5,74.5],[25.5,85.5]],
+      yellow: [[74.5,74.5],[74.5,85.5],[85.5,74.5],[85.5,85.5]],
+      blue:   [[74.5,14.5],[74.5,25.5],[85.5,14.5],[85.5,25.5]]
+    };
+    const DICE_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+    const RING_CIRC = 2 * Math.PI * 20.5;
+    const REJOIN_SECONDS = 45;
+    const COMMISSION = 0.05;
+
+    /* ========== STATE ========== */
+    let selectedBet = 100;
+    let currentBet = 100;
+    let roomCode = '';
+    let players = [];
+    let finishedOrder = [];
+    let turnIdx = 0;
+    let currentRoll = 0;
+    let phase = 'ROLL'; // ROLL | MOVE | ANIMATING | OVER
+    let timeLeft = 12;
+    let timerDuration = 12;
+    let timerInterval = null;
+    let soundOn = true;
+    let gameActive = false;
+    let leftDuringGame = false;
+    let rejoinTimer = null;
+    let rejoinLeft = REJOIN_SECONDS;
+    let opponentName = 'Opponent';
+
+    /* ========== SOUND ========== */
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, dur, type = 'sine', vol = 0.08, slide = null) {
+      if (!soundOn) return;
+      const ctx = getCtx();
+      if (!ctx) return;
+      try {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + dur);
+        g.gain.setValueAtTime(vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + dur);
+      } catch (_) {}
+    }
+    const sfx = {
+      dice: () => { for (let i = 0; i < 4; i++) setTimeout(() => playTone(260 + Math.random() * 180, 0.04, 'triangle', 0.07), i * 50); },
+      hop: () => playTone(490, 0.06, 'sine', 0.07, 660),
+      capture: () => playTone(360, 0.2, 'sawtooth', 0.09, 110),
+      safe: () => playTone(660, 0.12, 'triangle', 0.08, 880),
+      home: () => [523, 659, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.14, 'triangle', 0.09), i * 70)),
+      tick: () => playTone(940, 0.03, 'sine', 0.04),
+      autoPing: () => [587, 880].forEach((f, i) => setTimeout(() => playTone(f, 0.08, 'triangle', 0.08), i * 60)),
+      win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.22, 'triangle', 0.11), i * 100)),
+      lose: () => { playTone(220, 0.18, 'sine', 0.06); setTimeout(() => playTone(140, 0.25, 'sine', 0.06), 150); }
+    };
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    /* ========== SCREENS ========== */
+    function showScreen(id) {
+      ['lobby', 'create', 'match', 'game'].forEach(s => {
+        const el = document.getElementById('screen-' + s);
+        if (el) el.classList.toggle('on', s === id);
+      });
+    }
+    window.showScreen = showScreen;
+
+    /* ========== FAKE ROOMS ========== */
+    function genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let c = '';
+      for (let i = 0; i < 6; i++) c += chars[Math.floor(Math.random() * chars.length)];
+      return c;
+    }
+    function fakeRooms() {
+      const bets = [50, 100, 100, 200, 200, 500, 1000];
+      const list = [];
+      const count = 5 + Math.floor(Math.random() * 4);
+      for (let i = 0; i < count; i++) {
+        const bet = bets[Math.floor(Math.random() * bets.length)];
+        const live = Math.random() > 0.45;
+        const playersIn = live ? (Math.random() > 0.5 ? 1 : 2) : 1;
+        list.push({
+          code: genRoomCode(),
+          bet,
+          live,
+          players: playersIn,
+          host: OPP_NAMES[Math.floor(Math.random() * OPP_NAMES.length)]
+        });
+      }
+      return list.sort((a, b) => (b.live ? 1 : 0) - (a.live ? 1 : 0));
+    }
+    let roomsCache = [];
+    function renderRooms() {
+      roomsCache = fakeRooms();
+      const box = document.getElementById('rooms-list');
+      document.getElementById('room-count').textContent = roomsCache.length;
+      if (!roomsCache.length) {
+        box.innerHTML = '<p class="text-center text-slate-500 text-sm py-6">Koi room nahi • Create karo</p>';
+        return;
+      }
+      box.innerHTML = roomsCache.map((r, idx) => `
+        <div class="room-card ${r.live ? 'room-live' : ''} flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 mb-0.5">
+              ${r.live ? '<span class="pulse-dot"></span>' : ''}
+              <span class="font-mono font-bold text-sm text-white">${r.code}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">${r.players}/2</span>
+            </div>
+            <p class="text-xs text-slate-400 truncate">${r.host} • Bet <span class="text-amber-300 font-semibold">${r.bet}</span></p>
+          </div>
+          <button onclick="joinRoom(${idx})" class="shrink-0 px-3.5 py-2 rounded-xl ${r.live && r.players < 2 ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-violet-600 hover:bg-violet-500'} text-white font-bold text-xs active:scale-95 transition">
+            ${r.live && r.players < 2 ? 'Join' : 'Join'}
+          </button>
+        </div>
+      `).join('');
+    }
+    window.refreshRooms = function () {
+      renderRooms();
+      showToast('Rooms refreshed', '#0f172a');
+    };
+    window.openCreateRoom = function () {
+      selectedBet = 100;
+      document.querySelectorAll('.bet-opt').forEach(b => {
+        const v = b.dataset.bet;
+        const on = (v === '100');
+        b.className = 'bet-opt py-3 rounded-xl border-2 font-bold text-sm ' +
+          (on ? 'border-violet-500 bg-violet-500/20 text-white' : 'border-slate-600 bg-slate-800/60 text-white');
+      });
+      document.getElementById('create-err').classList.add('hidden');
+      refreshChipUI();
+      showScreen('create');
+    };
+    document.querySelectorAll('.bet-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.dataset.bet;
+        selectedBet = v === 'max' ? getChips() : Number(v);
+        document.querySelectorAll('.bet-opt').forEach(b => {
+          const on = b === btn;
+          b.className = 'bet-opt py-3 rounded-xl border-2 font-bold text-sm ' +
+            (on ? 'border-violet-500 bg-violet-500/20 text-white' : 'border-slate-600 bg-slate-800/60 text-white');
+        });
+      });
+    });
+    window.confirmCreateRoom = function () {
+      const chips = getChips();
+      let bet = selectedBet;
+      if (selectedBet === 'max' || selectedBet >= chips) bet = chips;
+      if (bet < 50) {
+        const err = document.getElementById('create-err');
+        err.textContent = 'Minimum bet 50 chips';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (chips < bet) {
+        const err = document.getElementById('create-err');
+        err.textContent = 'Chips kam hain';
+        err.classList.remove('hidden');
+        return;
+      }
+      currentBet = bet;
+      roomCode = genRoomCode();
+      opponentName = OPP_NAMES[Math.floor(Math.random() * OPP_NAMES.length)];
+      startMatching();
+    };
+    window.joinRoom = function (idx) {
+      const r = roomsCache[idx];
+      if (!r) return;
+      const chips = getChips();
+      if (chips < r.bet) {
+        showToast('Chips kam hain (need ' + r.bet + ')', '#e11d48');
+        return;
+      }
+      currentBet = r.bet;
+      roomCode = r.code;
+      opponentName = r.host;
+      startMatching();
+    };
+
+    function startMatching() {
+      showScreen('match');
+      document.getElementById('match-room-code').textContent = roomCode;
+      document.getElementById('match-names').textContent = MY_NAME + '  vs  ...';
+      let step = 0;
+      const t = setInterval(() => {
+        step++;
+        if (step === 1) document.getElementById('match-names').textContent = MY_NAME + '  vs  ' + opponentName;
+        if (step >= 2) {
+          clearInterval(t);
+          beginGame();
+        }
+      }, 700);
+    }
+
+    /* ========== GAME ========== */
+    function beginGame() {
+      const chips = getChips();
+      if (chips < currentBet) {
+        showToast('Chips kam', '#e11d48');
+        showScreen('lobby');
+        return;
+      }
+      setChips(chips - currentBet);
+
+      document.getElementById('bet-show').textContent = currentBet;
+      gameActive = true;
+      leftDuringGame = false;
+      finishedOrder = [];
+      turnIdx = 0;
+      currentRoll = 0;
+      phase = 'ROLL';
+      timeLeft = timerDuration;
+
+      const youDef = { ...PLAYER_DEFS[0], name: MY_NAME, isMe: true };
+      const oppDef = { ...PLAYER_DEFS[2], name: opponentName, isMe: false };
+
+      players = [youDef, oppDef].map(d => ({
+        ...d,
+        autoCharges: 5,
+        autoEnabled: false,
+        tokens: [0, 1, 2, 3].map(i => ({ idx: i, steps: -1 }))
+      }));
+
+      buildLudoBoard();
+      renderDice(1);
+      renderTokens();
+      updateHUD();
+      showScreen('game');
+      startTurnTimer();
+    }
+
+    function buildLudoBoard() {
+      const grid = document.getElementById('ludo-grid');
+      grid.innerHTML = '';
+      const safeSet = new Set([...LUDO_SAFE].map(i => LUDO_PATH[i].join(',')));
+      const laneMap = { '6,1': 'red', '1,8': 'green', '8,13': 'yellow', '13,6': 'blue' };
+      Object.entries(HOME_LANES).forEach(([col, arr]) => arr.slice(0, 5).forEach(([r, c]) => { laneMap[r + ',' + c] = col; }));
+      for (let r = 0; r < 15; r++) {
+        for (let c = 0; c < 15; c++) {
+          const key = r + ',' + c;
+          const cell = document.createElement('div');
+          cell.className = 'ludo-cell';
+          if (laneMap[key]) cell.classList.add('path-' + laneMap[key]);
+          if (safeSet.has(key)) {
+            const isStart = ['6,1', '1,8', '8,13', '13,6'].includes(key);
+            cell.innerHTML = '<span style="font-size:clamp(9px,2.2vw,13px);color:' + (isStart ? '#fff' : '#64748b') + '">★</span>';
+          }
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    function getMainIdx(p, t) {
+      return (t.steps >= 0 && t.steps <= 50) ? (p.startIdx + t.steps) % 52 : -1;
+    }
+    function getTokenPct(p, t) {
+      if (t.steps === -1) {
+        const [r, c] = YARD_COORDS[p.id][t.idx];
+        return { top: r, left: c };
+      }
+      if (t.steps <= 50) {
+        const [r, c] = LUDO_PATH[getMainIdx(p, t)];
+        return { top: (r + 0.5) * (100 / 15), left: (c + 0.5) * (100 / 15) };
+      }
+      const [r, c] = HOME_LANES[p.id][Math.min(5, t.steps - 51)];
+      return { top: (r + 0.5) * (100 / 15), left: (c + 0.5) * (100 / 15) };
+    }
+
+    function renderTokens(movableSet) {
+      movableSet = movableSet || new Set();
+      const layer = document.getElementById('ludo-tokens');
+      layer.innerHTML = '';
+      const activeP = players[turnIdx];
+      const grp = {};
+      players.forEach(p => p.tokens.forEach(t => {
+        const pos = getTokenPct(p, t);
+        const k = pos.top.toFixed(1) + ',' + pos.left.toFixed(1);
+        (grp[k] = grp[k] || []).push({ p, t, pos });
+      }));
+      Object.values(grp).forEach(list => list.forEach(({ p, t, pos }, i) => {
+        const isMov = phase === 'MOVE' && p.id === activeP.id && movableSet.has(t.idx);
+        const off = list.length > 1 ? (i - (list.length - 1) / 2) * 1.3 : 0;
+        const el = document.createElement('div');
+        el.className = 'ludo-token' + (isMov ? ' movable' : '');
+        el.style.top = pos.top + '%';
+        el.style.left = (pos.left + off) + '%';
+        el.style.zIndex = 20 + i;
+        el.innerHTML = '<svg viewBox="0 0 36 36" class="w-full h-full"><circle cx="18" cy="18" r="15" fill="' + p.color + '" stroke="#ffffff" stroke-width="3.2"/><circle cx="18" cy="18" r="7.5" fill="' + p.light + '"/></svg>';
+        if (isMov) el.addEventListener('click', () => moveToken(p, t));
+        layer.appendChild(el);
+      }));
+    }
+
+    function updateHUD() {
+      const p = players[turnIdx];
+      if (!p) return;
+      document.getElementById('turn-name').textContent = p.isMe ? 'You' : p.name;
+      document.getElementById('turn-badge').style.backgroundColor = p.color;
+      document.getElementById('phase-pill').textContent =
+        phase === 'ROLL' ? 'Roll' : phase === 'MOVE' ? 'Move' : phase === 'OVER' ? 'Over' : 'Busy';
+      document.getElementById('dice-btn').disabled = phase !== 'ROLL' || !p.isMe || leftDuringGame;
+
+      document.getElementById('auto-charge-label').textContent = 'Auto: ' + p.autoCharges + '/5';
+      document.getElementById('auto-pips').innerHTML = Array.from({ length: 5 }, (_, i) =>
+        '<span class="auto-pip' + (i < p.autoCharges ? ' filled' : '') + '"></span>'
+      ).join('');
+
+      const at = document.getElementById('auto-toggle-btn');
+      at.textContent = 'Auto-Play: ' + (p.autoEnabled ? 'ON' : 'OFF');
+      at.className = 'px-3 py-1 rounded-xl text-xs font-extrabold border transition active:scale-95 ' +
+        (p.autoEnabled ? 'bg-sky-600 border-sky-500 text-white' : 'bg-slate-700/60 text-slate-200 border-slate-500/40');
+
+      document.getElementById('players-strip').innerHTML = players.map((pl, idx) => {
+        const isTurn = idx === turnIdx && phase !== 'OVER';
+        const homeCnt = pl.tokens.filter(t => t.steps === 56).length;
+        const label = pl.isMe ? 'You' : pl.name;
+        return '<div class="player-pill' + (isTurn ? ' act' : '') + '">' +
+          '<div class="player-av" style="background:' + pl.color + '">' + label.charAt(0).toUpperCase() + '</div>' +
+          '<div class="min-w-0">' +
+            '<div class="text-xs font-bold text-white truncate">' + label + '</div>' +
+            '<div class="text-[10px] text-slate-400">' + homeCnt + '/4 home</div>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function updateTimerVisual() {
+      const pct = Math.max(0, timeLeft / timerDuration);
+      document.getElementById('timer-sec').textContent = Math.ceil(timeLeft) + 's';
+      document.getElementById('timer-ring').style.strokeDashoffset = (RING_CIRC * (1 - pct)).toFixed(2);
+      document.getElementById('timer-ring').style.stroke = pct > 0.5 ? '#16a34a' : pct > 0.25 ? '#eab308' : '#e11d48';
+    }
+
+    function stopTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    }
+
+    function startTurnTimer() {
+      stopTimer();
+      if (phase === 'OVER' || !gameActive) return;
+      const p = players[turnIdx];
+      timeLeft = timerDuration;
+      updateTimerVisual();
+
+      if (!p.isMe) {
+        document.getElementById('status-text').textContent = p.name + ' ka turn...';
+        setTimeout(() => {
+          if (!p.isMe && phase === 'ROLL' && gameActive && !leftDuringGame) rollDice(true);
+        }, 550 + Math.random() * 400);
+        return;
+      }
+
+      if (p.autoEnabled && p.autoCharges > 0 && phase === 'ROLL') {
+        document.getElementById('status-text').textContent = 'Auto rolling...';
+        setTimeout(() => {
+          if (phase === 'ROLL' && p.autoEnabled && p.autoCharges > 0) consumeAutoAndRoll(p);
+        }, 480);
+        return;
+      }
+
+      document.getElementById('status-text').textContent =
+        phase === 'ROLL' ? 'Aapka turn — ' + timerDuration + 's me roll karo' : 'Token select karo';
+
+      timerInterval = setInterval(() => {
+        if (phase !== 'ROLL' && phase !== 'MOVE') return;
+        timeLeft -= 0.25;
+        if (timeLeft <= 3 && timeLeft > 0 && Math.abs((timeLeft * 4) % 4) < 0.02) sfx.tick();
+        updateTimerVisual();
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout(p);
+        }
+      }, 250);
+    }
+
+    function consumeAutoAndRoll(p) {
+      p.autoCharges = Math.max(0, p.autoCharges - 1);
+      sfx.autoPing();
+      showToast('⚡ Auto (' + p.autoCharges + '/5)', '#0284c7');
+      updateHUD();
+      rollDice(true);
+    }
+
+    function handleTimeout(p) {
+      if (p.autoCharges > 0) {
+        if (phase === 'ROLL') consumeAutoAndRoll(p);
+        else if (phase === 'MOVE') {
+          p.autoCharges = Math.max(0, p.autoCharges - 1);
+          sfx.autoPing();
+          updateHUD();
+          executeSmartMove(p, currentRoll);
+        }
+        return;
+      }
+      p.autoEnabled = false;
+      showToast('Time up — turn skip', '#e11d48');
+      nextTurn(false);
+    }
+
+    function pickSmartToken(p, roll) {
+      const valid = p.tokens.filter(t => t.steps !== 56 && (t.steps === -1 ? roll === 6 : t.steps + roll <= 56));
+      if (!valid.length) return null;
+      for (const t of valid) {
+        const next = t.steps === -1 ? 0 : t.steps + roll;
+        if (next <= 50) {
+          const target = (p.startIdx + next) % 52;
+          if (!LUDO_SAFE.has(target)) {
+            const hits = players.some(opp => opp.id !== p.id && opp.tokens.some(ot =>
+              ot.steps >= 0 && ot.steps <= 50 && getMainIdx(opp, ot) === target));
+            if (hits) return t;
+          }
+        }
+      }
+      const finish = valid.find(t => t.steps + roll === 56);
+      if (finish) return finish;
+      const exit = valid.find(t => t.steps === -1 && roll === 6);
+      if (exit) return exit;
+      const safe = valid.find(t => {
+        const next = t.steps === -1 ? 0 : t.steps + roll;
+        return next <= 50 && LUDO_SAFE.has((p.startIdx + next) % 52);
+      });
+      if (safe) return safe;
+      return valid.sort((a, b) => b.steps - a.steps)[0];
+    }
+
+    async function executeSmartMove(p, roll) {
+      const pick = pickSmartToken(p, roll);
+      if (!pick) { await sleep(400); return nextTurn(false); }
+      await moveToken(p, pick);
+    }
+
+    function renderDice(val) {
+      const btn = document.getElementById('dice-btn');
+      btn.innerHTML = '';
+      const active = DICE_PIPS[val] || [4];
+      for (let i = 0; i < 9; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'flex items-center justify-center';
+        if (active.includes(i)) {
+          const pip = document.createElement('span');
+          pip.className = 'pip' + (val === 1 || val === 6 ? ' red' : '');
+          slot.appendChild(pip);
+        }
+        btn.appendChild(slot);
+      }
+    }
+
+    async function rollDice(isAuto) {
+      if (phase !== 'ROLL' || !gameActive) return;
+      stopTimer();
+      phase = 'ANIMATING';
+      updateHUD();
+      const p = players[turnIdx];
+      sfx.dice();
+      document.getElementById('dice-btn').classList.add('dice-rolling');
+      for (let i = 0; i < 6; i++) {
+        renderDice(Math.floor(Math.random() * 6) + 1);
+        await sleep(45);
+      }
+      currentRoll = Math.floor(Math.random() * 6) + 1;
+      document.getElementById('dice-btn').classList.remove('dice-rolling');
+      renderDice(currentRoll);
+
+      const valid = p.tokens.filter(t => t.steps !== 56 && (t.steps === -1 ? currentRoll === 6 : t.steps + currentRoll <= 56));
+      if (!valid.length) {
+        document.getElementById('status-text').textContent = (p.isMe ? 'You' : p.name) + ' rolled ' + currentRoll + ' — no move';
+        await sleep(650);
+        return nextTurn(false);
+      }
+
+      if (!p.isMe || isAuto || (p.autoEnabled && p.autoCharges > 0)) {
+        document.getElementById('status-text').textContent = (p.isMe ? 'You' : p.name) + ' rolled ' + currentRoll;
+        await sleep(300);
+        return executeSmartMove(p, currentRoll);
+      }
+
+      if (valid.length === 1) {
+        document.getElementById('status-text').textContent = 'Rolled ' + currentRoll + '!';
+        await sleep(220);
+        return moveToken(p, valid[0]);
+      }
+
+      phase = 'MOVE';
+      renderTokens(new Set(valid.map(t => t.idx)));
+      updateHUD();
+      startTurnTimer();
+    }
+
+    async function moveToken(p, t) {
+      stopTimer();
+      phase = 'ANIMATING';
+      renderTokens();
+      updateHUD();
+      let extra = (currentRoll === 6);
+
+      if (t.steps === -1) {
+        t.steps = 0; sfx.hop(); renderTokens(); await sleep(170);
+      } else {
+        for (let i = 0; i < currentRoll; i++) {
+          t.steps++; sfx.hop(); renderTokens(); await sleep(140);
+        }
+      }
+
+      if (t.steps === 56) {
+        extra = true;
+        sfx.home();
+        showToast('🏠 Token Home!', '#16a34a');
+      } else if (t.steps <= 50) {
+        const idx = getMainIdx(p, t);
+        if (LUDO_SAFE.has(idx)) sfx.safe();
+        else {
+          let hit = false;
+          players.forEach(opp => {
+            if (opp.id === p.id) return;
+            opp.tokens.forEach(ot => {
+              if (ot.steps >= 0 && ot.steps <= 50 && getMainIdx(opp, ot) === idx) {
+                ot.steps = -1; hit = true;
+              }
+            });
+          });
+          if (hit) {
+            extra = true;
+            sfx.capture();
+            showToast('💥 Captured!', '#e11d48');
+            renderTokens();
+            await sleep(280);
+          }
+        }
+      }
+
+      if (p.tokens.every(tk => tk.steps === 56) && !finishedOrder.includes(p.id)) {
+        finishedOrder.push(p.id);
+      }
+      updateHUD();
+
+      const remaining = players.filter(pl => !finishedOrder.includes(pl.id));
+      if (remaining.length <= 1) {
+        remaining.forEach(pl => { if (!finishedOrder.includes(pl.id)) finishedOrder.push(pl.id); });
+        endGame();
+        return;
+      }
+      nextTurn(extra);
+    }
+
+    function nextTurn(extra) {
+      if (!extra) {
+        let s = 0;
+        do {
+          turnIdx = (turnIdx + 1) % players.length;
+          s++;
+        } while (finishedOrder.includes(players[turnIdx].id) && s <= players.length);
+      } else {
+        showToast('Extra turn!', '#0284c7');
+      }
+      currentRoll = 0;
+      phase = 'ROLL';
+      renderTokens();
+      updateHUD();
+      startTurnTimer();
+    }
+
+    function endGame() {
+      phase = 'OVER';
+      gameActive = false;
+      stopTimer();
+      const winner = players.find(pl => pl.id === finishedOrder[0]);
+      const youWin = winner && winner.isMe;
+      if (youWin) {
+        sfx.win();
+        launchConfetti();
+        const winAmt = Math.floor(currentBet * 2 * (1 - COMMISSION));
+        setChips(getChips() + winAmt);
+        document.getElementById('winner-name').textContent = 'You Win!';
+        document.getElementById('winner-chips').textContent = '+' + winAmt + ' chips (5% commission)';
+      } else {
+        sfx.lose();
+        document.getElementById('winner-name').textContent = (winner ? winner.name : opponentName) + ' Wins';
+        document.getElementById('winner-chips').textContent = '-' + currentBet + ' chips';
+      }
+      document.getElementById('winner-modal').classList.remove('hidden');
+      document.getElementById('winner-modal').classList.add('flex');
+      updateHUD();
+    }
+
+    window.afterWin = function () {
+      document.getElementById('winner-modal').classList.add('hidden');
+      document.getElementById('winner-modal').classList.remove('flex');
+      goLobby();
+    };
+
+    /* ========== LEAVE / REJOIN ========== */
+    function handleBack() {
+      if (!gameActive || phase === 'OVER') {
+        goLobby();
+        return;
+      }
+      leftDuringGame = true;
+      stopTimer();
+      rejoinLeft = REJOIN_SECONDS;
+      document.getElementById('rejoin-sec').textContent = rejoinLeft;
+      document.getElementById('rejoin-overlay').classList.remove('hidden');
+      document.getElementById('rejoin-overlay').classList.add('flex');
+
+      if (rejoinTimer) clearInterval(rejoinTimer);
+      rejoinTimer = setInterval(() => {
+        rejoinLeft--;
+        document.getElementById('rejoin-sec').textContent = Math.max(0, rejoinLeft);
+        if (rejoinLeft <= 0) {
+          clearInterval(rejoinTimer);
+          rejoinTimer = null;
+          document.getElementById('rejoin-overlay').classList.add('hidden');
+          document.getElementById('rejoin-overlay').classList.remove('flex');
+          finishedOrder = players.filter(p => !p.isMe).map(p => p.id).concat(players.filter(p => p.isMe).map(p => p.id));
+          endGame();
+        }
+      }, 1000);
+
+      setTimeout(() => {
+        if (leftDuringGame && gameActive && phase !== 'OVER') {
+          const opp = players.find(p => !p.isMe);
+          if (opp && phase === 'ROLL' && turnIdx === players.indexOf(opp)) {
+            rollDice(true);
+          }
+        }
+      }, 1200);
+    }
+    window.handleBack = handleBack;
+
+    window.doRejoin = function () {
+      if (rejoinTimer) { clearInterval(rejoinTimer); rejoinTimer = null; }
+      document.getElementById('rejoin-overlay').classList.add('hidden');
+      document.getElementById('rejoin-overlay').classList.remove('flex');
+      leftDuringGame = false;
+      showToast('Rejoined!', '#16a34a');
+      updateHUD();
+      if (phase === 'ROLL' || phase === 'MOVE') startTurnTimer();
+    };
+
+    window.forfeitAndLeave = function () {
+      if (rejoinTimer) { clearInterval(rejoinTimer); rejoinTimer = null; }
+      document.getElementById('rejoin-overlay').classList.add('hidden');
+      document.getElementById('rejoin-overlay').classList.remove('flex');
+      finishedOrder = players.filter(p => !p.isMe).map(p => p.id).concat(players.filter(p => p.isMe).map(p => p.id));
+      endGame();
+    };
+
+    function goLobby() {
+      if (gameActive && phase !== 'OVER') {
+        handleBack();
+        return;
+      }
+      gameActive = false;
+      stopTimer();
+      if (rejoinTimer) { clearInterval(rejoinTimer); rejoinTimer = null; }
+      document.getElementById('rejoin-overlay').classList.add('hidden');
+      document.getElementById('rejoin-overlay').classList.remove('flex');
+      document.getElementById('winner-modal').classList.add('hidden');
+      document.getElementById('winner-modal').classList.remove('flex');
+      showScreen('lobby');
+      renderRooms();
+      refreshChipUI();
+    }
+    window.goLobby = goLobby;
+
+    /* ========== UI HELPERS ========== */
+    function showToast(msg, bg) {
+      const box = document.getElementById('toast-box');
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.style.backgroundColor = bg || '#0f172a';
+      box.classList.remove('hidden');
+      el.classList.remove('toast-anim');
+      void el.offsetWidth;
+      el.classList.add('toast-anim');
+      setTimeout(() => box.classList.add('hidden'), 2100);
+    }
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width, y: -20 - Math.random() * 180,
+        size: 5 + Math.random() * 6,
+        color: ['#e11d48', '#16a34a', '#eab308', '#0284c7', '#a855f7'][Math.floor(Math.random() * 5)],
+        vy: 2.5 + Math.random() * 3.5, vx: -2 + Math.random() * 4, rot: Math.random() * 360
+      }));
+      let f = 0;
+      (function anim() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.vy; p.x += p.vx; p.rot += 5;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6); ctx.restore();
+        });
+        if (++f < 160) requestAnimationFrame(anim);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      })();
+    }
+
+    /* ========== EVENTS ========== */
+    document.getElementById('dice-btn').addEventListener('click', () => {
+      if (!leftDuringGame) rollDice(false);
+    });
+    document.getElementById('auto-toggle-btn').addEventListener('click', () => {
+      const p = players[turnIdx];
+      if (!p || !p.isMe) return;
+      if (!p.autoEnabled && p.autoCharges <= 0) {
+        showToast('0/5 Auto — tap +5', '#d97706');
+        return;
+      }
+      p.autoEnabled = !p.autoEnabled;
+      updateHUD();
+      if (p.autoEnabled && phase === 'ROLL') {
+        stopTimer();
+        setTimeout(() => { if (p.autoEnabled && phase === 'ROLL') consumeAutoAndRoll(p); }, 400);
+      }
+    });
+    document.getElementById('refill-btn').addEventListener('click', () => {
+      players.forEach(p => { if (p.isMe) p.autoCharges = 5; });
+      sfx.autoPing();
+      updateHUD();
+      showToast('Auto refilled 5/5', '#16a34a');
+    });
+
+    // Boot
+    renderRooms();
+    showScreen('lobby');
+  })();
+  </script>
 </body>
 </html>
