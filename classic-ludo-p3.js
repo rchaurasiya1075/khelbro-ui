@@ -1,0 +1,1 @@
+window.__ludoPart(3,'\n  buildBoardGrid();\n  initGame();\n  syncChipsHeader();\n');
