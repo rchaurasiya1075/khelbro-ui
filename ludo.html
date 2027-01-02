@@ -984,30 +984,69 @@
       nextTurn(false);
     }
 
+    function threatDist(p, steps) {
+      if (steps < 0 || steps > 50) return 99;
+      const idx = (p.startIdx + steps) % 52;
+      if (LUDO_SAFE.has(idx)) return 99;
+      let best = 99;
+      players.forEach(opp => {
+        if (opp.id === p.id) return;
+        opp.tokens.forEach(ot => {
+          if (ot.steps < 0 || ot.steps > 50) return;
+          const dist = (idx - getMainIdx(opp, ot) + 52) % 52;
+          if (dist >= 1 && dist <= 6 && dist < best) best = dist;
+        });
+      });
+      return best;
+    }
+    function wouldCapture(p, t, roll) {
+      const next = t.steps === -1 ? 0 : t.steps + roll;
+      if (next > 50) return false;
+      const target = (p.startIdx + next) % 52;
+      if (LUDO_SAFE.has(target)) return false;
+      return players.some(opp => opp.id !== p.id && opp.tokens.some(ot =>
+        ot.steps >= 0 && ot.steps <= 50 && getMainIdx(opp, ot) === target));
+    }
+    function landsSafe(p, t, roll) {
+      const next = t.steps === -1 ? 0 : t.steps + roll;
+      if (next > 50) return true;
+      return LUDO_SAFE.has((p.startIdx + next) % 52);
+    }
     function pickSmartToken(p, roll) {
       const valid = p.tokens.filter(t => t.steps !== 56 && (t.steps === -1 ? roll === 6 : t.steps + roll <= 56));
       if (!valid.length) return null;
-      for (const t of valid) {
-        const next = t.steps === -1 ? 0 : t.steps + roll;
-        if (next <= 50) {
-          const target = (p.startIdx + next) % 52;
-          if (!LUDO_SAFE.has(target)) {
-            const hits = players.some(opp => opp.id !== p.id && opp.tokens.some(ot =>
-              ot.steps >= 0 && ot.steps <= 50 && getMainIdx(opp, ot) === target));
-            if (hits) return t;
-          }
-        }
-      }
-      const finish = valid.find(t => t.steps + roll === 56);
+      const outCount = p.tokens.filter(t => t.steps >= 0 && t.steps < 56).length;
+      const yard = valid.find(t => t.steps === -1);
+
+      if (roll === 6 && yard && outCount === 0) return yard;
+
+      const killer = valid.find(t => wouldCapture(p, t, roll));
+      if (killer) return killer;
+
+      if (roll === 6 && yard && outCount < 2) return yard;
+
+      const finish = valid.find(t => t.steps >= 0 && t.steps + roll === 56);
       if (finish) return finish;
-      const exit = valid.find(t => t.steps === -1 && roll === 6);
-      if (exit) return exit;
-      const safe = valid.find(t => {
-        const next = t.steps === -1 ? 0 : t.steps + roll;
-        return next <= 50 && LUDO_SAFE.has((p.startIdx + next) % 52);
+
+      const safes = valid.filter(t => t.steps >= 0 && landsSafe(p, t, roll));
+      if (safes.length) {
+        safes.sort((a, b) => threatDist(p, a.steps) - threatDist(p, b.steps));
+        return safes[0];
+      }
+
+      if (roll === 6 && yard) return yard;
+
+      const moving = valid.filter(t => t.steps >= 0);
+      moving.sort((a, b) => {
+        const da = threatDist(p, a.steps);
+        const db = threatDist(p, b.steps);
+        if (da !== db) return da - db;
+        const na = a.steps + roll > 50 ? 99 : threatDist(p, a.steps + roll);
+        const nb = b.steps + roll > 50 ? 99 : threatDist(p, b.steps + roll);
+        if (na !== nb) return nb - na;
+        return b.steps - a.steps;
       });
-      if (safe) return safe;
-      return valid.sort((a, b) => b.steps - a.steps)[0];
+      return moving[0] || valid[0];
     }
 
     async function executeSmartMove(p, roll) {
